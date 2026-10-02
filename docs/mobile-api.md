@@ -1,6 +1,6 @@
-# ESCOBARE LUX mobile API contract: C05
+# ESCOBARE LUX mobile API contract: C06
 
-This local dependency snapshot adds coupon validation. It is an intermediate review boundary of the complete, already-published v1.0.0 contract. All endpoints remain planned and fixtures are synthetic. The working mobile contract is frozen while local history is organized.
+This local dependency snapshot adds payment preparation. It is an intermediate review boundary of the complete, already-published v1.0.0 contract. All endpoints remain planned and fixtures are synthetic. The working mobile contract is frozen while local history is organized.
 
 ## Compatibility guarantees
 
@@ -32,10 +32,12 @@ Reservations confirm only after required backend/Moovs/payment success. Preserve
 | createQuote | POST /quotes | Booking, QuoteReview |
 | getQuote | GET /quotes/{quote_id} | QuoteReview |
 | validateCoupon | POST /coupons/validate | QuoteReview |
+| createPaymentPreparation | POST /payments/preparations | PaymentSheet |
+| getPaymentPreparation | GET /payments/preparations/{preparation_id} | PaymentSheet |
 
 ## Verification and temporary snapshot fixtures
 
-This boundary passed pinned Redocly structural lint, full local-reference resolution, Ajv2020 schema/example/fixture and applicable lifecycle conformance, four deliberately invalid in-memory mutations, generated declaration compilation and whitespace checks. Observed coverage: 18 operations, 35 schemas and 62 fixtures.
+This boundary passed pinned Redocly structural lint, full local-reference resolution, Ajv2020 schema/example/fixture and applicable lifecycle conformance, four deliberately invalid in-memory mutations, generated declaration compilation and whitespace checks. Observed coverage: 20 operations, 38 schemas and 68 fixtures.
 
 The manifest includes exact published request/response bodies. Before reservation operations are included, shared error payloads have temporary standalone ApiError DTO wrappers scoped to getConfiguration. These snapshot-only metadata wrappers disappear when the original reservation response fixtures arrive. They do not change wire DTOs. Freeze the mock clock at fixture_clock. Never send synthetic credentials to a real SDK.
 

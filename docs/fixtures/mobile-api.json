@@ -965,6 +965,93 @@
       }
     },
     {
+      "operation_id": "createPaymentPreparation",
+      "direction": "request",
+      "status_code": null,
+      "schema_name": "PaymentPreparationRequest",
+      "variant": "default",
+      "value": {
+        "purpose": "trip",
+        "quote_id": "quote_demo_01"
+      },
+      "context": {
+        "path": {},
+        "query": {},
+        "headers": {
+          "Authorization": "Bearer synthetic_sanctum_token_do_not_use",
+          "Idempotency-Key": "00000000-0000-4000-8000-000000000001"
+        }
+      }
+    },
+    {
+      "operation_id": "createPaymentPreparation",
+      "direction": "response",
+      "status_code": 201,
+      "schema_name": "PaymentPreparationResponse",
+      "variant": "default",
+      "value": {
+        "data": {
+          "id": "payprep_demo_01",
+          "purpose": "trip",
+          "status": "ready_for_authorization",
+          "quote_id": "quote_demo_01",
+          "product_price_id": null,
+          "amount": 11500,
+          "currency": "USD",
+          "provider": "stripe",
+          "client_secret": "pi_SYNTHETIC_secret_DO_NOT_USE",
+          "expires_at": "2026-10-02T03:15:00Z",
+          "authorization_expires_at": null,
+          "retry_after_seconds": null
+        },
+        "meta": {
+          "correlation_id": "corr_demo_01"
+        }
+      }
+    },
+    {
+      "operation_id": "getPaymentPreparation",
+      "direction": "request",
+      "status_code": null,
+      "schema_name": "RequestContext",
+      "variant": "default",
+      "value": {
+        "path": {
+          "preparation_id": "payprep_demo_01"
+        },
+        "query": {},
+        "headers": {
+          "Authorization": "Bearer synthetic_sanctum_token_do_not_use"
+        }
+      }
+    },
+    {
+      "operation_id": "getPaymentPreparation",
+      "direction": "response",
+      "status_code": 200,
+      "schema_name": "PaymentPreparationResponse",
+      "variant": "default",
+      "value": {
+        "data": {
+          "id": "payprep_demo_01",
+          "purpose": "trip",
+          "status": "ready_for_authorization",
+          "quote_id": "quote_demo_01",
+          "product_price_id": null,
+          "amount": 11500,
+          "currency": "USD",
+          "provider": "stripe",
+          "client_secret": "pi_SYNTHETIC_secret_DO_NOT_USE",
+          "expires_at": "2026-10-02T03:15:00Z",
+          "authorization_expires_at": null,
+          "retry_after_seconds": null
+        },
+        "meta": {
+          "correlation_id": "corr_demo_01"
+        }
+      }
+    },
+    {
       "operation_id": "listVehicleOptions",
       "direction": "response",
       "status_code": 200,
@@ -1162,6 +1249,58 @@
             "denial_code": "coupon_minimum_spend"
           },
           "quote": null
+        },
+        "meta": {
+          "correlation_id": "corr_demo_01"
+        }
+      }
+    },
+    {
+      "operation_id": "getPaymentPreparation",
+      "direction": "response",
+      "status_code": 200,
+      "schema_name": "PaymentPreparationResponse",
+      "variant": "authorized",
+      "value": {
+        "data": {
+          "id": "payprep_demo_01",
+          "purpose": "trip",
+          "status": "authorized",
+          "quote_id": "quote_demo_01",
+          "product_price_id": null,
+          "amount": 11500,
+          "currency": "USD",
+          "provider": "stripe",
+          "client_secret": null,
+          "expires_at": "2026-10-02T03:15:00Z",
+          "authorization_expires_at": "2026-10-09T03:00:00Z",
+          "retry_after_seconds": null
+        },
+        "meta": {
+          "correlation_id": "corr_demo_01"
+        }
+      }
+    },
+    {
+      "operation_id": "getPaymentPreparation",
+      "direction": "response",
+      "status_code": 200,
+      "schema_name": "PaymentPreparationResponse",
+      "variant": "processing",
+      "value": {
+        "data": {
+          "id": "payprep_demo_01",
+          "purpose": "trip",
+          "status": "processing",
+          "quote_id": "quote_demo_01",
+          "product_price_id": null,
+          "amount": 11500,
+          "currency": "USD",
+          "provider": "stripe",
+          "client_secret": null,
+          "expires_at": "2026-10-02T03:15:00Z",
+          "authorization_expires_at": null,
+          "retry_after_seconds": 3
         },
         "meta": {
           "correlation_id": "corr_demo_01"

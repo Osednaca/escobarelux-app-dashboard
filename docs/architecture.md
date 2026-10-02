@@ -8,7 +8,7 @@ The customer backend/admin application is a separate Laravel 12 runtime targetin
 | --- | --- |
 | Mobile DTOs/OpenAPI/fixtures/types | Published contract 1.0.0; all endpoints remain planned. |
 | Existing Dispatch schema/consumer audit | Documented in [core-database.md](core-database.md); no production schema access or changes. |
-| Separate Laravel runtime and Core package | Bootable customer runtime and locally installed Core configuration provider; no shared models/services/schema or Dispatch installation. |
+| Separate Laravel runtime and Core package | Bootable customer runtime, Core config/matching/Customer persistence and source-only Customer definition; no deployed schema or Dispatch installation. |
 | Moovs account API | Capabilities/authentication/endpoints/webhooks/sandbox/rate limits unverified. No invented provider calls. |
 | Stripe/FCM/mobile auth runtime | Planned; production accounts/configuration not inspected or used. |
 | WhatsApp booking bot | Outside this phase; separate code/database untouched. |
@@ -36,13 +36,13 @@ The diagram is a target architecture, not deployed infrastructure. WhatsApp may 
 | Execution of shared-database schema migrations | Existing Dispatch deployment, as the sole migration executor. |
 | Mobile presentation and payment SDK interactions | React Native application, consuming the published contract. |
 
-Core will supply new additive migration definitions in a later unit. Dispatch will load them only through a deliberate versioned installation/deployment step. The current provider registers no migration paths, schema commands or publishable migrations and has no migration opt-in switch. Merely booting either application must never mutate the schema. Customer application installation must not create a database, replay Dispatch history or ship default users/cache/jobs/session migrations. Future migrations will use the existing Laravel migration ledger with stable, globally non-colliding feature migration names.
+Core supplies a source-only additive Customer definition; Trip and other feature definitions remain pending. Dispatch will load them only through a deliberate versioned installation/deployment step. The current provider registers no migration paths, schema commands or publishable migrations and has no migration opt-in switch. Merely booting either application must never mutate the schema. Customer application installation must not create a database, replay Dispatch history or ship default users/cache/jobs/session migrations. Future authorized migration execution will use the existing Laravel migration ledger with stable, globally non-colliding feature migration names.
 
 This arrangement preserves the current database authority and avoids two applications racing to evolve the same tables. Core version pinning and deployment order are required: compatible package/Dispatch changes and reviewed additive schema first, then customer runtime features/capability flags. A customer application startup/readiness check can report missing required schema without attempting to repair it or auto-running migrations.
 
 ## Installed package foundation and future extraction
 
-The customer Composer manifest installs `escobarelux/core:0.1.0` from `packages/core`, with explicit local repository versioning and `symlink:false` for a Windows-compatible mirror. Composer discovers `EscobareLux\Core\Providers\CoreServiceProvider` from package metadata; there is no manual application-provider registration. Its sole behavior is merging `core.service_timezone` (Los Angeles) and `core.connection` (null, inheriting the host default for future consumers), preserving host overrides. It does not alter application UTC time, MySQL defaults, routes, queues, commands or migration paths. See [the package guide](../packages/core/README.md) for mirror refresh and future two-application consumption.
+The customer Composer manifest installs `escobarelux/core:0.1.0` from `packages/core`, with explicit local repository versioning and `symlink:false` for a Windows-compatible mirror. Composer discovers `EscobareLux\Core\Providers\CoreServiceProvider` from package metadata; there is no manual application-provider registration. It merges `core.service_timezone` (Los Angeles) and `core.connection` (null, inheriting the host default), preserving overrides, and lazily binds read-only Customer candidate lookup. Boot/resolution queries no database and does not alter application UTC time, MySQL defaults, routes, queues, commands or migration paths. See [the package guide](../packages/core/README.md) for mirror refresh and future two-application consumption.
 
 ```text
 packages/core/
@@ -52,7 +52,7 @@ packages/core/
   README.md
 ```
 
-Dispatch has not installed this package. Models, domain services/contracts and additive migration definitions are future work, with no placeholder implementations. A versioned distribution method for independent deployment will be selected later; no remote publication is authorized here.
+Dispatch has not installed this package. Customer persistence and conservative matching are implemented alongside a source-only Customer definition; shared Trip extraction and the other domains remain pending, with no placeholder account/Trip relationships. See [customer-identity.md](customer-identity.md) for the isolated memory-only SQL harness and deployment limits. A versioned distribution method for independent deployment will be selected later; no remote publication is authorized here.
 
 The first extraction must be bounded and test-backed. Do not copy two divergent Trip models or switch every Dispatch model at once. Existing `App\Models` names may become thin compatibility wrappers only after proving their table mappings, relationships, casts, factory behavior, observer hooks, route binding and serialized job compatibility. Use explicit table/foreign-key/model mappings where namespaced classes would otherwise change Eloquent conventions. Core must not depend on Dispatch controllers, Blade UI or React Native request objects.
 

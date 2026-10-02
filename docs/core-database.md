@@ -76,6 +76,14 @@ These are recommendations for later implementation, not migrations included in t
 
 New payment/loyalty/product/marketing tables remain separate feature work units. No independent `bookings` table is permitted. New `app_inbox_messages` must not become a generic chat `messages` table.
 
+### Customer persistence source delivered after the audit
+
+T04b adds the [Core Customer model](../packages/core/src/Models/Customer.php), [read-only candidate adapter](../packages/core/src/Customers/Persistence/EloquentCustomerCandidateLookup.php) and [new Customer definition](../packages/core/database/migrations/2026_10_02_000001_create_core_customers_table.php). This is additional source following the 33-file Dispatch audit, not a production schema inspection or executed upgrade. Existing Dispatch tables, snapshots, roles and code remain unchanged.
+
+The definition creates only `customers`, with nullable unique `user_id` referencing the existing unsigned BIGINT users PK and null-on-delete. Contacts are original nullable snapshots with separately derived nonunique normalized lookup indexes; Moovs/Stripe IDs remain nullable and nonunique until provider-account uniqueness is confirmed. Name, language, nullable birthday/source/last-trip and timestamps complete the requested business identity. No User/Trip model relation, account linking, historic backfill or Trip column is implemented by this source unit.
+
+Only explicit synthetic SQLite memory fixtures execute its `up()` in the separate SQL test class; the application provider never registers or publishes its migration path. `down()` refuses before SQL and cannot drop Customer data. MySQL unsigned types, collation/index semantics, actual schema drift and authorized single-executor deployment remain unverified. The original zero-DB foundation harness remains unchanged; SQL tests temporarily replace and then restore their own manager/resolver state. See [customer-identity.md](customer-identity.md#customer-persistence-and-source-only-schema-definition) for constraints, normalization and rollback boundaries.
+
 ## Customer linking and optional historical backfill
 
 Use one reusable customer identity service across manual/admin/mobile/API/import channels. Normalize email consistently and validate phone with a declared region policy; do not invent country prefixes for ambiguous historical numbers. Name-only/fuzzy matching is insufficient.

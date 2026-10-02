@@ -3,12 +3,16 @@
 namespace Tests\Feature;
 
 use Composer\InstalledVersions;
+use EscobareLux\Core\Customers\CustomerCandidateLookup;
+use EscobareLux\Core\Customers\Persistence\EloquentCustomerCandidateLookup;
+use EscobareLux\Core\Models\Customer;
 use EscobareLux\Core\Providers\CoreServiceProvider;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Foundation\PackageManifest;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\ServiceProvider;
 use ReflectionClass;
+use Tests\Support\CustomerSqlTestCase;
 use Tests\TestCase;
 
 final class CorePackageTest extends TestCase
@@ -24,8 +28,18 @@ final class CorePackageTest extends TestCase
             realpath($installedPath.'/src/Providers/CoreServiceProvider.php'),
             realpath((new ReflectionClass(CoreServiceProvider::class))->getFileName()),
         );
+        foreach ([
+            Customer::class => 'src/Models/Customer.php',
+            EloquentCustomerCandidateLookup::class => 'src/Customers/Persistence/EloquentCustomerCandidateLookup.php',
+        ] as $class => $file) {
+            $this->assertSame(realpath($installedPath.'/'.$file), realpath((new ReflectionClass($class))->getFileName()));
+        }
 
-        foreach (['composer.json', 'config/core.php', 'src/Providers/CoreServiceProvider.php'] as $file) {
+        foreach ([
+            'composer.json', 'config/core.php', 'src/Providers/CoreServiceProvider.php',
+            'src/Models/Customer.php', 'src/Customers/Persistence/EloquentCustomerCandidateLookup.php',
+            CustomerSqlTestCase::MIGRATION,
+        ] as $file) {
             $this->assertSame(
                 hash_file('sha256', base_path('packages/core/'.$file)),
                 hash_file('sha256', $installedPath.'/'.$file),
@@ -36,6 +50,7 @@ final class CorePackageTest extends TestCase
         $this->assertContains(CoreServiceProvider::class, $this->app->make(PackageManifest::class)->providers());
         $this->assertTrue($this->app->providerIsLoaded(CoreServiceProvider::class));
         $this->assertNotContains(CoreServiceProvider::class, require base_path('bootstrap/providers.php'));
+        $this->assertInstanceOf(EloquentCustomerCandidateLookup::class, $this->app->make(CustomerCandidateLookup::class));
         $this->assertSame(0, $this->app['db']->attempts);
         Http::assertNothingSent();
     }
@@ -87,7 +102,7 @@ final class CorePackageTest extends TestCase
         $this->assertSame($commands, array_keys($kernel->all()));
         $this->assertSame([], $migrator->paths());
         $this->assertSame([], ServiceProvider::pathsToPublish(CoreServiceProvider::class));
-        $this->assertDirectoryDoesNotExist(base_path('packages/core/database'));
+        $this->assertFileExists(base_path('packages/core/'.CustomerSqlTestCase::MIGRATION));
         $this->assertSame(0, $this->app['db']->attempts);
         Http::assertNothingSent();
     }

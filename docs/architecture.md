@@ -60,6 +60,8 @@ Legacy migration definitions remain in Dispatch. A test harness may read those m
 
 ## Domain and transport boundaries
 
+Core's [driver-retention primitives](driver-retention.md) and third source-only definition implement the accepted all-Trip retention/percentage-capture boundary. The host deletion service locks fresh User data and captures the current percentage before model deletion in one transaction, rejecting unsafe schema. Current-driver earnings precedence stays unchanged; absent drivers need valid capture/provenance or explicitly unknown earnings. Dispatch consumption, null-driver adapters/jobs and real MySQL/concurrency checks remain pending; installation does not enable deletion or register the definition. The old Trip backfill percentage is not capture evidence.
+
 | Domain | Core invariant / application responsibility |
 | --- | --- |
 | Accounts and customers | Existing `users` authenticates; persistent `customers` represents business identity and may have no user. Account linking requires verified identity evidence and cannot take over admin/driver accounts. |

@@ -43,6 +43,10 @@ The Trip extension supplies nullable customer/email snapshots, UTC datetime inst
 
 Dispatch is the planned sole executor of future shared additive migrations. The explicit versioned installation and opt-in executor wiring are separate future work, not a permission or capability supplied by this package. Customer installation must never evolve the shared schema. See [architecture](../../docs/architecture.md) and [the Core audit](../../docs/core-database.md).
 
+## Driver-retention source primitives
+
+Core now also provides `Trips\DriverPercentageResolver`, its immutable known/unknown result, `Trips\DriverRetentionSchema` and lazily resolved `Trips\DeleteAccountRetainingTrips`. The [retention definition](database/migrations/2026_10_02_000003_retain_core_trips_on_driver_deletion.php) remains unregistered, follows the first two definitions, and rejects destructive down. No host User/Trip model extraction or Dispatch installation is implied. The deletion service accepts the authorized host Eloquent User on its own connection, verifies retention readiness, locks fresh data and captures all assigned Trips before model deletion. See [driver-retention.md](../../docs/driver-retention.md) for range/unknown semantics, host authorization/events, rollback and pending MySQL/concurrency proof.
+
 ## Rollback
 
 Revert the customer package-registration work unit, including root Composer manifest/lock changes, package files, Core tests and documentation additions. Reinstall the preceding root lockfile with scripts/plugins disabled. Retain the Laravel runtime and mobile contract. There is no database rollback and no Dispatch, mobile or WhatsApp change.

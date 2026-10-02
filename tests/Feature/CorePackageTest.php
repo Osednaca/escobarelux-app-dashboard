@@ -7,12 +7,17 @@ use EscobareLux\Core\Customers\CustomerCandidateLookup;
 use EscobareLux\Core\Customers\Persistence\EloquentCustomerCandidateLookup;
 use EscobareLux\Core\Models\Customer;
 use EscobareLux\Core\Providers\CoreServiceProvider;
+use EscobareLux\Core\Trips\DeleteAccountRetainingTrips;
+use EscobareLux\Core\Trips\DriverPercentage;
+use EscobareLux\Core\Trips\DriverPercentageResolver;
+use EscobareLux\Core\Trips\DriverRetentionSchema;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Foundation\PackageManifest;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\ServiceProvider;
 use ReflectionClass;
 use Tests\Support\CustomerSqlTestCase;
+use Tests\Support\RetentionSqlTestCase;
 use Tests\Support\TripSqlTestCase;
 use Tests\TestCase;
 
@@ -32,6 +37,10 @@ final class CorePackageTest extends TestCase
         foreach ([
             Customer::class => 'src/Models/Customer.php',
             EloquentCustomerCandidateLookup::class => 'src/Customers/Persistence/EloquentCustomerCandidateLookup.php',
+            DriverPercentage::class => 'src/Trips/DriverPercentage.php',
+            DriverPercentageResolver::class => 'src/Trips/DriverPercentageResolver.php',
+            DriverRetentionSchema::class => 'src/Trips/DriverRetentionSchema.php',
+            DeleteAccountRetainingTrips::class => 'src/Trips/DeleteAccountRetainingTrips.php',
         ] as $class => $file) {
             $this->assertSame(realpath($installedPath.'/'.$file), realpath((new ReflectionClass($class))->getFileName()));
         }
@@ -41,6 +50,9 @@ final class CorePackageTest extends TestCase
             'src/Models/Customer.php', 'src/Customers/Persistence/EloquentCustomerCandidateLookup.php',
             CustomerSqlTestCase::MIGRATION,
             TripSqlTestCase::TRIP_MIGRATION,
+            RetentionSqlTestCase::RETENTION_MIGRATION,
+            'src/Trips/DriverPercentage.php', 'src/Trips/DriverPercentageResolver.php',
+            'src/Trips/DriverRetentionSchema.php', 'src/Trips/DeleteAccountRetainingTrips.php',
         ] as $file) {
             $this->assertSame(
                 hash_file('sha256', base_path('packages/core/'.$file)),
@@ -53,6 +65,7 @@ final class CorePackageTest extends TestCase
         $this->assertTrue($this->app->providerIsLoaded(CoreServiceProvider::class));
         $this->assertNotContains(CoreServiceProvider::class, require base_path('bootstrap/providers.php'));
         $this->assertInstanceOf(EloquentCustomerCandidateLookup::class, $this->app->make(CustomerCandidateLookup::class));
+        $this->assertInstanceOf(DeleteAccountRetainingTrips::class, $this->app->make(DeleteAccountRetainingTrips::class));
         $this->assertSame(0, $this->app['db']->attempts);
         Http::assertNothingSent();
     }
@@ -106,6 +119,7 @@ final class CorePackageTest extends TestCase
         $this->assertSame([], ServiceProvider::pathsToPublish(CoreServiceProvider::class));
         $this->assertFileExists(base_path('packages/core/'.CustomerSqlTestCase::MIGRATION));
         $this->assertFileExists(base_path('packages/core/'.TripSqlTestCase::TRIP_MIGRATION));
+        $this->assertFileExists(base_path('packages/core/'.RetentionSqlTestCase::RETENTION_MIGRATION));
         $this->assertSame(0, $this->app['db']->attempts);
         Http::assertNothingSent();
     }

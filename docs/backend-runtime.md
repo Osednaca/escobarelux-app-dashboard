@@ -66,4 +66,6 @@ See [packages/core/README.md](../packages/core/README.md) for targeted mirror re
 
 Existing Dispatch compatibility is a separate gate: its isolated baseline remains 113/119 with six documented failures. This boot proof neither changes that result nor claims live MySQL/provider compatibility. Shared-schema and Dispatch behavior work still requires its own evidence.
 
+Core driver-retention/percentage primitives are now available lazily, with a third source-only schema definition. Separate retention fixtures extend the same guarded memory-only harness; the original foundation guard remains unchanged. No User/Trip account model, host deletion route or driver earnings adapter is implemented in this customer runtime. See [driver-retention.md](driver-retention.md) for capture/unknown semantics, source rollback and pending host/MySQL bridge.
+
 Reference: [Laravel 12 installation](https://laravel.com/docs/12.x/installation) and [official Laravel 12 application skeleton](https://github.com/laravel/laravel/tree/12.x). The skeleton's automatic database/setup scripts and starter schema were deliberately excluded.

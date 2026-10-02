@@ -182,6 +182,235 @@
       "value": null
     },
     {
+      "operation_id": "createPhoneChallenge",
+      "direction": "request",
+      "status_code": null,
+      "schema_name": "PhoneChallengeRequest",
+      "variant": "default",
+      "value": {
+        "phone": "+12025550123",
+        "preferred_language": "en"
+      },
+      "context": {
+        "path": {},
+        "query": {},
+        "headers": {}
+      }
+    },
+    {
+      "operation_id": "createPhoneChallenge",
+      "direction": "response",
+      "status_code": 202,
+      "schema_name": "AuthChallengeResponse",
+      "variant": "default",
+      "value": {
+        "data": {
+          "id": "challenge_demo_01",
+          "kind": "phone_otp",
+          "expires_at": "2026-10-02T03:05:00Z",
+          "retry_after_seconds": 60,
+          "masked_destination": "+1 *** *** 0123",
+          "nonce": null
+        },
+        "meta": {
+          "correlation_id": "corr_demo_01"
+        }
+      }
+    },
+    {
+      "operation_id": "verifyPhone",
+      "direction": "request",
+      "status_code": null,
+      "schema_name": "PhoneVerifyRequest",
+      "variant": "default",
+      "value": {
+        "challenge_id": "challenge_demo_01",
+        "code": "123456"
+      },
+      "context": {
+        "path": {},
+        "query": {},
+        "headers": {}
+      }
+    },
+    {
+      "operation_id": "verifyPhone",
+      "direction": "response",
+      "status_code": 200,
+      "schema_name": "AuthSessionResponse",
+      "variant": "default",
+      "value": {
+        "data": {
+          "token_type": "Bearer",
+          "access_token": "synthetic_sanctum_token_do_not_use",
+          "expires_at": null,
+          "account": {
+            "id": "usr_demo_01",
+            "email": "alex@example.test",
+            "phone": null,
+            "email_verified": true,
+            "phone_verified": false
+          },
+          "customer": {
+            "id": "cus_demo_01",
+            "account_id": "usr_demo_01",
+            "name": "Alex Example",
+            "email": "alex@example.test",
+            "phone": null,
+            "preferred_language": "en",
+            "birthday": null,
+            "source": "mobile_app",
+            "last_trip_at": null,
+            "created_at": "2026-10-02T03:00:00Z"
+          }
+        },
+        "meta": {
+          "correlation_id": "corr_demo_01"
+        }
+      }
+    },
+    {
+      "operation_id": "createSocialChallenge",
+      "direction": "request",
+      "status_code": null,
+      "schema_name": "SocialChallengeRequest",
+      "variant": "default",
+      "value": {
+        "provider": "apple"
+      },
+      "context": {
+        "path": {},
+        "query": {},
+        "headers": {}
+      }
+    },
+    {
+      "operation_id": "createSocialChallenge",
+      "direction": "response",
+      "status_code": 200,
+      "schema_name": "AuthChallengeResponse",
+      "variant": "default",
+      "value": {
+        "data": {
+          "id": "challenge_demo_apple",
+          "kind": "apple_nonce",
+          "expires_at": "2026-10-02T03:05:00Z",
+          "retry_after_seconds": 60,
+          "masked_destination": null,
+          "nonce": "synthetic_server_nonce_do_not_use"
+        },
+        "meta": {
+          "correlation_id": "corr_demo_01"
+        }
+      }
+    },
+    {
+      "operation_id": "loginWithGoogle",
+      "direction": "request",
+      "status_code": null,
+      "schema_name": "SocialLoginRequest",
+      "variant": "default",
+      "value": {
+        "challenge_id": "challenge_demo_google",
+        "identity_token": "synthetic_identity_token_do_not_use",
+        "preferred_language": "en"
+      },
+      "context": {
+        "path": {},
+        "query": {},
+        "headers": {}
+      }
+    },
+    {
+      "operation_id": "loginWithGoogle",
+      "direction": "response",
+      "status_code": 200,
+      "schema_name": "AuthSessionResponse",
+      "variant": "default",
+      "value": {
+        "data": {
+          "token_type": "Bearer",
+          "access_token": "synthetic_sanctum_token_do_not_use",
+          "expires_at": null,
+          "account": {
+            "id": "usr_demo_01",
+            "email": "alex@example.test",
+            "phone": null,
+            "email_verified": true,
+            "phone_verified": false
+          },
+          "customer": {
+            "id": "cus_demo_01",
+            "account_id": "usr_demo_01",
+            "name": "Alex Example",
+            "email": "alex@example.test",
+            "phone": null,
+            "preferred_language": "en",
+            "birthday": null,
+            "source": "mobile_app",
+            "last_trip_at": null,
+            "created_at": "2026-10-02T03:00:00Z"
+          }
+        },
+        "meta": {
+          "correlation_id": "corr_demo_01"
+        }
+      }
+    },
+    {
+      "operation_id": "loginWithApple",
+      "direction": "request",
+      "status_code": null,
+      "schema_name": "SocialLoginRequest",
+      "variant": "default",
+      "value": {
+        "challenge_id": "challenge_demo_apple",
+        "identity_token": "synthetic_identity_token_do_not_use",
+        "preferred_language": "en"
+      },
+      "context": {
+        "path": {},
+        "query": {},
+        "headers": {}
+      }
+    },
+    {
+      "operation_id": "loginWithApple",
+      "direction": "response",
+      "status_code": 200,
+      "schema_name": "AuthSessionResponse",
+      "variant": "default",
+      "value": {
+        "data": {
+          "token_type": "Bearer",
+          "access_token": "synthetic_sanctum_token_do_not_use",
+          "expires_at": null,
+          "account": {
+            "id": "usr_demo_01",
+            "email": "alex@example.test",
+            "phone": null,
+            "email_verified": true,
+            "phone_verified": false
+          },
+          "customer": {
+            "id": "cus_demo_01",
+            "account_id": "usr_demo_01",
+            "name": "Alex Example",
+            "email": "alex@example.test",
+            "phone": null,
+            "preferred_language": "en",
+            "birthday": null,
+            "source": "mobile_app",
+            "last_trip_at": null,
+            "created_at": "2026-10-02T03:00:00Z"
+          }
+        },
+        "meta": {
+          "correlation_id": "corr_demo_01"
+        }
+      }
+    },
+    {
       "operation_id": "getConfiguration",
       "direction": "request",
       "status_code": null,
@@ -304,6 +533,65 @@
       }
     },
     {
+      "operation_id": "createSocialChallenge",
+      "direction": "response",
+      "status_code": 200,
+      "schema_name": "AuthChallengeResponse",
+      "variant": "apple",
+      "value": {
+        "data": {
+          "id": "challenge_demo_apple",
+          "kind": "apple_nonce",
+          "expires_at": "2026-10-02T03:05:00Z",
+          "retry_after_seconds": 60,
+          "masked_destination": null,
+          "nonce": "synthetic_server_nonce_do_not_use"
+        },
+        "meta": {
+          "correlation_id": "corr_demo_01"
+        }
+      }
+    },
+    {
+      "operation_id": "createSocialChallenge",
+      "direction": "response",
+      "status_code": 200,
+      "schema_name": "AuthChallengeResponse",
+      "variant": "google",
+      "value": {
+        "data": {
+          "id": "challenge_demo_google",
+          "kind": "google_nonce",
+          "expires_at": "2026-10-02T03:05:00Z",
+          "retry_after_seconds": 60,
+          "masked_destination": null,
+          "nonce": "synthetic_server_nonce_do_not_use"
+        },
+        "meta": {
+          "correlation_id": "corr_demo_01"
+        }
+      }
+    },
+    {
+      "operation_id": "verifyPhone",
+      "direction": "response",
+      "status_code": 409,
+      "schema_name": "ApiError",
+      "variant": "identity_link_required",
+      "value": {
+        "error": {
+          "code": "identity_link_required",
+          "message": "identity link required",
+          "details": {},
+          "retryable": false
+        },
+        "meta": {
+          "correlation_id": "corr_demo_01",
+          "retry_after_seconds": null
+        }
+      }
+    },
+    {
       "operation_id": "getConfiguration",
       "direction": "dto",
       "status_code": null,
@@ -351,6 +639,21 @@
           "last_trip_at": null,
           "created_at": "2026-10-02T03:00:00Z"
         }
+      }
+    },
+    {
+      "operation_id": "getConfiguration",
+      "direction": "dto",
+      "status_code": null,
+      "schema_name": "AuthChallenge",
+      "variant": "dto_default",
+      "value": {
+        "id": "challenge_demo_01",
+        "kind": "phone_otp",
+        "expires_at": "2026-10-02T03:05:00Z",
+        "retry_after_seconds": 60,
+        "masked_destination": "+1 *** *** 0123",
+        "nonce": null
       }
     },
     {

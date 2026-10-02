@@ -1646,6 +1646,363 @@
       }
     },
     {
+      "operation_id": "listMemberships",
+      "direction": "request",
+      "status_code": null,
+      "schema_name": "RequestContext",
+      "variant": "default",
+      "value": {
+        "path": {},
+        "query": {
+          "limit": 20
+        },
+        "headers": {
+          "Authorization": "Bearer synthetic_sanctum_token_do_not_use"
+        }
+      }
+    },
+    {
+      "operation_id": "listMemberships",
+      "direction": "response",
+      "status_code": 200,
+      "schema_name": "MembershipPage",
+      "variant": "default",
+      "value": {
+        "data": [
+          {
+            "id": "membership_demo_01",
+            "product": {
+              "id": "product_demo_membership",
+              "type": "membership",
+              "name": "Demo Monthly Membership",
+              "description": "Synthetic configurable product, not a published plan.",
+              "active": true,
+              "prices": [
+                {
+                  "id": "price_demo_01",
+                  "amount": 50000,
+                  "currency": "USD",
+                  "interval": "month"
+                }
+              ],
+              "entitlements": [
+                {
+                  "code": "airport_transfer",
+                  "description": "Airport transfers",
+                  "unit": "trip",
+                  "total": 5,
+                  "remaining": 5
+                }
+              ]
+            },
+            "status": "active",
+            "current_period_start": "2026-10-02T03:00:00Z",
+            "current_period_end": "2026-11-02T03:00:00Z",
+            "cancel_at_period_end": false,
+            "entitlements": [
+              {
+                "code": "airport_transfer",
+                "description": "Airport transfers",
+                "unit": "trip",
+                "total": 5,
+                "remaining": 5
+              }
+            ],
+            "updated_at": "2026-10-02T03:00:00Z"
+          }
+        ],
+        "meta": {
+          "next_cursor": null,
+          "has_more": false,
+          "limit": 20,
+          "snapshot_at": "2026-10-02T03:00:00Z"
+        }
+      }
+    },
+    {
+      "operation_id": "getMembership",
+      "direction": "request",
+      "status_code": null,
+      "schema_name": "RequestContext",
+      "variant": "default",
+      "value": {
+        "path": {
+          "membership_id": "membership_demo_01"
+        },
+        "query": {},
+        "headers": {
+          "Authorization": "Bearer synthetic_sanctum_token_do_not_use"
+        }
+      }
+    },
+    {
+      "operation_id": "getMembership",
+      "direction": "response",
+      "status_code": 200,
+      "schema_name": "MembershipResponse",
+      "variant": "default",
+      "value": {
+        "data": {
+          "id": "membership_demo_01",
+          "product": {
+            "id": "product_demo_membership",
+            "type": "membership",
+            "name": "Demo Monthly Membership",
+            "description": "Synthetic configurable product, not a published plan.",
+            "active": true,
+            "prices": [
+              {
+                "id": "price_demo_01",
+                "amount": 50000,
+                "currency": "USD",
+                "interval": "month"
+              }
+            ],
+            "entitlements": [
+              {
+                "code": "airport_transfer",
+                "description": "Airport transfers",
+                "unit": "trip",
+                "total": 5,
+                "remaining": 5
+              }
+            ]
+          },
+          "status": "active",
+          "current_period_start": "2026-10-02T03:00:00Z",
+          "current_period_end": "2026-11-02T03:00:00Z",
+          "cancel_at_period_end": false,
+          "entitlements": [
+            {
+              "code": "airport_transfer",
+              "description": "Airport transfers",
+              "unit": "trip",
+              "total": 5,
+              "remaining": 5
+            }
+          ],
+          "updated_at": "2026-10-02T03:00:00Z"
+        },
+        "meta": {
+          "correlation_id": "corr_demo_01"
+        }
+      }
+    },
+    {
+      "operation_id": "listPackages",
+      "direction": "request",
+      "status_code": null,
+      "schema_name": "RequestContext",
+      "variant": "default",
+      "value": {
+        "path": {},
+        "query": {
+          "limit": 20
+        },
+        "headers": {
+          "Authorization": "Bearer synthetic_sanctum_token_do_not_use"
+        }
+      }
+    },
+    {
+      "operation_id": "listPackages",
+      "direction": "response",
+      "status_code": 200,
+      "schema_name": "PackagePage",
+      "variant": "default",
+      "value": {
+        "data": [
+          {
+            "id": "package_demo_01",
+            "product": {
+              "id": "product_demo_package",
+              "type": "package",
+              "name": "Demo Airport Package",
+              "description": "Synthetic configurable product, not a published plan.",
+              "active": true,
+              "prices": [
+                {
+                  "id": "price_demo_package",
+                  "amount": 50000,
+                  "currency": "USD",
+                  "interval": "one_time"
+                }
+              ],
+              "entitlements": [
+                {
+                  "code": "airport_transfer",
+                  "description": "Airport transfers",
+                  "unit": "trip",
+                  "total": 5,
+                  "remaining": 5
+                }
+              ]
+            },
+            "status": "active",
+            "purchased_at": "2026-10-02T03:00:00Z",
+            "expires_at": null,
+            "entitlements": [
+              {
+                "code": "airport_transfer",
+                "description": "Airport transfers",
+                "unit": "trip",
+                "total": 5,
+                "remaining": 5
+              }
+            ]
+          }
+        ],
+        "meta": {
+          "next_cursor": null,
+          "has_more": false,
+          "limit": 20,
+          "snapshot_at": "2026-10-02T03:00:00Z"
+        }
+      }
+    },
+    {
+      "operation_id": "getPackage",
+      "direction": "request",
+      "status_code": null,
+      "schema_name": "RequestContext",
+      "variant": "default",
+      "value": {
+        "path": {
+          "package_id": "package_demo_01"
+        },
+        "query": {},
+        "headers": {
+          "Authorization": "Bearer synthetic_sanctum_token_do_not_use"
+        }
+      }
+    },
+    {
+      "operation_id": "getPackage",
+      "direction": "response",
+      "status_code": 200,
+      "schema_name": "PackageResponse",
+      "variant": "default",
+      "value": {
+        "data": {
+          "id": "package_demo_01",
+          "product": {
+            "id": "product_demo_package",
+            "type": "package",
+            "name": "Demo Airport Package",
+            "description": "Synthetic configurable product, not a published plan.",
+            "active": true,
+            "prices": [
+              {
+                "id": "price_demo_package",
+                "amount": 50000,
+                "currency": "USD",
+                "interval": "one_time"
+              }
+            ],
+            "entitlements": [
+              {
+                "code": "airport_transfer",
+                "description": "Airport transfers",
+                "unit": "trip",
+                "total": 5,
+                "remaining": 5
+              }
+            ]
+          },
+          "status": "active",
+          "purchased_at": "2026-10-02T03:00:00Z",
+          "expires_at": null,
+          "entitlements": [
+            {
+              "code": "airport_transfer",
+              "description": "Airport transfers",
+              "unit": "trip",
+              "total": 5,
+              "remaining": 5
+            }
+          ]
+        },
+        "meta": {
+          "correlation_id": "corr_demo_01"
+        }
+      }
+    },
+    {
+      "operation_id": "purchaseProduct",
+      "direction": "request",
+      "status_code": null,
+      "schema_name": "PurchaseRequest",
+      "variant": "default",
+      "value": {
+        "product_price_id": "price_demo_01",
+        "payment_preparation_id": "payprep_demo_product"
+      },
+      "context": {
+        "path": {},
+        "query": {},
+        "headers": {
+          "Authorization": "Bearer synthetic_sanctum_token_do_not_use",
+          "Idempotency-Key": "00000000-0000-4000-8000-000000000001"
+        }
+      }
+    },
+    {
+      "operation_id": "purchaseProduct",
+      "direction": "response",
+      "status_code": 202,
+      "schema_name": "PurchaseOperationResponse",
+      "variant": "default",
+      "value": {
+        "data": {
+          "id": "purchase_demo_01",
+          "status": "processing",
+          "membership": null,
+          "package": null,
+          "failure": null,
+          "retry_after_seconds": 3
+        },
+        "meta": {
+          "correlation_id": "corr_demo_01"
+        }
+      }
+    },
+    {
+      "operation_id": "getPurchaseOperation",
+      "direction": "request",
+      "status_code": null,
+      "schema_name": "RequestContext",
+      "variant": "default",
+      "value": {
+        "path": {
+          "purchase_id": "purchase_demo_01"
+        },
+        "query": {},
+        "headers": {
+          "Authorization": "Bearer synthetic_sanctum_token_do_not_use"
+        }
+      }
+    },
+    {
+      "operation_id": "getPurchaseOperation",
+      "direction": "response",
+      "status_code": 200,
+      "schema_name": "PurchaseOperationResponse",
+      "variant": "default",
+      "value": {
+        "data": {
+          "id": "purchase_demo_01",
+          "status": "processing",
+          "membership": null,
+          "package": null,
+          "failure": null,
+          "retry_after_seconds": 3
+        },
+        "meta": {
+          "correlation_id": "corr_demo_01"
+        }
+      }
+    },
+    {
       "operation_id": "listTrips",
       "direction": "response",
       "status_code": 200,
@@ -1714,6 +2071,38 @@
       "direction": "response",
       "status_code": 200,
       "schema_name": "ProductPage",
+      "variant": "empty",
+      "value": {
+        "data": [],
+        "meta": {
+          "next_cursor": null,
+          "has_more": false,
+          "limit": 20,
+          "snapshot_at": "2026-10-02T03:00:00Z"
+        }
+      }
+    },
+    {
+      "operation_id": "listMemberships",
+      "direction": "response",
+      "status_code": 200,
+      "schema_name": "MembershipPage",
+      "variant": "empty",
+      "value": {
+        "data": [],
+        "meta": {
+          "next_cursor": null,
+          "has_more": false,
+          "limit": 20,
+          "snapshot_at": "2026-10-02T03:00:00Z"
+        }
+      }
+    },
+    {
+      "operation_id": "listPackages",
+      "direction": "response",
+      "status_code": 200,
+      "schema_name": "PackagePage",
       "variant": "empty",
       "value": {
         "data": [],
@@ -2418,6 +2807,110 @@
       }
     },
     {
+      "operation_id": "getPackage",
+      "direction": "response",
+      "status_code": 200,
+      "schema_name": "PackageResponse",
+      "variant": "depleted",
+      "value": {
+        "data": {
+          "id": "package_demo_01",
+          "product": {
+            "id": "product_demo_package",
+            "type": "package",
+            "name": "Demo Airport Package",
+            "description": "Synthetic configurable product, not a published plan.",
+            "active": true,
+            "prices": [
+              {
+                "id": "price_demo_package",
+                "amount": 50000,
+                "currency": "USD",
+                "interval": "one_time"
+              }
+            ],
+            "entitlements": [
+              {
+                "code": "airport_transfer",
+                "description": "Airport transfers",
+                "unit": "trip",
+                "total": 5,
+                "remaining": 5
+              }
+            ]
+          },
+          "status": "depleted",
+          "purchased_at": "2026-10-02T03:00:00Z",
+          "expires_at": null,
+          "entitlements": [
+            {
+              "code": "airport_transfer",
+              "description": "Airport transfers",
+              "unit": "trip",
+              "total": 5,
+              "remaining": 0
+            }
+          ]
+        },
+        "meta": {
+          "correlation_id": "corr_demo_01"
+        }
+      }
+    },
+    {
+      "operation_id": "getMembership",
+      "direction": "response",
+      "status_code": 200,
+      "schema_name": "MembershipResponse",
+      "variant": "past_due",
+      "value": {
+        "data": {
+          "id": "membership_demo_01",
+          "product": {
+            "id": "product_demo_membership",
+            "type": "membership",
+            "name": "Demo Monthly Membership",
+            "description": "Synthetic configurable product, not a published plan.",
+            "active": true,
+            "prices": [
+              {
+                "id": "price_demo_01",
+                "amount": 50000,
+                "currency": "USD",
+                "interval": "month"
+              }
+            ],
+            "entitlements": [
+              {
+                "code": "airport_transfer",
+                "description": "Airport transfers",
+                "unit": "trip",
+                "total": 5,
+                "remaining": 5
+              }
+            ]
+          },
+          "status": "past_due",
+          "current_period_start": "2026-10-02T03:00:00Z",
+          "current_period_end": "2026-11-02T03:00:00Z",
+          "cancel_at_period_end": false,
+          "entitlements": [
+            {
+              "code": "airport_transfer",
+              "description": "Airport transfers",
+              "unit": "trip",
+              "total": 5,
+              "remaining": 5
+            }
+          ],
+          "updated_at": "2026-10-02T03:00:00Z"
+        },
+        "meta": {
+          "correlation_id": "corr_demo_01"
+        }
+      }
+    },
+    {
       "operation_id": "getConfiguration",
       "direction": "response",
       "status_code": 200,
@@ -2572,6 +3065,124 @@
           "failure": null,
           "retry_after_seconds": 15,
           "created_at": "2026-10-02T03:00:00Z"
+        },
+        "meta": {
+          "correlation_id": "corr_demo_01"
+        }
+      }
+    },
+    {
+      "operation_id": "getPurchaseOperation",
+      "direction": "response",
+      "status_code": 200,
+      "schema_name": "PurchaseOperationResponse",
+      "variant": "membership_completed",
+      "value": {
+        "data": {
+          "id": "purchase_demo_01",
+          "status": "completed",
+          "membership": {
+            "id": "membership_demo_01",
+            "product": {
+              "id": "product_demo_membership",
+              "type": "membership",
+              "name": "Demo Monthly Membership",
+              "description": "Synthetic configurable product, not a published plan.",
+              "active": true,
+              "prices": [
+                {
+                  "id": "price_demo_01",
+                  "amount": 50000,
+                  "currency": "USD",
+                  "interval": "month"
+                }
+              ],
+              "entitlements": [
+                {
+                  "code": "airport_transfer",
+                  "description": "Airport transfers",
+                  "unit": "trip",
+                  "total": 5,
+                  "remaining": 5
+                }
+              ]
+            },
+            "status": "active",
+            "current_period_start": "2026-10-02T03:00:00Z",
+            "current_period_end": "2026-11-02T03:00:00Z",
+            "cancel_at_period_end": false,
+            "entitlements": [
+              {
+                "code": "airport_transfer",
+                "description": "Airport transfers",
+                "unit": "trip",
+                "total": 5,
+                "remaining": 5
+              }
+            ],
+            "updated_at": "2026-10-02T03:00:00Z"
+          },
+          "package": null,
+          "failure": null,
+          "retry_after_seconds": null
+        },
+        "meta": {
+          "correlation_id": "corr_demo_01"
+        }
+      }
+    },
+    {
+      "operation_id": "getPurchaseOperation",
+      "direction": "response",
+      "status_code": 200,
+      "schema_name": "PurchaseOperationResponse",
+      "variant": "package_completed",
+      "value": {
+        "data": {
+          "id": "purchase_demo_01",
+          "status": "completed",
+          "membership": null,
+          "package": {
+            "id": "package_demo_01",
+            "product": {
+              "id": "product_demo_package",
+              "type": "package",
+              "name": "Demo Airport Package",
+              "description": "Synthetic configurable product, not a published plan.",
+              "active": true,
+              "prices": [
+                {
+                  "id": "price_demo_package",
+                  "amount": 50000,
+                  "currency": "USD",
+                  "interval": "one_time"
+                }
+              ],
+              "entitlements": [
+                {
+                  "code": "airport_transfer",
+                  "description": "Airport transfers",
+                  "unit": "trip",
+                  "total": 5,
+                  "remaining": 5
+                }
+              ]
+            },
+            "status": "active",
+            "purchased_at": "2026-10-02T03:00:00Z",
+            "expires_at": null,
+            "entitlements": [
+              {
+                "code": "airport_transfer",
+                "description": "Airport transfers",
+                "unit": "trip",
+                "total": 5,
+                "remaining": 5
+              }
+            ]
+          },
+          "failure": null,
+          "retry_after_seconds": null
         },
         "meta": {
           "correlation_id": "corr_demo_01"
@@ -2977,6 +3588,100 @@
           "resource_id": null
         },
         "eligible": true
+      }
+    },
+    {
+      "operation_id": "getConfiguration",
+      "direction": "dto",
+      "status_code": null,
+      "schema_name": "Membership",
+      "variant": "dto_default",
+      "value": {
+        "id": "membership_demo_01",
+        "product": {
+          "id": "product_demo_membership",
+          "type": "membership",
+          "name": "Demo Monthly Membership",
+          "description": "Synthetic configurable product, not a published plan.",
+          "active": true,
+          "prices": [
+            {
+              "id": "price_demo_01",
+              "amount": 50000,
+              "currency": "USD",
+              "interval": "month"
+            }
+          ],
+          "entitlements": [
+            {
+              "code": "airport_transfer",
+              "description": "Airport transfers",
+              "unit": "trip",
+              "total": 5,
+              "remaining": 5
+            }
+          ]
+        },
+        "status": "active",
+        "current_period_start": "2026-10-02T03:00:00Z",
+        "current_period_end": "2026-11-02T03:00:00Z",
+        "cancel_at_period_end": false,
+        "entitlements": [
+          {
+            "code": "airport_transfer",
+            "description": "Airport transfers",
+            "unit": "trip",
+            "total": 5,
+            "remaining": 5
+          }
+        ],
+        "updated_at": "2026-10-02T03:00:00Z"
+      }
+    },
+    {
+      "operation_id": "getConfiguration",
+      "direction": "dto",
+      "status_code": null,
+      "schema_name": "Package",
+      "variant": "dto_default",
+      "value": {
+        "id": "package_demo_01",
+        "product": {
+          "id": "product_demo_package",
+          "type": "package",
+          "name": "Demo Airport Package",
+          "description": "Synthetic configurable product, not a published plan.",
+          "active": true,
+          "prices": [
+            {
+              "id": "price_demo_package",
+              "amount": 50000,
+              "currency": "USD",
+              "interval": "one_time"
+            }
+          ],
+          "entitlements": [
+            {
+              "code": "airport_transfer",
+              "description": "Airport transfers",
+              "unit": "trip",
+              "total": 5,
+              "remaining": 5
+            }
+          ]
+        },
+        "status": "active",
+        "purchased_at": "2026-10-02T03:00:00Z",
+        "expires_at": null,
+        "entitlements": [
+          {
+            "code": "airport_transfer",
+            "description": "Airport transfers",
+            "unit": "trip",
+            "total": 5,
+            "remaining": 5
+          }
+        ]
       }
     },
     {

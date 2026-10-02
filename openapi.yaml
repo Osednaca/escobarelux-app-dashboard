@@ -1950,6 +1950,383 @@ paths:
           minimum: 1
           maximum: 100
           default: 20
+  /memberships:
+    get:
+      operationId: listMemberships
+      tags:
+      - Products
+      summary: listMemberships
+      description: Planned first-party endpoint. Examples are synthetic and do not indicate live implementation.
+      x-delivery-status: planned
+      x-mobile-screens:
+      - Memberships
+      security:
+      - sanctum: []
+      x-request-example:
+        path: {}
+        query:
+          limit: 20
+        headers:
+          Authorization: Bearer synthetic_sanctum_token_do_not_use
+      responses:
+        '200':
+          description: Success.
+          headers:
+            X-Correlation-ID:
+              schema:
+                type: string
+              description: Request correlation identifier.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MembershipPage'
+              examples:
+                default:
+                  $ref: '#/components/examples/listMemberships_success'
+                empty:
+                  $ref: '#/components/examples/listMemberships_empty'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '503':
+          $ref: '#/components/responses/Error503'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+      parameters:
+      - name: cursor
+        in: query
+        schema:
+          type: string
+        description: Opaque cursor from the preceding page; do not decode.
+      - name: limit
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+  /memberships/{membership_id}:
+    get:
+      operationId: getMembership
+      tags:
+      - Products
+      summary: getMembership
+      description: Planned first-party endpoint. Examples are synthetic and do not indicate live implementation.
+      x-delivery-status: planned
+      x-mobile-screens:
+      - MembershipDetails
+      security:
+      - sanctum: []
+      x-request-example:
+        path:
+          membership_id: membership_demo_01
+        query: {}
+        headers:
+          Authorization: Bearer synthetic_sanctum_token_do_not_use
+      responses:
+        '200':
+          description: Success.
+          headers:
+            X-Correlation-ID:
+              schema:
+                type: string
+              description: Request correlation identifier.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MembershipResponse'
+              examples:
+                default:
+                  $ref: '#/components/examples/getMembership_success'
+                past_due:
+                  $ref: '#/components/examples/getMembership_past_due'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '503':
+          $ref: '#/components/responses/Error503'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+      parameters:
+      - name: membership_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+          description: Opaque identifier. Never parse or coerce to a JavaScript number.
+  /packages:
+    get:
+      operationId: listPackages
+      tags:
+      - Products
+      summary: listPackages
+      description: Planned first-party endpoint. Examples are synthetic and do not indicate live implementation.
+      x-delivery-status: planned
+      x-mobile-screens:
+      - Packages
+      security:
+      - sanctum: []
+      x-request-example:
+        path: {}
+        query:
+          limit: 20
+        headers:
+          Authorization: Bearer synthetic_sanctum_token_do_not_use
+      responses:
+        '200':
+          description: Success.
+          headers:
+            X-Correlation-ID:
+              schema:
+                type: string
+              description: Request correlation identifier.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PackagePage'
+              examples:
+                default:
+                  $ref: '#/components/examples/listPackages_success'
+                empty:
+                  $ref: '#/components/examples/listPackages_empty'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '503':
+          $ref: '#/components/responses/Error503'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+      parameters:
+      - name: cursor
+        in: query
+        schema:
+          type: string
+        description: Opaque cursor from the preceding page; do not decode.
+      - name: limit
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+  /packages/{package_id}:
+    get:
+      operationId: getPackage
+      tags:
+      - Products
+      summary: getPackage
+      description: Planned first-party endpoint. Examples are synthetic and do not indicate live implementation.
+      x-delivery-status: planned
+      x-mobile-screens:
+      - PackageDetails
+      security:
+      - sanctum: []
+      x-request-example:
+        path:
+          package_id: package_demo_01
+        query: {}
+        headers:
+          Authorization: Bearer synthetic_sanctum_token_do_not_use
+      responses:
+        '200':
+          description: Success.
+          headers:
+            X-Correlation-ID:
+              schema:
+                type: string
+              description: Request correlation identifier.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PackageResponse'
+              examples:
+                default:
+                  $ref: '#/components/examples/getPackage_success'
+                depleted:
+                  $ref: '#/components/examples/getPackage_depleted'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '503':
+          $ref: '#/components/responses/Error503'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+      parameters:
+      - name: package_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+          description: Opaque identifier. Never parse or coerce to a JavaScript number.
+  /product-purchases:
+    post:
+      operationId: purchaseProduct
+      tags:
+      - Products
+      summary: purchaseProduct
+      description: Starts purchase of current configured product price after server-verified payment readiness.
+        Stripe Billing webhook state is authoritative for recurring memberships. Do not locally mark entitlement
+        active from SDK success.
+      x-delivery-status: planned
+      x-mobile-screens:
+      - MembershipCheckout
+      - PackageCheckout
+      security:
+      - sanctum: []
+      x-request-example:
+        path: {}
+        query: {}
+        headers:
+          Authorization: Bearer synthetic_sanctum_token_do_not_use
+          Idempotency-Key: 00000000-0000-4000-8000-000000000001
+      responses:
+        '202':
+          description: Accepted for asynchronous processing.
+          headers:
+            X-Correlation-ID:
+              schema:
+                type: string
+              description: Request correlation identifier.
+            Retry-After:
+              schema:
+                type: integer
+                minimum: 1
+              description: Suggested polling interval in seconds.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PurchaseOperationResponse'
+              examples:
+                default:
+                  $ref: '#/components/examples/purchaseProduct_success'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '503':
+          $ref: '#/components/responses/Error503'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 16
+          maxLength: 128
+        description: Generate a fresh UUID per user intent and retain it for retries. Same key and payload
+          replay the original status/body.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PurchaseRequest'
+            examples:
+              default:
+                $ref: '#/components/examples/purchaseProduct_request'
+  /product-purchases/{purchase_id}:
+    get:
+      operationId: getPurchaseOperation
+      tags:
+      - Products
+      summary: getPurchaseOperation
+      description: Planned first-party endpoint. Examples are synthetic and do not indicate live implementation.
+      x-delivery-status: planned
+      x-mobile-screens:
+      - MembershipCheckout
+      - PackageCheckout
+      security:
+      - sanctum: []
+      x-request-example:
+        path:
+          purchase_id: purchase_demo_01
+        query: {}
+        headers:
+          Authorization: Bearer synthetic_sanctum_token_do_not_use
+      responses:
+        '200':
+          description: Success.
+          headers:
+            X-Correlation-ID:
+              schema:
+                type: string
+              description: Request correlation identifier.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PurchaseOperationResponse'
+              examples:
+                default:
+                  $ref: '#/components/examples/getPurchaseOperation_success'
+                membership_completed:
+                  $ref: '#/components/examples/getPurchaseOperation_membership_completed'
+                package_completed:
+                  $ref: '#/components/examples/getPurchaseOperation_package_completed'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '503':
+          $ref: '#/components/responses/Error503'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+      parameters:
+      - name: purchase_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+          description: Opaque identifier. Never parse or coerce to a JavaScript number.
 components:
   securitySchemes:
     sanctum:
@@ -3327,6 +3704,163 @@ components:
           unit: trip
           total: 5
           remaining: 5
+    Membership:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          minLength: 1
+          maxLength: 128
+          description: Opaque identifier. Never parse or coerce to a JavaScript number.
+        product:
+          $ref: '#/components/schemas/Product'
+        status:
+          type: string
+          x-known-values:
+          - pending
+          - active
+          - past_due
+          - cancelled
+          - expired
+          description: Known values are documented; clients must render unknown future values safely.
+        current_period_start:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          pattern: Z$
+          description: RFC3339 UTC timestamp; null when unknown or historically ambiguous.
+        current_period_end:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          pattern: Z$
+          description: RFC3339 UTC timestamp; null when unknown or historically ambiguous.
+        cancel_at_period_end:
+          type: boolean
+        entitlements:
+          type: array
+          items:
+            $ref: '#/components/schemas/Entitlement'
+        updated_at:
+          type: string
+          format: date-time
+          pattern: Z$
+          description: RFC3339 UTC timestamp with Z suffix.
+      required:
+      - id
+      - product
+      - status
+      - current_period_start
+      - current_period_end
+      - cancel_at_period_end
+      - entitlements
+      - updated_at
+      examples:
+      - id: membership_demo_01
+        product:
+          id: product_demo_membership
+          type: membership
+          name: Demo Monthly Membership
+          description: Synthetic configurable product, not a published plan.
+          active: true
+          prices:
+          - id: price_demo_01
+            amount: 50000
+            currency: USD
+            interval: month
+          entitlements:
+          - code: airport_transfer
+            description: Airport transfers
+            unit: trip
+            total: 5
+            remaining: 5
+        status: active
+        current_period_start: '2026-10-02T03:00:00Z'
+        current_period_end: '2026-11-02T03:00:00Z'
+        cancel_at_period_end: false
+        entitlements:
+        - code: airport_transfer
+          description: Airport transfers
+          unit: trip
+          total: 5
+          remaining: 5
+        updated_at: '2026-10-02T03:00:00Z'
+    Package:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          minLength: 1
+          maxLength: 128
+          description: Opaque identifier. Never parse or coerce to a JavaScript number.
+        product:
+          $ref: '#/components/schemas/Product'
+        status:
+          type: string
+          x-known-values:
+          - pending
+          - active
+          - depleted
+          - expired
+          - cancelled
+          description: Known values are documented; clients must render unknown future values safely.
+        purchased_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          pattern: Z$
+          description: RFC3339 UTC timestamp; null when unknown or historically ambiguous.
+        expires_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          pattern: Z$
+          description: RFC3339 UTC timestamp; null when unknown or historically ambiguous.
+        entitlements:
+          type: array
+          items:
+            $ref: '#/components/schemas/Entitlement'
+      required:
+      - id
+      - product
+      - status
+      - purchased_at
+      - expires_at
+      - entitlements
+      examples:
+      - id: package_demo_01
+        product:
+          id: product_demo_package
+          type: package
+          name: Demo Airport Package
+          description: Synthetic configurable product, not a published plan.
+          active: true
+          prices:
+          - id: price_demo_package
+            amount: 50000
+            currency: USD
+            interval: one_time
+          entitlements:
+          - code: airport_transfer
+            description: Airport transfers
+            unit: trip
+            total: 5
+            remaining: 5
+        status: active
+        purchased_at: '2026-10-02T03:00:00Z'
+        expires_at: null
+        entitlements:
+        - code: airport_transfer
+          description: Airport transfers
+          unit: trip
+          total: 5
+          remaining: 5
     PushDeepLink:
       description: Allowlisted route descriptor. trip_details, membership_details, package_details and inbox_message
         require resource_id. Other screens require null. Server and client validate this conditional rule;
@@ -3613,6 +4147,54 @@ components:
         failure: null
         retry_after_seconds: 3
         created_at: '2026-10-02T03:00:00Z'
+    PurchaseOperation:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          minLength: 1
+          maxLength: 128
+          description: Opaque identifier. Never parse or coerce to a JavaScript number.
+        status:
+          type: string
+          x-known-values:
+          - processing
+          - recovery_pending
+          - completed
+          - failed
+          description: Known values are documented; clients must render unknown future values safely.
+        membership:
+          anyOf:
+          - $ref: '#/components/schemas/Membership'
+          - type: 'null'
+        package:
+          anyOf:
+          - $ref: '#/components/schemas/Package'
+          - type: 'null'
+        failure:
+          anyOf:
+          - $ref: '#/components/schemas/OperationFailure'
+          - type: 'null'
+        retry_after_seconds:
+          type:
+          - integer
+          - 'null'
+          minimum: 1
+      required:
+      - id
+      - status
+      - membership
+      - package
+      - failure
+      - retry_after_seconds
+      examples:
+      - id: purchase_demo_01
+        status: processing
+        membership: null
+        package: null
+        failure: null
+        retry_after_seconds: 3
     ReferralSummary:
       type: object
       additionalProperties: false
@@ -4359,6 +4941,26 @@ components:
       - reason
       examples:
       - reason: Plans changed
+    PurchaseRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        product_price_id:
+          type: string
+          minLength: 1
+          maxLength: 128
+          description: Opaque identifier. Never parse or coerce to a JavaScript number.
+        payment_preparation_id:
+          type: string
+          minLength: 1
+          maxLength: 128
+          description: Opaque identifier. Never parse or coerce to a JavaScript number.
+      required:
+      - product_price_id
+      - payment_preparation_id
+      examples:
+      - product_price_id: price_demo_01
+        payment_preparation_id: payprep_demo_product
     AuthSessionResponse:
       type: object
       additionalProperties: false
@@ -5140,6 +5742,227 @@ components:
           has_more: false
           limit: 20
           snapshot_at: '2026-10-02T03:00:00Z'
+    MembershipPage:
+      type: object
+      additionalProperties: false
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Membership'
+        meta:
+          $ref: '#/components/schemas/CursorMeta'
+      required:
+      - data
+      - meta
+      examples:
+      - data:
+        - id: membership_demo_01
+          product:
+            id: product_demo_membership
+            type: membership
+            name: Demo Monthly Membership
+            description: Synthetic configurable product, not a published plan.
+            active: true
+            prices:
+            - id: price_demo_01
+              amount: 50000
+              currency: USD
+              interval: month
+            entitlements:
+            - code: airport_transfer
+              description: Airport transfers
+              unit: trip
+              total: 5
+              remaining: 5
+          status: active
+          current_period_start: '2026-10-02T03:00:00Z'
+          current_period_end: '2026-11-02T03:00:00Z'
+          cancel_at_period_end: false
+          entitlements:
+          - code: airport_transfer
+            description: Airport transfers
+            unit: trip
+            total: 5
+            remaining: 5
+          updated_at: '2026-10-02T03:00:00Z'
+        meta:
+          next_cursor: null
+          has_more: false
+          limit: 20
+          snapshot_at: '2026-10-02T03:00:00Z'
+    MembershipResponse:
+      type: object
+      additionalProperties: false
+      properties:
+        data:
+          $ref: '#/components/schemas/Membership'
+        meta:
+          type: object
+          additionalProperties: false
+          properties:
+            correlation_id:
+              type: string
+          required:
+          - correlation_id
+      required:
+      - data
+      - meta
+      examples:
+      - data:
+          id: membership_demo_01
+          product:
+            id: product_demo_membership
+            type: membership
+            name: Demo Monthly Membership
+            description: Synthetic configurable product, not a published plan.
+            active: true
+            prices:
+            - id: price_demo_01
+              amount: 50000
+              currency: USD
+              interval: month
+            entitlements:
+            - code: airport_transfer
+              description: Airport transfers
+              unit: trip
+              total: 5
+              remaining: 5
+          status: active
+          current_period_start: '2026-10-02T03:00:00Z'
+          current_period_end: '2026-11-02T03:00:00Z'
+          cancel_at_period_end: false
+          entitlements:
+          - code: airport_transfer
+            description: Airport transfers
+            unit: trip
+            total: 5
+            remaining: 5
+          updated_at: '2026-10-02T03:00:00Z'
+        meta:
+          correlation_id: corr_demo_01
+    PackagePage:
+      type: object
+      additionalProperties: false
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Package'
+        meta:
+          $ref: '#/components/schemas/CursorMeta'
+      required:
+      - data
+      - meta
+      examples:
+      - data:
+        - id: package_demo_01
+          product:
+            id: product_demo_package
+            type: package
+            name: Demo Airport Package
+            description: Synthetic configurable product, not a published plan.
+            active: true
+            prices:
+            - id: price_demo_package
+              amount: 50000
+              currency: USD
+              interval: one_time
+            entitlements:
+            - code: airport_transfer
+              description: Airport transfers
+              unit: trip
+              total: 5
+              remaining: 5
+          status: active
+          purchased_at: '2026-10-02T03:00:00Z'
+          expires_at: null
+          entitlements:
+          - code: airport_transfer
+            description: Airport transfers
+            unit: trip
+            total: 5
+            remaining: 5
+        meta:
+          next_cursor: null
+          has_more: false
+          limit: 20
+          snapshot_at: '2026-10-02T03:00:00Z'
+    PackageResponse:
+      type: object
+      additionalProperties: false
+      properties:
+        data:
+          $ref: '#/components/schemas/Package'
+        meta:
+          type: object
+          additionalProperties: false
+          properties:
+            correlation_id:
+              type: string
+          required:
+          - correlation_id
+      required:
+      - data
+      - meta
+      examples:
+      - data:
+          id: package_demo_01
+          product:
+            id: product_demo_package
+            type: package
+            name: Demo Airport Package
+            description: Synthetic configurable product, not a published plan.
+            active: true
+            prices:
+            - id: price_demo_package
+              amount: 50000
+              currency: USD
+              interval: one_time
+            entitlements:
+            - code: airport_transfer
+              description: Airport transfers
+              unit: trip
+              total: 5
+              remaining: 5
+          status: active
+          purchased_at: '2026-10-02T03:00:00Z'
+          expires_at: null
+          entitlements:
+          - code: airport_transfer
+            description: Airport transfers
+            unit: trip
+            total: 5
+            remaining: 5
+        meta:
+          correlation_id: corr_demo_01
+    PurchaseOperationResponse:
+      type: object
+      additionalProperties: false
+      properties:
+        data:
+          $ref: '#/components/schemas/PurchaseOperation'
+        meta:
+          type: object
+          additionalProperties: false
+          properties:
+            correlation_id:
+              type: string
+          required:
+          - correlation_id
+      required:
+      - data
+      - meta
+      examples:
+      - data:
+          id: purchase_demo_01
+          status: processing
+          membership: null
+          package: null
+          failure: null
+          retry_after_seconds: 3
+        meta:
+          correlation_id: corr_demo_01
   examples:
     error_400:
       summary: error 400
@@ -6110,6 +6933,177 @@ components:
           has_more: false
           limit: 20
           snapshot_at: '2026-10-02T03:00:00Z'
+    listMemberships_success:
+      summary: listMemberships success
+      value:
+        data:
+        - id: membership_demo_01
+          product:
+            id: product_demo_membership
+            type: membership
+            name: Demo Monthly Membership
+            description: Synthetic configurable product, not a published plan.
+            active: true
+            prices:
+            - id: price_demo_01
+              amount: 50000
+              currency: USD
+              interval: month
+            entitlements:
+            - code: airport_transfer
+              description: Airport transfers
+              unit: trip
+              total: 5
+              remaining: 5
+          status: active
+          current_period_start: '2026-10-02T03:00:00Z'
+          current_period_end: '2026-11-02T03:00:00Z'
+          cancel_at_period_end: false
+          entitlements:
+          - code: airport_transfer
+            description: Airport transfers
+            unit: trip
+            total: 5
+            remaining: 5
+          updated_at: '2026-10-02T03:00:00Z'
+        meta:
+          next_cursor: null
+          has_more: false
+          limit: 20
+          snapshot_at: '2026-10-02T03:00:00Z'
+    getMembership_success:
+      summary: getMembership success
+      value:
+        data:
+          id: membership_demo_01
+          product:
+            id: product_demo_membership
+            type: membership
+            name: Demo Monthly Membership
+            description: Synthetic configurable product, not a published plan.
+            active: true
+            prices:
+            - id: price_demo_01
+              amount: 50000
+              currency: USD
+              interval: month
+            entitlements:
+            - code: airport_transfer
+              description: Airport transfers
+              unit: trip
+              total: 5
+              remaining: 5
+          status: active
+          current_period_start: '2026-10-02T03:00:00Z'
+          current_period_end: '2026-11-02T03:00:00Z'
+          cancel_at_period_end: false
+          entitlements:
+          - code: airport_transfer
+            description: Airport transfers
+            unit: trip
+            total: 5
+            remaining: 5
+          updated_at: '2026-10-02T03:00:00Z'
+        meta:
+          correlation_id: corr_demo_01
+    listPackages_success:
+      summary: listPackages success
+      value:
+        data:
+        - id: package_demo_01
+          product:
+            id: product_demo_package
+            type: package
+            name: Demo Airport Package
+            description: Synthetic configurable product, not a published plan.
+            active: true
+            prices:
+            - id: price_demo_package
+              amount: 50000
+              currency: USD
+              interval: one_time
+            entitlements:
+            - code: airport_transfer
+              description: Airport transfers
+              unit: trip
+              total: 5
+              remaining: 5
+          status: active
+          purchased_at: '2026-10-02T03:00:00Z'
+          expires_at: null
+          entitlements:
+          - code: airport_transfer
+            description: Airport transfers
+            unit: trip
+            total: 5
+            remaining: 5
+        meta:
+          next_cursor: null
+          has_more: false
+          limit: 20
+          snapshot_at: '2026-10-02T03:00:00Z'
+    getPackage_success:
+      summary: getPackage success
+      value:
+        data:
+          id: package_demo_01
+          product:
+            id: product_demo_package
+            type: package
+            name: Demo Airport Package
+            description: Synthetic configurable product, not a published plan.
+            active: true
+            prices:
+            - id: price_demo_package
+              amount: 50000
+              currency: USD
+              interval: one_time
+            entitlements:
+            - code: airport_transfer
+              description: Airport transfers
+              unit: trip
+              total: 5
+              remaining: 5
+          status: active
+          purchased_at: '2026-10-02T03:00:00Z'
+          expires_at: null
+          entitlements:
+          - code: airport_transfer
+            description: Airport transfers
+            unit: trip
+            total: 5
+            remaining: 5
+        meta:
+          correlation_id: corr_demo_01
+    purchaseProduct_request:
+      summary: purchaseProduct request
+      value:
+        product_price_id: price_demo_01
+        payment_preparation_id: payprep_demo_product
+    purchaseProduct_success:
+      summary: purchaseProduct success
+      value:
+        data:
+          id: purchase_demo_01
+          status: processing
+          membership: null
+          package: null
+          failure: null
+          retry_after_seconds: 3
+        meta:
+          correlation_id: corr_demo_01
+    getPurchaseOperation_success:
+      summary: getPurchaseOperation success
+      value:
+        data:
+          id: purchase_demo_01
+          status: processing
+          membership: null
+          package: null
+          failure: null
+          retry_after_seconds: 3
+        meta:
+          correlation_id: corr_demo_01
     listTrips_empty:
       summary: listTrips empty
       value:
@@ -6723,6 +7717,74 @@ components:
           retry_after_seconds: 3
         meta:
           correlation_id: corr_demo_01
+    getPackage_depleted:
+      summary: getPackage depleted
+      value:
+        data:
+          id: package_demo_01
+          product:
+            id: product_demo_package
+            type: package
+            name: Demo Airport Package
+            description: Synthetic configurable product, not a published plan.
+            active: true
+            prices:
+            - id: price_demo_package
+              amount: 50000
+              currency: USD
+              interval: one_time
+            entitlements:
+            - code: airport_transfer
+              description: Airport transfers
+              unit: trip
+              total: 5
+              remaining: 5
+          status: depleted
+          purchased_at: '2026-10-02T03:00:00Z'
+          expires_at: null
+          entitlements:
+          - code: airport_transfer
+            description: Airport transfers
+            unit: trip
+            total: 5
+            remaining: 0
+        meta:
+          correlation_id: corr_demo_01
+    getMembership_past_due:
+      summary: getMembership past due
+      value:
+        data:
+          id: membership_demo_01
+          product:
+            id: product_demo_membership
+            type: membership
+            name: Demo Monthly Membership
+            description: Synthetic configurable product, not a published plan.
+            active: true
+            prices:
+            - id: price_demo_01
+              amount: 50000
+              currency: USD
+              interval: month
+            entitlements:
+            - code: airport_transfer
+              description: Airport transfers
+              unit: trip
+              total: 5
+              remaining: 5
+          status: past_due
+          current_period_start: '2026-10-02T03:00:00Z'
+          current_period_end: '2026-11-02T03:00:00Z'
+          cancel_at_period_end: false
+          entitlements:
+          - code: airport_transfer
+            description: Airport transfers
+            unit: trip
+            total: 5
+            remaining: 5
+          updated_at: '2026-10-02T03:00:00Z'
+        meta:
+          correlation_id: corr_demo_01
     getConfiguration_mock_enabled:
       summary: getConfiguration mock enabled
       value:
@@ -6828,6 +7890,86 @@ components:
           failure: null
           retry_after_seconds: 15
           created_at: '2026-10-02T03:00:00Z'
+        meta:
+          correlation_id: corr_demo_01
+    getPurchaseOperation_membership_completed:
+      summary: getPurchaseOperation membership completed
+      value:
+        data:
+          id: purchase_demo_01
+          status: completed
+          membership:
+            id: membership_demo_01
+            product:
+              id: product_demo_membership
+              type: membership
+              name: Demo Monthly Membership
+              description: Synthetic configurable product, not a published plan.
+              active: true
+              prices:
+              - id: price_demo_01
+                amount: 50000
+                currency: USD
+                interval: month
+              entitlements:
+              - code: airport_transfer
+                description: Airport transfers
+                unit: trip
+                total: 5
+                remaining: 5
+            status: active
+            current_period_start: '2026-10-02T03:00:00Z'
+            current_period_end: '2026-11-02T03:00:00Z'
+            cancel_at_period_end: false
+            entitlements:
+            - code: airport_transfer
+              description: Airport transfers
+              unit: trip
+              total: 5
+              remaining: 5
+            updated_at: '2026-10-02T03:00:00Z'
+          package: null
+          failure: null
+          retry_after_seconds: null
+        meta:
+          correlation_id: corr_demo_01
+    getPurchaseOperation_package_completed:
+      summary: getPurchaseOperation package completed
+      value:
+        data:
+          id: purchase_demo_01
+          status: completed
+          membership: null
+          package:
+            id: package_demo_01
+            product:
+              id: product_demo_package
+              type: package
+              name: Demo Airport Package
+              description: Synthetic configurable product, not a published plan.
+              active: true
+              prices:
+              - id: price_demo_package
+                amount: 50000
+                currency: USD
+                interval: one_time
+              entitlements:
+              - code: airport_transfer
+                description: Airport transfers
+                unit: trip
+                total: 5
+                remaining: 5
+            status: active
+            purchased_at: '2026-10-02T03:00:00Z'
+            expires_at: null
+            entitlements:
+            - code: airport_transfer
+              description: Airport transfers
+              unit: trip
+              total: 5
+              remaining: 5
+          failure: null
+          retry_after_seconds: null
         meta:
           correlation_id: corr_demo_01
     identity_link_required:

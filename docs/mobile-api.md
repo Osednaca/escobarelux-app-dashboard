@@ -1,6 +1,6 @@
-# ESCOBARE LUX mobile API contract: C10
+# ESCOBARE LUX mobile API contract: C11
 
-This local dependency snapshot adds configurable product catalog. It is an intermediate review boundary of the complete, already-published v1.0.0 contract. All endpoints remain planned and fixtures are synthetic. The working mobile contract is frozen while local history is organized.
+This local dependency snapshot adds memberships/packages/purchase recovery. It is an intermediate review boundary of the complete, already-published v1.0.0 contract. All endpoints remain planned and fixtures are synthetic. The working mobile contract is frozen while local history is organized.
 
 ## Compatibility guarantees
 
@@ -46,10 +46,16 @@ Reservations confirm only after required backend/Moovs/payment success. Preserve
 | getReferralSummary | GET /referrals | Referrals |
 | listPromotions | GET /promotions | Home, Promotions |
 | listProducts | GET /products | MembershipCatalog, PackageCatalog |
+| listMemberships | GET /memberships | Memberships |
+| getMembership | GET /memberships/{membership_id} | MembershipDetails |
+| listPackages | GET /packages | Packages |
+| getPackage | GET /packages/{package_id} | PackageDetails |
+| purchaseProduct | POST /product-purchases | MembershipCheckout, PackageCheckout |
+| getPurchaseOperation | GET /product-purchases/{purchase_id} | MembershipCheckout, PackageCheckout |
 
 ## Verification and temporary snapshot fixtures
 
-This boundary passed pinned Redocly structural lint, full local-reference resolution, Ajv2020 schema/example/fixture and applicable lifecycle conformance, four deliberately invalid in-memory mutations, generated declaration compilation and whitespace checks. Observed coverage: 32 operations, 65 schemas and 115 fixtures.
+This boundary passed pinned Redocly structural lint, full local-reference resolution, Ajv2020 schema/example/fixture and applicable lifecycle conformance, four deliberately invalid in-memory mutations, generated declaration compilation and whitespace checks. Observed coverage: 38 operations, 74 schemas and 135 fixtures.
 
 The manifest includes exact published request/response bodies. Before reservation operations are included, shared error payloads have temporary standalone ApiError DTO wrappers scoped to getConfiguration. These snapshot-only metadata wrappers disappear when the original reservation response fixtures arrive. They do not change wire DTOs. Freeze the mock clock at fixture_clock. Never send synthetic credentials to a real SDK.
 

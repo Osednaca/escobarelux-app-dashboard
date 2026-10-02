@@ -1052,6 +1052,47 @@
       }
     },
     {
+      "operation_id": "createTrip",
+      "direction": "request",
+      "status_code": null,
+      "schema_name": "TripCreateRequest",
+      "variant": "default",
+      "value": {
+        "quote_id": "quote_demo_01",
+        "payment_preparation_id": "payprep_demo_01",
+        "notes": null
+      },
+      "context": {
+        "path": {},
+        "query": {},
+        "headers": {
+          "Authorization": "Bearer synthetic_sanctum_token_do_not_use",
+          "Idempotency-Key": "00000000-0000-4000-8000-000000000001"
+        }
+      }
+    },
+    {
+      "operation_id": "createTrip",
+      "direction": "response",
+      "status_code": 202,
+      "schema_name": "ReservationOperationResponse",
+      "variant": "default",
+      "value": {
+        "data": {
+          "id": "resop_demo_01",
+          "status": "processing",
+          "trip": null,
+          "failure": null,
+          "retry_after_seconds": 3,
+          "created_at": "2026-10-02T03:00:00Z",
+          "updated_at": "2026-10-02T03:00:00Z"
+        },
+        "meta": {
+          "correlation_id": "corr_demo_01"
+        }
+      }
+    },
+    {
       "operation_id": "listTrips",
       "direction": "request",
       "status_code": null,
@@ -1258,6 +1299,126 @@
       }
     },
     {
+      "operation_id": "getReservationOperation",
+      "direction": "request",
+      "status_code": null,
+      "schema_name": "RequestContext",
+      "variant": "default",
+      "value": {
+        "path": {
+          "operation_id": "resop_demo_01"
+        },
+        "query": {},
+        "headers": {
+          "Authorization": "Bearer synthetic_sanctum_token_do_not_use"
+        }
+      }
+    },
+    {
+      "operation_id": "getReservationOperation",
+      "direction": "response",
+      "status_code": 200,
+      "schema_name": "ReservationOperationResponse",
+      "variant": "default",
+      "value": {
+        "data": {
+          "id": "resop_demo_01",
+          "status": "processing",
+          "trip": null,
+          "failure": null,
+          "retry_after_seconds": 3,
+          "created_at": "2026-10-02T03:00:00Z",
+          "updated_at": "2026-10-02T03:00:00Z"
+        },
+        "meta": {
+          "correlation_id": "corr_demo_01"
+        }
+      }
+    },
+    {
+      "operation_id": "requestTripCancellation",
+      "direction": "request",
+      "status_code": null,
+      "schema_name": "CancellationCreateRequest",
+      "variant": "default",
+      "value": {
+        "reason": "Plans changed"
+      },
+      "context": {
+        "path": {
+          "trip_id": "trip_demo_1500"
+        },
+        "query": {},
+        "headers": {
+          "Authorization": "Bearer synthetic_sanctum_token_do_not_use",
+          "Idempotency-Key": "00000000-0000-4000-8000-000000000001"
+        }
+      }
+    },
+    {
+      "operation_id": "requestTripCancellation",
+      "direction": "response",
+      "status_code": 202,
+      "schema_name": "CancellationRequestResponse",
+      "variant": "default",
+      "value": {
+        "data": {
+          "id": "cancel_demo_01",
+          "trip_id": "trip_demo_1500",
+          "status": "processing",
+          "reason": "Plans changed",
+          "refund_amount": null,
+          "currency": "USD",
+          "failure": null,
+          "retry_after_seconds": 3,
+          "created_at": "2026-10-02T03:00:00Z"
+        },
+        "meta": {
+          "correlation_id": "corr_demo_01"
+        }
+      }
+    },
+    {
+      "operation_id": "getCancellationRequest",
+      "direction": "request",
+      "status_code": null,
+      "schema_name": "RequestContext",
+      "variant": "default",
+      "value": {
+        "path": {
+          "trip_id": "trip_demo_1500",
+          "request_id": "cancel_demo_01"
+        },
+        "query": {},
+        "headers": {
+          "Authorization": "Bearer synthetic_sanctum_token_do_not_use"
+        }
+      }
+    },
+    {
+      "operation_id": "getCancellationRequest",
+      "direction": "response",
+      "status_code": 200,
+      "schema_name": "CancellationRequestResponse",
+      "variant": "default",
+      "value": {
+        "data": {
+          "id": "cancel_demo_01",
+          "trip_id": "trip_demo_1500",
+          "status": "processing",
+          "reason": "Plans changed",
+          "refund_amount": null,
+          "currency": "USD",
+          "failure": null,
+          "retry_after_seconds": 3,
+          "created_at": "2026-10-02T03:00:00Z"
+        },
+        "meta": {
+          "correlation_id": "corr_demo_01"
+        }
+      }
+    },
+    {
       "operation_id": "listTrips",
       "direction": "response",
       "status_code": 200,
@@ -1286,6 +1447,148 @@
           "has_more": false,
           "limit": 20,
           "snapshot_at": "2026-10-02T03:00:00Z"
+        }
+      }
+    },
+    {
+      "operation_id": "getReservationOperation",
+      "direction": "response",
+      "status_code": 200,
+      "schema_name": "ReservationOperationResponse",
+      "variant": "recovery_pending",
+      "value": {
+        "data": {
+          "id": "resop_demo_01",
+          "status": "recovery_pending",
+          "trip": null,
+          "failure": null,
+          "retry_after_seconds": 15,
+          "created_at": "2026-10-02T03:00:00Z",
+          "updated_at": "2026-10-02T03:00:00Z"
+        },
+        "meta": {
+          "correlation_id": "corr_demo_01"
+        }
+      }
+    },
+    {
+      "operation_id": "getReservationOperation",
+      "direction": "response",
+      "status_code": 200,
+      "schema_name": "ReservationOperationResponse",
+      "variant": "confirmed",
+      "value": {
+        "data": {
+          "id": "resop_demo_01",
+          "status": "confirmed",
+          "trip": {
+            "id": "trip_demo_1500",
+            "reference": "DSP-1500",
+            "source": "mobile_app",
+            "customer_id": "cus_demo_01",
+            "client_name": "Alex Example",
+            "client_phone": null,
+            "client_email": "alex@example.test",
+            "scheduled_at": "2026-10-10T17:00:00Z",
+            "ended_at": null,
+            "timezone": "America/Los_Angeles",
+            "service_type": "airport",
+            "pickup": {
+              "address": "100 Example Avenue, Los Angeles, CA",
+              "latitude": 34.0522,
+              "longitude": -118.2437,
+              "place_id": null
+            },
+            "dropoff": {
+              "address": "Los Angeles International Airport, CA",
+              "latitude": 33.9416,
+              "longitude": -118.4085,
+              "place_id": null
+            },
+            "stops": [],
+            "passenger_count": 2,
+            "carry_on_luggage": 1,
+            "checked_luggage": 1,
+            "flight_number": null,
+            "notes": null,
+            "status": {
+              "code": "scheduled",
+              "label": "Scheduled",
+              "updated_at": "2026-10-02T03:00:00Z"
+            },
+            "reservation_state": "confirmed",
+            "payment_status": "paid",
+            "pricing": {
+              "subtotal": 12000,
+              "discounts": 1000,
+              "points_discount": 0,
+              "membership_discount": 0,
+              "fees": 500,
+              "taxes": 0,
+              "tip": 0,
+              "total": 11500,
+              "currency": "USD"
+            },
+            "moovs_reservation_id": "synthetic_moovs_1500",
+            "assigned_driver": null,
+            "assigned_vehicle": null,
+            "can_request_cancellation": true,
+            "created_at": "2026-10-02T03:00:00Z",
+            "service_hours": null
+          },
+          "failure": null,
+          "retry_after_seconds": null,
+          "created_at": "2026-10-02T03:00:00Z",
+          "updated_at": "2026-10-02T03:00:00Z"
+        },
+        "meta": {
+          "correlation_id": "corr_demo_01"
+        }
+      }
+    },
+    {
+      "operation_id": "getReservationOperation",
+      "direction": "response",
+      "status_code": 200,
+      "schema_name": "ReservationOperationResponse",
+      "variant": "failed",
+      "value": {
+        "data": {
+          "id": "resop_demo_01",
+          "status": "failed",
+          "trip": null,
+          "failure": {
+            "code": "reservation_provider_rejected",
+            "message": "Reservation could not be created.",
+            "retryable": false
+          },
+          "retry_after_seconds": null,
+          "created_at": "2026-10-02T03:00:00Z",
+          "updated_at": "2026-10-02T03:00:00Z"
+        },
+        "meta": {
+          "correlation_id": "corr_demo_01"
+        }
+      }
+    },
+    {
+      "operation_id": "getReservationOperation",
+      "direction": "response",
+      "status_code": 200,
+      "schema_name": "ReservationOperationResponse",
+      "variant": "future_status",
+      "value": {
+        "data": {
+          "id": "resop_demo_01",
+          "status": "awaiting_provider_review",
+          "trip": null,
+          "failure": null,
+          "retry_after_seconds": 3,
+          "created_at": "2026-10-02T03:00:00Z",
+          "updated_at": "2026-10-02T03:00:00Z"
+        },
+        "meta": {
+          "correlation_id": "corr_demo_01"
         }
       }
     },
@@ -1955,6 +2258,223 @@
       }
     },
     {
+      "operation_id": "getCancellationRequest",
+      "direction": "response",
+      "status_code": 200,
+      "schema_name": "CancellationRequestResponse",
+      "variant": "accepted",
+      "value": {
+        "data": {
+          "id": "cancel_demo_01",
+          "trip_id": "trip_demo_1500",
+          "status": "accepted",
+          "reason": "Plans changed",
+          "refund_amount": 11500,
+          "currency": "USD",
+          "failure": null,
+          "retry_after_seconds": null,
+          "created_at": "2026-10-02T03:00:00Z"
+        },
+        "meta": {
+          "correlation_id": "corr_demo_01"
+        }
+      }
+    },
+    {
+      "operation_id": "getCancellationRequest",
+      "direction": "response",
+      "status_code": 200,
+      "schema_name": "CancellationRequestResponse",
+      "variant": "recovery_pending",
+      "value": {
+        "data": {
+          "id": "cancel_demo_01",
+          "trip_id": "trip_demo_1500",
+          "status": "recovery_pending",
+          "reason": "Plans changed",
+          "refund_amount": null,
+          "currency": "USD",
+          "failure": null,
+          "retry_after_seconds": 15,
+          "created_at": "2026-10-02T03:00:00Z"
+        },
+        "meta": {
+          "correlation_id": "corr_demo_01"
+        }
+      }
+    },
+    {
+      "operation_id": "createTrip",
+      "direction": "response",
+      "status_code": 400,
+      "schema_name": "ApiError",
+      "variant": "error_400",
+      "value": {
+        "error": {
+          "code": "malformed_request",
+          "message": "Request could not be processed.",
+          "details": {},
+          "retryable": false
+        },
+        "meta": {
+          "correlation_id": "corr_demo_01",
+          "retry_after_seconds": null
+        }
+      }
+    },
+    {
+      "operation_id": "createTrip",
+      "direction": "response",
+      "status_code": 401,
+      "schema_name": "ApiError",
+      "variant": "error_401",
+      "value": {
+        "error": {
+          "code": "unauthenticated",
+          "message": "Sign in to continue.",
+          "details": {},
+          "retryable": false
+        },
+        "meta": {
+          "correlation_id": "corr_demo_01",
+          "retry_after_seconds": null
+        }
+      }
+    },
+    {
+      "operation_id": "createTrip",
+      "direction": "response",
+      "status_code": 403,
+      "schema_name": "ApiError",
+      "variant": "error_403",
+      "value": {
+        "error": {
+          "code": "forbidden",
+          "message": "This action is not permitted.",
+          "details": {},
+          "retryable": false
+        },
+        "meta": {
+          "correlation_id": "corr_demo_01",
+          "retry_after_seconds": null
+        }
+      }
+    },
+    {
+      "operation_id": "createTrip",
+      "direction": "response",
+      "status_code": 404,
+      "schema_name": "ApiError",
+      "variant": "error_404",
+      "value": {
+        "error": {
+          "code": "not_found",
+          "message": "Resource was not found.",
+          "details": {},
+          "retryable": false
+        },
+        "meta": {
+          "correlation_id": "corr_demo_01",
+          "retry_after_seconds": null
+        }
+      }
+    },
+    {
+      "operation_id": "createTrip",
+      "direction": "response",
+      "status_code": 409,
+      "schema_name": "ApiError",
+      "variant": "error_409",
+      "value": {
+        "error": {
+          "code": "idempotency_conflict",
+          "message": "The idempotency key was already used with different input.",
+          "details": {},
+          "retryable": false
+        },
+        "meta": {
+          "correlation_id": "corr_demo_01",
+          "retry_after_seconds": null
+        }
+      }
+    },
+    {
+      "operation_id": "createTrip",
+      "direction": "response",
+      "status_code": 410,
+      "schema_name": "ApiError",
+      "variant": "error_410",
+      "value": {
+        "error": {
+          "code": "quote_expired",
+          "message": "This quote expired. Request a new quote.",
+          "details": {},
+          "retryable": false
+        },
+        "meta": {
+          "correlation_id": "corr_demo_01",
+          "retry_after_seconds": null
+        }
+      }
+    },
+    {
+      "operation_id": "createTrip",
+      "direction": "response",
+      "status_code": 422,
+      "schema_name": "ApiError",
+      "variant": "error_422",
+      "value": {
+        "error": {
+          "code": "validation_failed",
+          "message": "Please check the supplied fields.",
+          "details": {},
+          "retryable": false
+        },
+        "meta": {
+          "correlation_id": "corr_demo_01",
+          "retry_after_seconds": null
+        }
+      }
+    },
+    {
+      "operation_id": "createTrip",
+      "direction": "response",
+      "status_code": 429,
+      "schema_name": "ApiError",
+      "variant": "error_429",
+      "value": {
+        "error": {
+          "code": "rate_limited",
+          "message": "Please try again later.",
+          "details": {},
+          "retryable": true
+        },
+        "meta": {
+          "correlation_id": "corr_demo_01",
+          "retry_after_seconds": 30
+        }
+      }
+    },
+    {
+      "operation_id": "createTrip",
+      "direction": "response",
+      "status_code": 503,
+      "schema_name": "ApiError",
+      "variant": "error_503",
+      "value": {
+        "error": {
+          "code": "integration_unavailable",
+          "message": "This integration is currently unavailable.",
+          "details": {},
+          "retryable": true
+        },
+        "meta": {
+          "correlation_id": "corr_demo_01",
+          "retry_after_seconds": 30
+        }
+      }
+    },
+    {
       "operation_id": "verifyPhone",
       "direction": "response",
       "status_code": 409,
@@ -1970,6 +2490,82 @@
         "meta": {
           "correlation_id": "corr_demo_01",
           "retry_after_seconds": null
+        }
+      }
+    },
+    {
+      "operation_id": "createTrip",
+      "direction": "response",
+      "status_code": 409,
+      "schema_name": "ApiError",
+      "variant": "idempotency_in_progress",
+      "value": {
+        "error": {
+          "code": "idempotency_in_progress",
+          "message": "idempotency in progress",
+          "details": {},
+          "retryable": true
+        },
+        "meta": {
+          "correlation_id": "corr_demo_01",
+          "retry_after_seconds": 3
+        }
+      }
+    },
+    {
+      "operation_id": "createTrip",
+      "direction": "response",
+      "status_code": 409,
+      "schema_name": "ApiError",
+      "variant": "payment_not_ready",
+      "value": {
+        "error": {
+          "code": "payment_not_ready",
+          "message": "payment not ready",
+          "details": {},
+          "retryable": false
+        },
+        "meta": {
+          "correlation_id": "corr_demo_01",
+          "retry_after_seconds": null
+        }
+      }
+    },
+    {
+      "operation_id": "createTrip",
+      "direction": "response",
+      "status_code": 410,
+      "schema_name": "ApiError",
+      "variant": "quote_expired",
+      "value": {
+        "error": {
+          "code": "quote_expired",
+          "message": "quote expired",
+          "details": {},
+          "retryable": false
+        },
+        "meta": {
+          "correlation_id": "corr_demo_01",
+          "retry_after_seconds": null
+        }
+      }
+    },
+    {
+      "operation_id": "createTrip",
+      "direction": "response",
+      "status_code": 409,
+      "schema_name": "ApiError",
+      "variant": "reservation_recovery_pending",
+      "value": {
+        "error": {
+          "code": "reservation_recovery_pending",
+          "message": "reservation recovery pending",
+          "details": {},
+          "retryable": true
+        },
+        "meta": {
+          "correlation_id": "corr_demo_01",
+          "retry_after_seconds": 3
         }
       }
     },
@@ -2167,177 +2763,6 @@
         "retry_after_seconds": 60,
         "masked_destination": "+1 *** *** 0123",
         "nonce": null
-      }
-    },
-    {
-      "operation_id": "getConfiguration",
-      "direction": "dto",
-      "status_code": null,
-      "schema_name": "ApiError",
-      "variant": "shared_error_400",
-      "value": {
-        "error": {
-          "code": "malformed_request",
-          "message": "Request could not be processed.",
-          "details": {},
-          "retryable": false
-        },
-        "meta": {
-          "correlation_id": "corr_demo_01",
-          "retry_after_seconds": null
-        }
-      }
-    },
-    {
-      "operation_id": "getConfiguration",
-      "direction": "dto",
-      "status_code": null,
-      "schema_name": "ApiError",
-      "variant": "shared_error_409",
-      "value": {
-        "error": {
-          "code": "idempotency_conflict",
-          "message": "The idempotency key was already used with different input.",
-          "details": {},
-          "retryable": false
-        },
-        "meta": {
-          "correlation_id": "corr_demo_01",
-          "retry_after_seconds": null
-        }
-      }
-    },
-    {
-      "operation_id": "getConfiguration",
-      "direction": "dto",
-      "status_code": null,
-      "schema_name": "ApiError",
-      "variant": "shared_error_422",
-      "value": {
-        "error": {
-          "code": "validation_failed",
-          "message": "Please check the supplied fields.",
-          "details": {},
-          "retryable": false
-        },
-        "meta": {
-          "correlation_id": "corr_demo_01",
-          "retry_after_seconds": null
-        }
-      }
-    },
-    {
-      "operation_id": "getConfiguration",
-      "direction": "dto",
-      "status_code": null,
-      "schema_name": "ApiError",
-      "variant": "shared_error_429",
-      "value": {
-        "error": {
-          "code": "rate_limited",
-          "message": "Please try again later.",
-          "details": {},
-          "retryable": true
-        },
-        "meta": {
-          "correlation_id": "corr_demo_01",
-          "retry_after_seconds": 30
-        }
-      }
-    },
-    {
-      "operation_id": "getConfiguration",
-      "direction": "dto",
-      "status_code": null,
-      "schema_name": "ApiError",
-      "variant": "shared_error_503",
-      "value": {
-        "error": {
-          "code": "integration_unavailable",
-          "message": "This integration is currently unavailable.",
-          "details": {},
-          "retryable": true
-        },
-        "meta": {
-          "correlation_id": "corr_demo_01",
-          "retry_after_seconds": 30
-        }
-      }
-    },
-    {
-      "operation_id": "getConfiguration",
-      "direction": "dto",
-      "status_code": null,
-      "schema_name": "ApiError",
-      "variant": "shared_error_401",
-      "value": {
-        "error": {
-          "code": "unauthenticated",
-          "message": "Sign in to continue.",
-          "details": {},
-          "retryable": false
-        },
-        "meta": {
-          "correlation_id": "corr_demo_01",
-          "retry_after_seconds": null
-        }
-      }
-    },
-    {
-      "operation_id": "getConfiguration",
-      "direction": "dto",
-      "status_code": null,
-      "schema_name": "ApiError",
-      "variant": "shared_error_403",
-      "value": {
-        "error": {
-          "code": "forbidden",
-          "message": "This action is not permitted.",
-          "details": {},
-          "retryable": false
-        },
-        "meta": {
-          "correlation_id": "corr_demo_01",
-          "retry_after_seconds": null
-        }
-      }
-    },
-    {
-      "operation_id": "getConfiguration",
-      "direction": "dto",
-      "status_code": null,
-      "schema_name": "ApiError",
-      "variant": "shared_error_404",
-      "value": {
-        "error": {
-          "code": "not_found",
-          "message": "Resource was not found.",
-          "details": {},
-          "retryable": false
-        },
-        "meta": {
-          "correlation_id": "corr_demo_01",
-          "retry_after_seconds": null
-        }
-      }
-    },
-    {
-      "operation_id": "getConfiguration",
-      "direction": "dto",
-      "status_code": null,
-      "schema_name": "ApiError",
-      "variant": "shared_error_410",
-      "value": {
-        "error": {
-          "code": "quote_expired",
-          "message": "This quote expired. Request a new quote.",
-          "details": {},
-          "retryable": false
-        },
-        "meta": {
-          "correlation_id": "corr_demo_01",
-          "retry_after_seconds": null
-        }
       }
     }
   ]

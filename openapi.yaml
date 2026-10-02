@@ -1129,6 +1129,112 @@ paths:
           maxLength: 128
           description: Opaque identifier. Never parse or coerce to a JavaScript number.
   /trips:
+    post:
+      operationId: createTrip
+      tags:
+      - Trips
+      summary: createTrip
+      description: Starts an owned quote reservation saga; response is always an operation, never a premature
+        confirmation. Authorization readiness and quote expiration checked server-side. processing or recovery_pending
+        must not be displayed as confirmed; same user intent uses same key.
+      x-delivery-status: planned
+      x-mobile-screens:
+      - BookingConfirmation
+      security:
+      - sanctum: []
+      x-request-example:
+        path: {}
+        query: {}
+        headers:
+          Authorization: Bearer synthetic_sanctum_token_do_not_use
+          Idempotency-Key: 00000000-0000-4000-8000-000000000001
+      responses:
+        '202':
+          description: Accepted for asynchronous processing.
+          headers:
+            X-Correlation-ID:
+              schema:
+                type: string
+              description: Request correlation identifier.
+            Retry-After:
+              schema:
+                type: integer
+                minimum: 1
+              description: Suggested polling interval in seconds.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReservationOperationResponse'
+              examples:
+                default:
+                  $ref: '#/components/examples/createTrip_success'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '503':
+          $ref: '#/components/responses/Error503'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          description: idempotency_conflict
+          headers:
+            X-Correlation-ID:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              examples:
+                default:
+                  $ref: '#/components/examples/error_409'
+                idempotency_in_progress:
+                  $ref: '#/components/examples/idempotency_in_progress'
+                payment_not_ready:
+                  $ref: '#/components/examples/payment_not_ready'
+                reservation_recovery_pending:
+                  $ref: '#/components/examples/reservation_recovery_pending'
+        '410':
+          description: quote_expired
+          headers:
+            X-Correlation-ID:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              examples:
+                default:
+                  $ref: '#/components/examples/error_410'
+                quote_expired:
+                  $ref: '#/components/examples/quote_expired'
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 16
+          maxLength: 128
+        description: Generate a fresh UUID per user intent and retain it for retries. Same key and payload
+          replay the original status/body.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TripCreateRequest'
+            examples:
+              default:
+                $ref: '#/components/examples/createTrip_request'
     get:
       operationId: listTrips
       tags:
@@ -1329,6 +1435,224 @@ paths:
           $ref: '#/components/responses/Error404'
       parameters:
       - name: trip_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+          description: Opaque identifier. Never parse or coerce to a JavaScript number.
+  /reservation-operations/{operation_id}:
+    get:
+      operationId: getReservationOperation
+      tags:
+      - Trips
+      summary: getReservationOperation
+      description: Ownership-scoped poll. confirmed only after required Core, Moovs and payment capture/entitlement
+        success. Provider timeout returns recovery_pending while server reconciles; never create a replacement
+        request with a fresh key.
+      x-delivery-status: planned
+      x-mobile-screens:
+      - BookingConfirmation
+      security:
+      - sanctum: []
+      x-request-example:
+        path:
+          operation_id: resop_demo_01
+        query: {}
+        headers:
+          Authorization: Bearer synthetic_sanctum_token_do_not_use
+      responses:
+        '200':
+          description: Success.
+          headers:
+            X-Correlation-ID:
+              schema:
+                type: string
+              description: Request correlation identifier.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReservationOperationResponse'
+              examples:
+                default:
+                  $ref: '#/components/examples/getReservationOperation_success'
+                recovery_pending:
+                  $ref: '#/components/examples/getReservationOperation_recovery_pending'
+                confirmed:
+                  $ref: '#/components/examples/getReservationOperation_confirmed'
+                failed:
+                  $ref: '#/components/examples/getReservationOperation_failed'
+                future_status:
+                  $ref: '#/components/examples/getReservationOperation_future_status'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '503':
+          $ref: '#/components/responses/Error503'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+      parameters:
+      - name: operation_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+          description: Opaque identifier. Never parse or coerce to a JavaScript number.
+  /trips/{trip_id}/cancellation-requests:
+    post:
+      operationId: requestTripCancellation
+      tags:
+      - Trips
+      summary: requestTripCancellation
+      description: Request only; trip stays unchanged until cancellation is accepted. Refund eligibility and
+        amount are server-controlled. Pending provider/refund reconciliation uses recovery_pending.
+      x-delivery-status: planned
+      x-mobile-screens:
+      - TripDetails
+      security:
+      - sanctum: []
+      x-request-example:
+        path:
+          trip_id: trip_demo_1500
+        query: {}
+        headers:
+          Authorization: Bearer synthetic_sanctum_token_do_not_use
+          Idempotency-Key: 00000000-0000-4000-8000-000000000001
+      responses:
+        '202':
+          description: Accepted for asynchronous processing.
+          headers:
+            X-Correlation-ID:
+              schema:
+                type: string
+              description: Request correlation identifier.
+            Retry-After:
+              schema:
+                type: integer
+                minimum: 1
+              description: Suggested polling interval in seconds.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CancellationRequestResponse'
+              examples:
+                default:
+                  $ref: '#/components/examples/requestTripCancellation_success'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '503':
+          $ref: '#/components/responses/Error503'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+      parameters:
+      - name: trip_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+          description: Opaque identifier. Never parse or coerce to a JavaScript number.
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 16
+          maxLength: 128
+        description: Generate a fresh UUID per user intent and retain it for retries. Same key and payload
+          replay the original status/body.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CancellationCreateRequest'
+            examples:
+              default:
+                $ref: '#/components/examples/requestTripCancellation_request'
+  /trips/{trip_id}/cancellation-requests/{request_id}:
+    get:
+      operationId: getCancellationRequest
+      tags:
+      - Trips
+      summary: getCancellationRequest
+      description: Planned first-party endpoint. Examples are synthetic and do not indicate live implementation.
+      x-delivery-status: planned
+      x-mobile-screens:
+      - TripDetails
+      security:
+      - sanctum: []
+      x-request-example:
+        path:
+          trip_id: trip_demo_1500
+          request_id: cancel_demo_01
+        query: {}
+        headers:
+          Authorization: Bearer synthetic_sanctum_token_do_not_use
+      responses:
+        '200':
+          description: Success.
+          headers:
+            X-Correlation-ID:
+              schema:
+                type: string
+              description: Request correlation identifier.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CancellationRequestResponse'
+              examples:
+                default:
+                  $ref: '#/components/examples/getCancellationRequest_success'
+                accepted:
+                  $ref: '#/components/examples/getCancellationRequest_accepted'
+                recovery_pending:
+                  $ref: '#/components/examples/getCancellationRequest_recovery_pending'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '503':
+          $ref: '#/components/responses/Error503'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+      parameters:
+      - name: trip_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+          description: Opaque identifier. Never parse or coerce to a JavaScript number.
+      - name: request_id
         in: path
         required: true
         schema:
@@ -2480,6 +2804,149 @@ components:
         expires_at: '2026-10-02T03:15:00Z'
         authorization_expires_at: null
         retry_after_seconds: null
+    OperationFailure:
+      type: object
+      additionalProperties: false
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        retryable:
+          type: boolean
+      required:
+      - code
+      - message
+      - retryable
+      examples:
+      - code: reservation_provider_rejected
+        message: Reservation could not be created.
+        retryable: false
+    ReservationOperation:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          minLength: 1
+          maxLength: 128
+          description: Opaque identifier. Never parse or coerce to a JavaScript number.
+        status:
+          type: string
+          x-known-values:
+          - processing
+          - recovery_pending
+          - confirmed
+          - failed
+          description: Known values are documented; clients must render unknown future values safely.
+        trip:
+          anyOf:
+          - $ref: '#/components/schemas/Trip'
+          - type: 'null'
+        failure:
+          anyOf:
+          - $ref: '#/components/schemas/OperationFailure'
+          - type: 'null'
+        retry_after_seconds:
+          type:
+          - integer
+          - 'null'
+          minimum: 1
+        created_at:
+          type: string
+          format: date-time
+          pattern: Z$
+          description: RFC3339 UTC timestamp with Z suffix.
+        updated_at:
+          type: string
+          format: date-time
+          pattern: Z$
+          description: RFC3339 UTC timestamp with Z suffix.
+      required:
+      - id
+      - status
+      - trip
+      - failure
+      - retry_after_seconds
+      - created_at
+      - updated_at
+      examples:
+      - id: resop_demo_01
+        status: processing
+        trip: null
+        failure: null
+        retry_after_seconds: 3
+        created_at: '2026-10-02T03:00:00Z'
+        updated_at: '2026-10-02T03:00:00Z'
+    CancellationRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          minLength: 1
+          maxLength: 128
+          description: Opaque identifier. Never parse or coerce to a JavaScript number.
+        trip_id:
+          type: string
+          minLength: 1
+          maxLength: 128
+          description: Opaque identifier. Never parse or coerce to a JavaScript number.
+        status:
+          type: string
+          x-known-values:
+          - processing
+          - recovery_pending
+          - accepted
+          - denied
+          description: Known values are documented; clients must render unknown future values safely.
+        reason:
+          type:
+          - string
+          - 'null'
+        refund_amount:
+          type:
+          - integer
+          - 'null'
+          minimum: 0
+        currency:
+          type:
+          - string
+          - 'null'
+        failure:
+          anyOf:
+          - $ref: '#/components/schemas/OperationFailure'
+          - type: 'null'
+        retry_after_seconds:
+          type:
+          - integer
+          - 'null'
+          minimum: 1
+        created_at:
+          type: string
+          format: date-time
+          pattern: Z$
+          description: RFC3339 UTC timestamp with Z suffix.
+      required:
+      - id
+      - trip_id
+      - status
+      - reason
+      - refund_amount
+      - currency
+      - failure
+      - retry_after_seconds
+      - created_at
+      examples:
+      - id: cancel_demo_01
+        trip_id: trip_demo_1500
+        status: processing
+        reason: Plans changed
+        refund_amount: null
+        currency: USD
+        failure: null
+        retry_after_seconds: 3
+        created_at: '2026-10-02T03:00:00Z'
     SupportConfiguration:
       type: object
       additionalProperties: false
@@ -3139,6 +3606,47 @@ components:
         not:
           required:
           - quote_id
+    TripCreateRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        quote_id:
+          type: string
+          minLength: 1
+          maxLength: 128
+          description: Opaque identifier. Never parse or coerce to a JavaScript number.
+        payment_preparation_id:
+          type: string
+          minLength: 1
+          maxLength: 128
+          description: Opaque identifier. Never parse or coerce to a JavaScript number.
+        notes:
+          type:
+          - string
+          - 'null'
+          maxLength: 2000
+      required:
+      - quote_id
+      examples:
+      - quote_id: quote_demo_01
+        payment_preparation_id: payprep_demo_01
+        notes: null
+      description: payment_preparation_id is required when the owned quote requires payment. Server verifies
+        authorization/readiness and holds entitlements atomically. No customer/source/driver/provider IDs or
+        money/state are accepted.
+    CancellationCreateRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        reason:
+          type:
+          - string
+          - 'null'
+          maxLength: 500
+      required:
+      - reason
+      examples:
+      - reason: Plans changed
     AuthSessionResponse:
       type: object
       additionalProperties: false
@@ -3541,6 +4049,34 @@ components:
           retry_after_seconds: null
         meta:
           correlation_id: corr_demo_01
+    ReservationOperationResponse:
+      type: object
+      additionalProperties: false
+      properties:
+        data:
+          $ref: '#/components/schemas/ReservationOperation'
+        meta:
+          type: object
+          additionalProperties: false
+          properties:
+            correlation_id:
+              type: string
+          required:
+          - correlation_id
+      required:
+      - data
+      - meta
+      examples:
+      - data:
+          id: resop_demo_01
+          status: processing
+          trip: null
+          failure: null
+          retry_after_seconds: 3
+          created_at: '2026-10-02T03:00:00Z'
+          updated_at: '2026-10-02T03:00:00Z'
+        meta:
+          correlation_id: corr_demo_01
     TripPage:
       type: object
       additionalProperties: false
@@ -3702,6 +4238,36 @@ components:
           code: scheduled
           label: Scheduled
           updated_at: '2026-10-02T03:00:00Z'
+        meta:
+          correlation_id: corr_demo_01
+    CancellationRequestResponse:
+      type: object
+      additionalProperties: false
+      properties:
+        data:
+          $ref: '#/components/schemas/CancellationRequest'
+        meta:
+          type: object
+          additionalProperties: false
+          properties:
+            correlation_id:
+              type: string
+          required:
+          - correlation_id
+      required:
+      - data
+      - meta
+      examples:
+      - data:
+          id: cancel_demo_01
+          trip_id: trip_demo_1500
+          status: processing
+          reason: Plans changed
+          refund_amount: null
+          currency: USD
+          failure: null
+          retry_after_seconds: 3
+          created_at: '2026-10-02T03:00:00Z'
         meta:
           correlation_id: corr_demo_01
   examples:
@@ -4391,6 +4957,25 @@ components:
           retry_after_seconds: null
         meta:
           correlation_id: corr_demo_01
+    createTrip_request:
+      summary: createTrip request
+      value:
+        quote_id: quote_demo_01
+        payment_preparation_id: payprep_demo_01
+        notes: null
+    createTrip_success:
+      summary: createTrip success
+      value:
+        data:
+          id: resop_demo_01
+          status: processing
+          trip: null
+          failure: null
+          retry_after_seconds: 3
+          created_at: '2026-10-02T03:00:00Z'
+          updated_at: '2026-10-02T03:00:00Z'
+        meta:
+          correlation_id: corr_demo_01
     listTrips_success:
       summary: listTrips success
       value:
@@ -4513,6 +5098,53 @@ components:
           updated_at: '2026-10-02T03:00:00Z'
         meta:
           correlation_id: corr_demo_01
+    getReservationOperation_success:
+      summary: getReservationOperation success
+      value:
+        data:
+          id: resop_demo_01
+          status: processing
+          trip: null
+          failure: null
+          retry_after_seconds: 3
+          created_at: '2026-10-02T03:00:00Z'
+          updated_at: '2026-10-02T03:00:00Z'
+        meta:
+          correlation_id: corr_demo_01
+    requestTripCancellation_request:
+      summary: requestTripCancellation request
+      value:
+        reason: Plans changed
+    requestTripCancellation_success:
+      summary: requestTripCancellation success
+      value:
+        data:
+          id: cancel_demo_01
+          trip_id: trip_demo_1500
+          status: processing
+          reason: Plans changed
+          refund_amount: null
+          currency: USD
+          failure: null
+          retry_after_seconds: 3
+          created_at: '2026-10-02T03:00:00Z'
+        meta:
+          correlation_id: corr_demo_01
+    getCancellationRequest_success:
+      summary: getCancellationRequest success
+      value:
+        data:
+          id: cancel_demo_01
+          trip_id: trip_demo_1500
+          status: processing
+          reason: Plans changed
+          refund_amount: null
+          currency: USD
+          failure: null
+          retry_after_seconds: 3
+          created_at: '2026-10-02T03:00:00Z'
+        meta:
+          correlation_id: corr_demo_01
     listTrips_empty:
       summary: listTrips empty
       value:
@@ -4594,6 +5226,110 @@ components:
           has_more: false
           limit: 20
           snapshot_at: '2026-10-02T03:00:00Z'
+    getReservationOperation_recovery_pending:
+      summary: getReservationOperation recovery pending
+      value:
+        data:
+          id: resop_demo_01
+          status: recovery_pending
+          trip: null
+          failure: null
+          retry_after_seconds: 15
+          created_at: '2026-10-02T03:00:00Z'
+          updated_at: '2026-10-02T03:00:00Z'
+        meta:
+          correlation_id: corr_demo_01
+    getReservationOperation_confirmed:
+      summary: getReservationOperation confirmed
+      value:
+        data:
+          id: resop_demo_01
+          status: confirmed
+          trip:
+            id: trip_demo_1500
+            reference: DSP-1500
+            source: mobile_app
+            customer_id: cus_demo_01
+            client_name: Alex Example
+            client_phone: null
+            client_email: alex@example.test
+            scheduled_at: '2026-10-10T17:00:00Z'
+            ended_at: null
+            timezone: America/Los_Angeles
+            service_type: airport
+            pickup:
+              address: 100 Example Avenue, Los Angeles, CA
+              latitude: 34.0522
+              longitude: -118.2437
+              place_id: null
+            dropoff:
+              address: Los Angeles International Airport, CA
+              latitude: 33.9416
+              longitude: -118.4085
+              place_id: null
+            stops: []
+            passenger_count: 2
+            carry_on_luggage: 1
+            checked_luggage: 1
+            flight_number: null
+            notes: null
+            status:
+              code: scheduled
+              label: Scheduled
+              updated_at: '2026-10-02T03:00:00Z'
+            reservation_state: confirmed
+            payment_status: paid
+            pricing:
+              subtotal: 12000
+              discounts: 1000
+              points_discount: 0
+              membership_discount: 0
+              fees: 500
+              taxes: 0
+              tip: 0
+              total: 11500
+              currency: USD
+            moovs_reservation_id: synthetic_moovs_1500
+            assigned_driver: null
+            assigned_vehicle: null
+            can_request_cancellation: true
+            created_at: '2026-10-02T03:00:00Z'
+            service_hours: null
+          failure: null
+          retry_after_seconds: null
+          created_at: '2026-10-02T03:00:00Z'
+          updated_at: '2026-10-02T03:00:00Z'
+        meta:
+          correlation_id: corr_demo_01
+    getReservationOperation_failed:
+      summary: getReservationOperation failed
+      value:
+        data:
+          id: resop_demo_01
+          status: failed
+          trip: null
+          failure:
+            code: reservation_provider_rejected
+            message: Reservation could not be created.
+            retryable: false
+          retry_after_seconds: null
+          created_at: '2026-10-02T03:00:00Z'
+          updated_at: '2026-10-02T03:00:00Z'
+        meta:
+          correlation_id: corr_demo_01
+    getReservationOperation_future_status:
+      summary: getReservationOperation future status
+      value:
+        data:
+          id: resop_demo_01
+          status: awaiting_provider_review
+          trip: null
+          failure: null
+          retry_after_seconds: 3
+          created_at: '2026-10-02T03:00:00Z'
+          updated_at: '2026-10-02T03:00:00Z'
+        meta:
+          correlation_id: corr_demo_01
     getTrip_manual_unassigned:
       summary: getTrip manual unassigned
       value:
@@ -5099,6 +5835,36 @@ components:
           nonce: null
         meta:
           correlation_id: corr_demo_01
+    getCancellationRequest_accepted:
+      summary: getCancellationRequest accepted
+      value:
+        data:
+          id: cancel_demo_01
+          trip_id: trip_demo_1500
+          status: accepted
+          reason: Plans changed
+          refund_amount: 11500
+          currency: USD
+          failure: null
+          retry_after_seconds: null
+          created_at: '2026-10-02T03:00:00Z'
+        meta:
+          correlation_id: corr_demo_01
+    getCancellationRequest_recovery_pending:
+      summary: getCancellationRequest recovery pending
+      value:
+        data:
+          id: cancel_demo_01
+          trip_id: trip_demo_1500
+          status: recovery_pending
+          reason: Plans changed
+          refund_amount: null
+          currency: USD
+          failure: null
+          retry_after_seconds: 15
+          created_at: '2026-10-02T03:00:00Z'
+        meta:
+          correlation_id: corr_demo_01
     identity_link_required:
       summary: identity link required
       value:
@@ -5110,6 +5876,50 @@ components:
         meta:
           correlation_id: corr_demo_01
           retry_after_seconds: null
+    idempotency_in_progress:
+      summary: idempotency in progress
+      value:
+        error:
+          code: idempotency_in_progress
+          message: idempotency in progress
+          details: {}
+          retryable: true
+        meta:
+          correlation_id: corr_demo_01
+          retry_after_seconds: 3
+    payment_not_ready:
+      summary: payment not ready
+      value:
+        error:
+          code: payment_not_ready
+          message: payment not ready
+          details: {}
+          retryable: false
+        meta:
+          correlation_id: corr_demo_01
+          retry_after_seconds: null
+    quote_expired:
+      summary: quote expired
+      value:
+        error:
+          code: quote_expired
+          message: quote expired
+          details: {}
+          retryable: false
+        meta:
+          correlation_id: corr_demo_01
+          retry_after_seconds: null
+    reservation_recovery_pending:
+      summary: reservation recovery pending
+      value:
+        error:
+          code: reservation_recovery_pending
+          message: reservation recovery pending
+          details: {}
+          retryable: true
+        meta:
+          correlation_id: corr_demo_01
+          retry_after_seconds: 3
   responses:
     Error400:
       description: malformed_request

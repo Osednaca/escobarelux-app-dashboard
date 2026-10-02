@@ -1,6 +1,6 @@
-# ESCOBARE LUX mobile API contract: C09
+# ESCOBARE LUX mobile API contract: C10
 
-This local dependency snapshot adds loyalty/referral/promotions. It is an intermediate review boundary of the complete, already-published v1.0.0 contract. All endpoints remain planned and fixtures are synthetic. The working mobile contract is frozen while local history is organized.
+This local dependency snapshot adds configurable product catalog. It is an intermediate review boundary of the complete, already-published v1.0.0 contract. All endpoints remain planned and fixtures are synthetic. The working mobile contract is frozen while local history is organized.
 
 ## Compatibility guarantees
 
@@ -45,10 +45,11 @@ Reservations confirm only after required backend/Moovs/payment success. Preserve
 | listLoyaltyTransactions | GET /loyalty/transactions | LoyaltyLedger |
 | getReferralSummary | GET /referrals | Referrals |
 | listPromotions | GET /promotions | Home, Promotions |
+| listProducts | GET /products | MembershipCatalog, PackageCatalog |
 
 ## Verification and temporary snapshot fixtures
 
-This boundary passed pinned Redocly structural lint, full local-reference resolution, Ajv2020 schema/example/fixture and applicable lifecycle conformance, four deliberately invalid in-memory mutations, generated declaration compilation and whitespace checks. Observed coverage: 31 operations, 61 schemas and 112 fixtures.
+This boundary passed pinned Redocly structural lint, full local-reference resolution, Ajv2020 schema/example/fixture and applicable lifecycle conformance, four deliberately invalid in-memory mutations, generated declaration compilation and whitespace checks. Observed coverage: 32 operations, 65 schemas and 115 fixtures.
 
 The manifest includes exact published request/response bodies. Before reservation operations are included, shared error payloads have temporary standalone ApiError DTO wrappers scoped to getConfiguration. These snapshot-only metadata wrappers disappear when the original reservation response fixtures arrive. They do not change wire DTOs. Freeze the mock clock at fixture_clock. Never send synthetic credentials to a real SDK.
 

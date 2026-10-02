@@ -1588,6 +1588,64 @@
       }
     },
     {
+      "operation_id": "listProducts",
+      "direction": "request",
+      "status_code": null,
+      "schema_name": "RequestContext",
+      "variant": "default",
+      "value": {
+        "path": {},
+        "query": {
+          "type": "membership",
+          "limit": 20
+        },
+        "headers": {
+          "Authorization": "Bearer synthetic_sanctum_token_do_not_use"
+        }
+      }
+    },
+    {
+      "operation_id": "listProducts",
+      "direction": "response",
+      "status_code": 200,
+      "schema_name": "ProductPage",
+      "variant": "default",
+      "value": {
+        "data": [
+          {
+            "id": "product_demo_membership",
+            "type": "membership",
+            "name": "Demo Monthly Membership",
+            "description": "Synthetic configurable product, not a published plan.",
+            "active": true,
+            "prices": [
+              {
+                "id": "price_demo_01",
+                "amount": 50000,
+                "currency": "USD",
+                "interval": "month"
+              }
+            ],
+            "entitlements": [
+              {
+                "code": "airport_transfer",
+                "description": "Airport transfers",
+                "unit": "trip",
+                "total": 5,
+                "remaining": 5
+              }
+            ]
+          }
+        ],
+        "meta": {
+          "next_cursor": null,
+          "has_more": false,
+          "limit": 20,
+          "snapshot_at": "2026-10-02T03:00:00Z"
+        }
+      }
+    },
+    {
       "operation_id": "listTrips",
       "direction": "response",
       "status_code": 200,
@@ -1640,6 +1698,22 @@
       "direction": "response",
       "status_code": 200,
       "schema_name": "PromotionPage",
+      "variant": "empty",
+      "value": {
+        "data": [],
+        "meta": {
+          "next_cursor": null,
+          "has_more": false,
+          "limit": 20,
+          "snapshot_at": "2026-10-02T03:00:00Z"
+        }
+      }
+    },
+    {
+      "operation_id": "listProducts",
+      "direction": "response",
+      "status_code": 200,
+      "schema_name": "ProductPage",
       "variant": "empty",
       "value": {
         "data": [],

@@ -751,6 +751,190 @@ paths:
           $ref: '#/components/responses/Error429'
         '503':
           $ref: '#/components/responses/Error503'
+  /vehicles:
+    get:
+      operationId: listVehicleOptions
+      tags:
+      - Booking
+      summary: listVehicleOptions
+      description: Planned first-party endpoint. Examples are synthetic and do not indicate live implementation.
+      x-delivery-status: planned
+      x-mobile-screens:
+      - VehicleSelection
+      security:
+      - sanctum: []
+      x-request-example:
+        path: {}
+        query:
+          limit: 20
+        headers:
+          Authorization: Bearer synthetic_sanctum_token_do_not_use
+      responses:
+        '200':
+          description: Success.
+          headers:
+            X-Correlation-ID:
+              schema:
+                type: string
+              description: Request correlation identifier.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VehicleOptionPage'
+              examples:
+                default:
+                  $ref: '#/components/examples/listVehicleOptions_success'
+                empty:
+                  $ref: '#/components/examples/listVehicleOptions_empty'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '503':
+          $ref: '#/components/responses/Error503'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+      parameters:
+      - name: cursor
+        in: query
+        schema:
+          type: string
+        description: Opaque cursor from the preceding page; do not decode.
+      - name: limit
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+  /quotes:
+    post:
+      operationId: createQuote
+      tags:
+      - Booking
+      summary: createQuote
+      description: Server validates trip details and customer-specific benefits and returns immutable pricing.
+        Quotes are account-scoped. Moovs quote capabilities remain unverified; unavailable quoting returns
+        503 rather than fabricated pricing.
+      x-delivery-status: planned
+      x-mobile-screens:
+      - Booking
+      - QuoteReview
+      security:
+      - sanctum: []
+      x-request-example:
+        path: {}
+        query: {}
+        headers:
+          Authorization: Bearer synthetic_sanctum_token_do_not_use
+      responses:
+        '201':
+          description: Success.
+          headers:
+            X-Correlation-ID:
+              schema:
+                type: string
+              description: Request correlation identifier.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuoteResponse'
+              examples:
+                default:
+                  $ref: '#/components/examples/createQuote_success'
+                hourly:
+                  $ref: '#/components/examples/createQuote_hourly'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '503':
+          $ref: '#/components/responses/Error503'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QuoteRequest'
+            examples:
+              default:
+                $ref: '#/components/examples/createQuote_request'
+              hourly:
+                $ref: '#/components/examples/createQuote_hourly_request'
+  /quotes/{quote_id}:
+    get:
+      operationId: getQuote
+      tags:
+      - Booking
+      summary: getQuote
+      description: Planned first-party endpoint. Examples are synthetic and do not indicate live implementation.
+      x-delivery-status: planned
+      x-mobile-screens:
+      - QuoteReview
+      security:
+      - sanctum: []
+      x-request-example:
+        path:
+          quote_id: quote_demo_01
+        query: {}
+        headers:
+          Authorization: Bearer synthetic_sanctum_token_do_not_use
+      responses:
+        '200':
+          description: Success.
+          headers:
+            X-Correlation-ID:
+              schema:
+                type: string
+              description: Request correlation identifier.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuoteResponse'
+              examples:
+                default:
+                  $ref: '#/components/examples/getQuote_success'
+                expired:
+                  $ref: '#/components/examples/getQuote_expired'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '503':
+          $ref: '#/components/responses/Error503'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '410':
+          $ref: '#/components/responses/Error410'
+      parameters:
+      - name: quote_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+          description: Opaque identifier. Never parse or coerce to a JavaScript number.
 components:
   securitySchemes:
     sanctum:
@@ -994,6 +1178,328 @@ components:
         retry_after_seconds: 60
         masked_destination: +1 *** *** 0123
         nonce: null
+    PricingBreakdown:
+      type: object
+      additionalProperties: false
+      properties:
+        subtotal:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+          description: Integer currency minor units; USD cents. No binary floating-point money.
+        discounts:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+          description: Integer currency minor units; USD cents. No binary floating-point money.
+        points_discount:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+          description: Integer currency minor units; USD cents. No binary floating-point money.
+        membership_discount:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+          description: Integer currency minor units; USD cents. No binary floating-point money.
+        fees:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+          description: Integer currency minor units; USD cents. No binary floating-point money.
+        taxes:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+          description: Integer currency minor units; USD cents. No binary floating-point money.
+        tip:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+          description: Integer currency minor units; USD cents. No binary floating-point money.
+        total:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+          description: Integer currency minor units; USD cents. No binary floating-point money.
+        currency:
+          type: string
+          pattern: ^[A-Z]{3}$
+      required:
+      - subtotal
+      - discounts
+      - points_discount
+      - membership_discount
+      - fees
+      - taxes
+      - tip
+      - total
+      - currency
+      examples:
+      - subtotal: 12000
+        discounts: 1000
+        points_discount: 0
+        membership_discount: 0
+        fees: 500
+        taxes: 0
+        tip: 0
+        total: 11500
+        currency: USD
+      description: Server-authoritative immutable quote amounts. total = subtotal - discounts - points_discount
+        - membership_discount + fees + taxes + tip. discounts excludes the separately reported points and membership
+        discounts. Total cannot be negative. All fixture prices are synthetic.
+    Location:
+      type: object
+      additionalProperties: false
+      properties:
+        address:
+          type: string
+        latitude:
+          type:
+          - number
+          - 'null'
+          minimum: -90
+          maximum: 90
+        longitude:
+          type:
+          - number
+          - 'null'
+          minimum: -180
+          maximum: 180
+        place_id:
+          type:
+          - string
+          - 'null'
+      required:
+      - address
+      - latitude
+      - longitude
+      - place_id
+      examples:
+      - address: 100 Example Avenue, Los Angeles, CA
+        latitude: 34.0522
+        longitude: -118.2437
+        place_id: null
+    VehicleOption:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          minLength: 1
+          maxLength: 128
+          description: Opaque identifier. Never parse or coerce to a JavaScript number.
+        name:
+          type: string
+        category:
+          type: string
+          x-known-values:
+          - suv
+          - sedan
+          - van
+          description: Known values are documented; clients must render unknown future values safely.
+        description:
+          type:
+          - string
+          - 'null'
+        image_url:
+          type:
+          - string
+          - 'null'
+          format: uri
+        passenger_capacity:
+          type:
+          - integer
+          - 'null'
+          minimum: 1
+        carry_on_capacity:
+          type:
+          - integer
+          - 'null'
+          minimum: 0
+        checked_luggage_capacity:
+          type:
+          - integer
+          - 'null'
+          minimum: 0
+        available:
+          type: boolean
+      required:
+      - id
+      - name
+      - category
+      - description
+      - image_url
+      - passenger_capacity
+      - carry_on_capacity
+      - checked_luggage_capacity
+      - available
+      examples:
+      - id: vehicle_demo_suv
+        name: Executive SUV
+        category: suv
+        description: Synthetic catalog option for mock UI.
+        image_url: null
+        passenger_capacity: null
+        carry_on_capacity: null
+        checked_luggage_capacity: null
+        available: true
+    Quote:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          minLength: 1
+          maxLength: 128
+          description: Opaque identifier. Never parse or coerce to a JavaScript number.
+        status:
+          type: string
+          x-known-values:
+          - available
+          - expired
+          - unavailable
+          description: Known values are documented; clients must render unknown future values safely.
+        expires_at:
+          type: string
+          format: date-time
+          pattern: Z$
+          description: RFC3339 UTC timestamp with Z suffix.
+        scheduled_at:
+          type: string
+          format: date-time
+          pattern: Z$
+          description: RFC3339 UTC timestamp with Z suffix.
+        timezone:
+          type: string
+          const: America/Los_Angeles
+        service_type:
+          type: string
+          x-known-values:
+          - point_to_point
+          - hourly
+          - airport
+          description: Known values are documented; clients must render unknown future values safely.
+        pickup:
+          $ref: '#/components/schemas/Location'
+        dropoff:
+          anyOf:
+          - $ref: '#/components/schemas/Location'
+          - type: 'null'
+        stops:
+          type: array
+          items:
+            $ref: '#/components/schemas/Location'
+        vehicle:
+          $ref: '#/components/schemas/VehicleOption'
+        pricing:
+          $ref: '#/components/schemas/PricingBreakdown'
+        coupon_code:
+          type:
+          - string
+          - 'null'
+        points_to_redeem:
+          type: integer
+          minimum: 0
+        membership_id:
+          type:
+          - string
+          - 'null'
+        terms:
+          type: array
+          items:
+            type: string
+        created_at:
+          type: string
+          format: date-time
+          pattern: Z$
+          description: RFC3339 UTC timestamp with Z suffix.
+        service_hours:
+          type:
+          - integer
+          - 'null'
+          minimum: 1
+          maximum: 24
+          description: Confirmed hourly service duration in whole hours; null for other services or unknown
+            historical trip duration.
+      required:
+      - id
+      - status
+      - expires_at
+      - scheduled_at
+      - timezone
+      - service_type
+      - pickup
+      - dropoff
+      - stops
+      - vehicle
+      - pricing
+      - coupon_code
+      - points_to_redeem
+      - membership_id
+      - terms
+      - created_at
+      - service_hours
+      examples:
+      - id: quote_demo_01
+        status: available
+        expires_at: '2026-10-02T03:15:00Z'
+        scheduled_at: '2026-10-10T17:00:00Z'
+        timezone: America/Los_Angeles
+        service_type: airport
+        pickup:
+          address: 100 Example Avenue, Los Angeles, CA
+          latitude: 34.0522
+          longitude: -118.2437
+          place_id: null
+        dropoff:
+          address: Los Angeles International Airport, CA
+          latitude: 33.9416
+          longitude: -118.4085
+          place_id: null
+        stops: []
+        vehicle:
+          id: vehicle_demo_suv
+          name: Executive SUV
+          category: suv
+          description: Synthetic catalog option for mock UI.
+          image_url: null
+          passenger_capacity: null
+          carry_on_capacity: null
+          checked_luggage_capacity: null
+          available: true
+        pricing:
+          subtotal: 12000
+          discounts: 1000
+          points_discount: 0
+          membership_discount: 0
+          fees: 500
+          taxes: 0
+          tip: 0
+          total: 11500
+          currency: USD
+        coupon_code: WELCOMEDEMO
+        points_to_redeem: 0
+        membership_id: null
+        terms:
+        - Synthetic mock quote; not a live offer.
+        created_at: '2026-10-02T03:00:00Z'
+        service_hours: null
+      allOf:
+      - if:
+          properties:
+            service_type:
+              const: hourly
+        then:
+          properties:
+            service_hours:
+              type: integer
+              minimum: 1
+              maximum: 24
+        else:
+          properties:
+            service_hours:
+              type: 'null'
     SupportConfiguration:
       type: object
       additionalProperties: false
@@ -1164,6 +1670,35 @@ components:
         polling:
           default_retry_after_seconds: 3
           maximum_retry_after_seconds: 30
+    CursorMeta:
+      type: object
+      additionalProperties: false
+      properties:
+        next_cursor:
+          type:
+          - string
+          - 'null'
+        has_more:
+          type: boolean
+        limit:
+          type: integer
+          minimum: 1
+          maximum: 100
+        snapshot_at:
+          type: string
+          format: date-time
+          pattern: Z$
+          description: RFC3339 UTC timestamp with Z suffix.
+      required:
+      - next_cursor
+      - has_more
+      - limit
+      - snapshot_at
+      examples:
+      - next_cursor: null
+        has_more: false
+        limit: 20
+        snapshot_at: '2026-10-02T03:00:00Z'
     ApiError:
       type: object
       additionalProperties: false
@@ -1450,6 +1985,120 @@ components:
       examples:
       - challenge_id: challenge_demo_contact
         code: '123456'
+    QuoteRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        service_type:
+          type: string
+          enum:
+          - point_to_point
+          - hourly
+          - airport
+        scheduled_at:
+          type: string
+          format: date-time
+          pattern: Z$
+          description: RFC3339 UTC timestamp with Z suffix.
+        timezone:
+          type: string
+          const: America/Los_Angeles
+        pickup:
+          $ref: '#/components/schemas/Location'
+        dropoff:
+          anyOf:
+          - $ref: '#/components/schemas/Location'
+          - type: 'null'
+        stops:
+          type: array
+          items:
+            $ref: '#/components/schemas/Location'
+        vehicle_option_id:
+          type: string
+          minLength: 1
+          maxLength: 128
+          description: Opaque identifier. Never parse or coerce to a JavaScript number.
+        passenger_count:
+          type: integer
+          minimum: 1
+          maximum: 100
+        carry_on_luggage:
+          type: integer
+          minimum: 0
+          maximum: 100
+        checked_luggage:
+          type: integer
+          minimum: 0
+          maximum: 100
+        service_hours:
+          type: integer
+          minimum: 1
+          maximum: 24
+        flight_number:
+          type:
+          - string
+          - 'null'
+          maxLength: 32
+        coupon_code:
+          type: string
+          maxLength: 64
+        points_to_redeem:
+          type: integer
+          minimum: 0
+        membership_id:
+          type: string
+          minLength: 1
+          maxLength: 128
+          description: Opaque identifier. Never parse or coerce to a JavaScript number.
+        package_id:
+          type: string
+          minLength: 1
+          maxLength: 128
+          description: Opaque identifier. Never parse or coerce to a JavaScript number.
+      required:
+      - service_type
+      - scheduled_at
+      - timezone
+      - pickup
+      - dropoff
+      - vehicle_option_id
+      - passenger_count
+      - carry_on_luggage
+      - checked_luggage
+      examples:
+      - service_type: airport
+        scheduled_at: '2026-10-10T17:00:00Z'
+        timezone: America/Los_Angeles
+        pickup:
+          address: 100 Example Avenue, Los Angeles, CA
+          latitude: 34.0522
+          longitude: -118.2437
+          place_id: null
+        dropoff:
+          address: Los Angeles International Airport, CA
+          latitude: 33.9416
+          longitude: -118.4085
+          place_id: null
+        stops: []
+        vehicle_option_id: vehicle_demo_suv
+        passenger_count: 2
+        carry_on_luggage: 1
+        checked_luggage: 1
+        flight_number: null
+        coupon_code: WELCOMEDEMO
+        points_to_redeem: 0
+      allOf:
+      - if:
+          properties:
+            service_type:
+              const: hourly
+        then:
+          required:
+          - service_hours
+        else:
+          properties:
+            dropoff:
+              $ref: '#/components/schemas/Location'
     AuthSessionResponse:
       type: object
       additionalProperties: false
@@ -1643,6 +2292,100 @@ components:
             maximum_retry_after_seconds: 30
         meta:
           correlation_id: corr_demo_01
+    VehicleOptionPage:
+      type: object
+      additionalProperties: false
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/VehicleOption'
+        meta:
+          $ref: '#/components/schemas/CursorMeta'
+      required:
+      - data
+      - meta
+      examples:
+      - data:
+        - id: vehicle_demo_suv
+          name: Executive SUV
+          category: suv
+          description: Synthetic catalog option for mock UI.
+          image_url: null
+          passenger_capacity: null
+          carry_on_capacity: null
+          checked_luggage_capacity: null
+          available: true
+        meta:
+          next_cursor: null
+          has_more: false
+          limit: 20
+          snapshot_at: '2026-10-02T03:00:00Z'
+    QuoteResponse:
+      type: object
+      additionalProperties: false
+      properties:
+        data:
+          $ref: '#/components/schemas/Quote'
+        meta:
+          type: object
+          additionalProperties: false
+          properties:
+            correlation_id:
+              type: string
+          required:
+          - correlation_id
+      required:
+      - data
+      - meta
+      examples:
+      - data:
+          id: quote_demo_01
+          status: available
+          expires_at: '2026-10-02T03:15:00Z'
+          scheduled_at: '2026-10-10T17:00:00Z'
+          timezone: America/Los_Angeles
+          service_type: airport
+          pickup:
+            address: 100 Example Avenue, Los Angeles, CA
+            latitude: 34.0522
+            longitude: -118.2437
+            place_id: null
+          dropoff:
+            address: Los Angeles International Airport, CA
+            latitude: 33.9416
+            longitude: -118.4085
+            place_id: null
+          stops: []
+          vehicle:
+            id: vehicle_demo_suv
+            name: Executive SUV
+            category: suv
+            description: Synthetic catalog option for mock UI.
+            image_url: null
+            passenger_capacity: null
+            carry_on_capacity: null
+            checked_luggage_capacity: null
+            available: true
+          pricing:
+            subtotal: 12000
+            discounts: 1000
+            points_discount: 0
+            membership_discount: 0
+            fees: 500
+            taxes: 0
+            tip: 0
+            total: 11500
+            currency: USD
+          coupon_code: WELCOMEDEMO
+          points_to_redeem: 0
+          membership_id: null
+          terms:
+          - Synthetic mock quote; not a live offer.
+          created_at: '2026-10-02T03:00:00Z'
+          service_hours: null
+        meta:
+          correlation_id: corr_demo_01
   examples:
     error_400:
       summary: error 400
@@ -1694,6 +2437,17 @@ components:
         error:
           code: idempotency_conflict
           message: The idempotency key was already used with different input.
+          details: {}
+          retryable: false
+        meta:
+          correlation_id: corr_demo_01
+          retry_after_seconds: null
+    error_410:
+      summary: error 410
+      value:
+        error:
+          code: quote_expired
+          message: This quote expired. Request a new quote.
           details: {}
           retryable: false
         meta:
@@ -2064,6 +2818,345 @@ components:
             maximum_retry_after_seconds: 30
         meta:
           correlation_id: corr_demo_01
+    listVehicleOptions_success:
+      summary: listVehicleOptions success
+      value:
+        data:
+        - id: vehicle_demo_suv
+          name: Executive SUV
+          category: suv
+          description: Synthetic catalog option for mock UI.
+          image_url: null
+          passenger_capacity: null
+          carry_on_capacity: null
+          checked_luggage_capacity: null
+          available: true
+        meta:
+          next_cursor: null
+          has_more: false
+          limit: 20
+          snapshot_at: '2026-10-02T03:00:00Z'
+    createQuote_request:
+      summary: createQuote request
+      value:
+        service_type: airport
+        scheduled_at: '2026-10-10T17:00:00Z'
+        timezone: America/Los_Angeles
+        pickup:
+          address: 100 Example Avenue, Los Angeles, CA
+          latitude: 34.0522
+          longitude: -118.2437
+          place_id: null
+        dropoff:
+          address: Los Angeles International Airport, CA
+          latitude: 33.9416
+          longitude: -118.4085
+          place_id: null
+        stops: []
+        vehicle_option_id: vehicle_demo_suv
+        passenger_count: 2
+        carry_on_luggage: 1
+        checked_luggage: 1
+        flight_number: null
+        coupon_code: WELCOMEDEMO
+        points_to_redeem: 0
+    createQuote_success:
+      summary: createQuote success
+      value:
+        data:
+          id: quote_demo_01
+          status: available
+          expires_at: '2026-10-02T03:15:00Z'
+          scheduled_at: '2026-10-10T17:00:00Z'
+          timezone: America/Los_Angeles
+          service_type: airport
+          pickup:
+            address: 100 Example Avenue, Los Angeles, CA
+            latitude: 34.0522
+            longitude: -118.2437
+            place_id: null
+          dropoff:
+            address: Los Angeles International Airport, CA
+            latitude: 33.9416
+            longitude: -118.4085
+            place_id: null
+          stops: []
+          vehicle:
+            id: vehicle_demo_suv
+            name: Executive SUV
+            category: suv
+            description: Synthetic catalog option for mock UI.
+            image_url: null
+            passenger_capacity: null
+            carry_on_capacity: null
+            checked_luggage_capacity: null
+            available: true
+          pricing:
+            subtotal: 12000
+            discounts: 1000
+            points_discount: 0
+            membership_discount: 0
+            fees: 500
+            taxes: 0
+            tip: 0
+            total: 11500
+            currency: USD
+          coupon_code: WELCOMEDEMO
+          points_to_redeem: 0
+          membership_id: null
+          terms:
+          - Synthetic mock quote; not a live offer.
+          created_at: '2026-10-02T03:00:00Z'
+          service_hours: null
+        meta:
+          correlation_id: corr_demo_01
+    getQuote_success:
+      summary: getQuote success
+      value:
+        data:
+          id: quote_demo_01
+          status: available
+          expires_at: '2026-10-02T03:15:00Z'
+          scheduled_at: '2026-10-10T17:00:00Z'
+          timezone: America/Los_Angeles
+          service_type: airport
+          pickup:
+            address: 100 Example Avenue, Los Angeles, CA
+            latitude: 34.0522
+            longitude: -118.2437
+            place_id: null
+          dropoff:
+            address: Los Angeles International Airport, CA
+            latitude: 33.9416
+            longitude: -118.4085
+            place_id: null
+          stops: []
+          vehicle:
+            id: vehicle_demo_suv
+            name: Executive SUV
+            category: suv
+            description: Synthetic catalog option for mock UI.
+            image_url: null
+            passenger_capacity: null
+            carry_on_capacity: null
+            checked_luggage_capacity: null
+            available: true
+          pricing:
+            subtotal: 12000
+            discounts: 1000
+            points_discount: 0
+            membership_discount: 0
+            fees: 500
+            taxes: 0
+            tip: 0
+            total: 11500
+            currency: USD
+          coupon_code: WELCOMEDEMO
+          points_to_redeem: 0
+          membership_id: null
+          terms:
+          - Synthetic mock quote; not a live offer.
+          created_at: '2026-10-02T03:00:00Z'
+          service_hours: null
+        meta:
+          correlation_id: corr_demo_01
+    listTrips_empty:
+      summary: listTrips empty
+      value:
+        data: []
+        meta:
+          next_cursor: null
+          has_more: false
+          limit: 20
+          snapshot_at: '2026-10-02T03:00:00Z'
+    listVehicleOptions_empty:
+      summary: listVehicleOptions empty
+      value:
+        data: []
+        meta:
+          next_cursor: null
+          has_more: false
+          limit: 20
+          snapshot_at: '2026-10-02T03:00:00Z'
+    listLoyaltyTransactions_empty:
+      summary: listLoyaltyTransactions empty
+      value:
+        data: []
+        meta:
+          next_cursor: null
+          has_more: false
+          limit: 20
+          snapshot_at: '2026-10-02T03:00:00Z'
+    listPromotions_empty:
+      summary: listPromotions empty
+      value:
+        data: []
+        meta:
+          next_cursor: null
+          has_more: false
+          limit: 20
+          snapshot_at: '2026-10-02T03:00:00Z'
+    listProducts_empty:
+      summary: listProducts empty
+      value:
+        data: []
+        meta:
+          next_cursor: null
+          has_more: false
+          limit: 20
+          snapshot_at: '2026-10-02T03:00:00Z'
+    listMemberships_empty:
+      summary: listMemberships empty
+      value:
+        data: []
+        meta:
+          next_cursor: null
+          has_more: false
+          limit: 20
+          snapshot_at: '2026-10-02T03:00:00Z'
+    listPackages_empty:
+      summary: listPackages empty
+      value:
+        data: []
+        meta:
+          next_cursor: null
+          has_more: false
+          limit: 20
+          snapshot_at: '2026-10-02T03:00:00Z'
+    listInboxMessages_empty:
+      summary: listInboxMessages empty
+      value:
+        data: []
+        meta:
+          next_cursor: null
+          has_more: false
+          limit: 20
+          snapshot_at: '2026-10-02T03:00:00Z'
+    listEligiblePopups_empty:
+      summary: listEligiblePopups empty
+      value:
+        data: []
+        meta:
+          next_cursor: null
+          has_more: false
+          limit: 20
+          snapshot_at: '2026-10-02T03:00:00Z'
+    getQuote_expired:
+      summary: getQuote expired
+      value:
+        data:
+          id: quote_demo_01
+          status: expired
+          expires_at: '2026-10-02T02:59:00Z'
+          scheduled_at: '2026-10-10T17:00:00Z'
+          timezone: America/Los_Angeles
+          service_type: airport
+          pickup:
+            address: 100 Example Avenue, Los Angeles, CA
+            latitude: 34.0522
+            longitude: -118.2437
+            place_id: null
+          dropoff:
+            address: Los Angeles International Airport, CA
+            latitude: 33.9416
+            longitude: -118.4085
+            place_id: null
+          stops: []
+          vehicle:
+            id: vehicle_demo_suv
+            name: Executive SUV
+            category: suv
+            description: Synthetic catalog option for mock UI.
+            image_url: null
+            passenger_capacity: null
+            carry_on_capacity: null
+            checked_luggage_capacity: null
+            available: true
+          pricing:
+            subtotal: 12000
+            discounts: 1000
+            points_discount: 0
+            membership_discount: 0
+            fees: 500
+            taxes: 0
+            tip: 0
+            total: 11500
+            currency: USD
+          coupon_code: WELCOMEDEMO
+          points_to_redeem: 0
+          membership_id: null
+          terms:
+          - Synthetic mock quote; not a live offer.
+          created_at: '2026-10-02T03:00:00Z'
+          service_hours: null
+        meta:
+          correlation_id: corr_demo_01
+    createQuote_hourly:
+      summary: createQuote hourly
+      value:
+        data:
+          id: quote_demo_hourly
+          status: available
+          expires_at: '2026-10-02T03:15:00Z'
+          scheduled_at: '2026-10-10T17:00:00Z'
+          timezone: America/Los_Angeles
+          service_type: hourly
+          pickup:
+            address: 100 Example Avenue, Los Angeles, CA
+            latitude: 34.0522
+            longitude: -118.2437
+            place_id: null
+          dropoff: null
+          stops: []
+          vehicle:
+            id: vehicle_demo_suv
+            name: Executive SUV
+            category: suv
+            description: Synthetic catalog option for mock UI.
+            image_url: null
+            passenger_capacity: null
+            carry_on_capacity: null
+            checked_luggage_capacity: null
+            available: true
+          pricing:
+            subtotal: 12000
+            discounts: 1000
+            points_discount: 0
+            membership_discount: 0
+            fees: 500
+            taxes: 0
+            tip: 0
+            total: 11500
+            currency: USD
+          coupon_code: null
+          points_to_redeem: 0
+          membership_id: null
+          terms:
+          - Synthetic mock quote; not a live offer.
+          created_at: '2026-10-02T03:00:00Z'
+          service_hours: 3
+        meta:
+          correlation_id: corr_demo_01
+    createQuote_hourly_request:
+      summary: createQuote hourly request
+      value:
+        service_type: hourly
+        scheduled_at: '2026-10-10T17:00:00Z'
+        timezone: America/Los_Angeles
+        pickup:
+          address: 100 Example Avenue, Los Angeles, CA
+          latitude: 34.0522
+          longitude: -118.2437
+          place_id: null
+        dropoff: null
+        stops: []
+        vehicle_option_id: vehicle_demo_suv
+        passenger_count: 2
+        carry_on_luggage: 1
+        checked_luggage: 1
+        flight_number: null
+        points_to_redeem: 0
+        service_hours: 3
     getConfiguration_mock_enabled:
       summary: getConfiguration mock enabled
       value:
@@ -2218,6 +3311,19 @@ components:
           examples:
             default:
               $ref: '#/components/examples/error_409'
+    Error410:
+      description: quote_expired
+      headers:
+        X-Correlation-ID:
+          schema:
+            type: string
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+          examples:
+            default:
+              $ref: '#/components/examples/error_410'
     Error422:
       description: validation_failed
       headers:

@@ -1,6 +1,6 @@
 # Separate customer application with a shared Core
 
-The customer backend/admin application is a separate Laravel 12 runtime targeting the existing Core MySQL database and a reusable PHP Core package. The package foundation is installed only in the customer application; Dispatch consumption and shared domain extraction remain planned. Dispatch retains its operational UI and workflows. The stable mobile API contract is published; customer endpoints and schema extensions remain planned.
+The customer backend/admin application is a separate Laravel 12 runtime targeting the existing Core MySQL database and a reusable PHP Core package. Laravel/Core and Customer persistence are implemented, with source-only additive Customer/Trip definitions. Dispatch consumption and shared Trip extraction remain planned; its operational UI and workflows are unchanged. The stable mobile API contract is published; customer endpoints and dashboard remain planned, with no deployed schema change.
 
 ## Current delivery boundary
 
@@ -8,7 +8,7 @@ The customer backend/admin application is a separate Laravel 12 runtime targetin
 | --- | --- |
 | Mobile DTOs/OpenAPI/fixtures/types | Published contract 1.0.0; all endpoints remain planned. |
 | Existing Dispatch schema/consumer audit | Documented in [core-database.md](core-database.md); no production schema access or changes. |
-| Separate Laravel runtime and Core package | Bootable customer runtime, Core config/matching/Customer persistence and source-only Customer definition; no deployed schema or Dispatch installation. |
+| Separate Laravel runtime and Core package | Bootable customer runtime, Core config/matching/Customer persistence and source-only Customer/Trip definitions; no deployed schema or Dispatch installation. |
 | Moovs account API | Capabilities/authentication/endpoints/webhooks/sandbox/rate limits unverified. No invented provider calls. |
 | Stripe/FCM/mobile auth runtime | Planned; production accounts/configuration not inspected or used. |
 | WhatsApp booking bot | Outside this phase; separate code/database untouched. |
@@ -36,7 +36,7 @@ The diagram is a target architecture, not deployed infrastructure. WhatsApp may 
 | Execution of shared-database schema migrations | Existing Dispatch deployment, as the sole migration executor. |
 | Mobile presentation and payment SDK interactions | React Native application, consuming the published contract. |
 
-Core supplies a source-only additive Customer definition; Trip and other feature definitions remain pending. Dispatch will load them only through a deliberate versioned installation/deployment step. The current provider registers no migration paths, schema commands or publishable migrations and has no migration opt-in switch. Merely booting either application must never mutate the schema. Customer application installation must not create a database, replay Dispatch history or ship default users/cache/jobs/session migrations. Future authorized migration execution will use the existing Laravel migration ledger with stable, globally non-colliding feature migration names.
+Core supplies source-only additive Customer/Trip definitions; other feature definitions remain pending. Dispatch will load them only through a deliberate versioned installation/deployment step. The current provider registers no migration paths, schema commands or publishable migrations and has no migration opt-in switch. Merely booting either application must never mutate the schema. Customer application installation must not create a database, replay Dispatch history or ship default users/cache/jobs/session migrations. Future authorized migration execution will use the existing Laravel migration ledger with stable, globally non-colliding feature migration names.
 
 This arrangement preserves the current database authority and avoids two applications racing to evolve the same tables. Core version pinning and deployment order are required: compatible package/Dispatch changes and reviewed additive schema first, then customer runtime features/capability flags. A customer application startup/readiness check can report missing required schema without attempting to repair it or auto-running migrations.
 
@@ -52,7 +52,7 @@ packages/core/
   README.md
 ```
 
-Dispatch has not installed this package. Customer persistence and conservative matching are implemented alongside a source-only Customer definition; shared Trip extraction and the other domains remain pending, with no placeholder account/Trip relationships. See [customer-identity.md](customer-identity.md) for the isolated memory-only SQL harness and deployment limits. A versioned distribution method for independent deployment will be selected later; no remote publication is authorized here.
+Dispatch has not installed this package. Customer persistence and conservative matching are implemented alongside source-only Customer/Trip definitions; shared Trip extraction and the other domains remain pending, with no placeholder account/Trip relationships. See [customer-identity.md](customer-identity.md) for the isolated memory-only SQL harness and deployment limits. A versioned distribution method for independent deployment will be selected later; no remote publication is authorized here.
 
 The first extraction must be bounded and test-backed. Do not copy two divergent Trip models or switch every Dispatch model at once. Existing `App\Models` names may become thin compatibility wrappers only after proving their table mappings, relationships, casts, factory behavior, observer hooks, route binding and serialized job compatibility. Use explicit table/foreign-key/model mappings where namespaced classes would otherwise change Eloquent conventions. Core must not depend on Dispatch controllers, Blade UI or React Native request objects.
 
@@ -116,4 +116,4 @@ The contract is prioritized ahead of runtime/UI and frozen at 1.0.0. Contract wo
 
 TDD is OFF for current implementation under the user's 2026-10-02 ODD continuation; functional verification uses the isolated runner in [backend-runtime.md](backend-runtime.md). RDD is disabled/unmanaged under the existing user-owned switch. Engram recovery mirroring is pending and non-blocking. Local work-unit commits do not authorize push, PR publication, merge or remote sessions.
 
-The runtime/package foundation is verified independently of Dispatch. Before shared-schema or Dispatch behavior changes, resolve the six observed existing baseline failures and implement the smallest customer/Core compatibility unit. The guarded Dispatch baseline passed 113 of 119 tests, including dispatch/workflow/payment-link/Calendar/confirmation mocks; it does not establish live MySQL/provider safety. See [core-database.md](core-database.md) for the exact failures, test-only harness limitations and field-by-field impact report, and [mobile-api-handoff.md](mobile-api-handoff.md) for the React Native team's independent mock workflow.
+The runtime/package foundation and independent Customer/additive Trip fixtures are verified independently of Dispatch. Six observed legacy failures remain tracked in T13 without blocking independent source work. Changes to existing Dispatch behavior or deployed shared schema require focused compatibility proof against that baseline and the smallest relevant host bridge. The guarded Dispatch baseline passed 113 of 119 tests, including dispatch/workflow/payment-link/Calendar/confirmation mocks; it does not establish live MySQL/provider safety. See [core-database.md](core-database.md) for the exact failures, test-only harness limitations and field-by-field impact report, and [mobile-api-handoff.md](mobile-api-handoff.md) for the React Native team's independent mock workflow.

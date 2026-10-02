@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\ServiceProvider;
 use ReflectionClass;
 use Tests\Support\CustomerSqlTestCase;
+use Tests\Support\TripSqlTestCase;
 use Tests\TestCase;
 
 final class CorePackageTest extends TestCase
@@ -39,6 +40,7 @@ final class CorePackageTest extends TestCase
             'composer.json', 'config/core.php', 'src/Providers/CoreServiceProvider.php',
             'src/Models/Customer.php', 'src/Customers/Persistence/EloquentCustomerCandidateLookup.php',
             CustomerSqlTestCase::MIGRATION,
+            TripSqlTestCase::TRIP_MIGRATION,
         ] as $file) {
             $this->assertSame(
                 hash_file('sha256', base_path('packages/core/'.$file)),
@@ -103,6 +105,7 @@ final class CorePackageTest extends TestCase
         $this->assertSame([], $migrator->paths());
         $this->assertSame([], ServiceProvider::pathsToPublish(CoreServiceProvider::class));
         $this->assertFileExists(base_path('packages/core/'.CustomerSqlTestCase::MIGRATION));
+        $this->assertFileExists(base_path('packages/core/'.TripSqlTestCase::TRIP_MIGRATION));
         $this->assertSame(0, $this->app['db']->attempts);
         Http::assertNothingSent();
     }

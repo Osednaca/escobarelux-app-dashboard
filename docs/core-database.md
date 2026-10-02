@@ -8,7 +8,7 @@ The existing Dispatch MySQL database is the canonical ESCOBARE LUX Core database
 2. Compare each proposed change with its existing Dispatch consumers and tests.
 3. Execute isolated compatibility tests before installing a new Core version or running an additive migration.
 
-Audit date: 2026-10-01, America/Bogota. Scope: all 33 files under the sibling Dispatch `database/migrations`, all ten Eloquent models, their relationships, trip/admin/driver controllers, requests, exports, jobs, services, queue/cache/session configuration and existing test configuration. No database connections, provider calls, historical backfill or WhatsApp booking-bot inspection occurred. Ambient `.env` credentials were not inspected or reused. Actual deployed schema drift, migration history, row counts, contact quality, MySQL version and production indexes remain unverified; live schema verification requires separately authorized database access.
+Audit date: 2026-10-01, America/Bogota. Scope: all 33 files under the sibling Dispatch `database/migrations`, all ten Eloquent models, their relationships, trip/admin/driver controllers, requests, exports, jobs, services, queue/cache/session configuration and existing test configuration. No persistent/production database connections, provider calls, historical backfill or WhatsApp booking-bot inspection occurred. The later isolated baseline used SQLite in memory only; production service/database credentials were not inspected or used for access. Actual deployed schema drift, migration history, row counts, contact quality, MySQL version and production indexes remain unverified; live schema verification requires separately authorized database access.
 
 Source links below target the existing sibling checkout `../../escobarelux-drivers/`; line numbers describe this audited snapshot. The existing checkout has no `.git` directory, so these references are not pinned to an existing Dispatch commit.
 
@@ -150,11 +150,30 @@ Installed Laravel's `RefreshDatabase` normally initializes tests through a fresh
 
 Relevant checks are existing `Admin/DispatchTest`, `Admin/TripDetailTest`, `Admin/DispatchAttachmentsAndStopsTest`, `Admin/TripPaymentLinkTest`, `Driver/DispatchWorkflowTest`, `Driver/TripCreationTest`, `Driver/TripOwnershipAndTipsTest`, `Driver/UpcomingTripsDashboardTest`, `GoogleCalendarTest`, `InitialDispatchConfirmationTest`, `TripAutocompleteTest`, authentication and reports/exports. Integration tests already use fake HTTP/queues in several cases; that does not replace a suite-wide no-network guard.
 
-Initial isolated baseline: PHPUnit 11.5.55, PHP 8.4.21, 119 tests and 5,803 assertions; exit 1, five errors and sixteen failures in 3m52s. This is not a passing compatibility baseline. The process network guard also prevents Guzzle's default handler selection before Laravel HTTP fakes intercept requests, causing fake Calendar/Twilio/Stripe and confirmation failures; these cannot be classified as Dispatch regressions. A fail-closed mock-handler harness correction and follow-up verification remain pending.
+Initial isolated baseline: PHPUnit 11.5.55, PHP 8.4.21, 119 tests and 5,803 assertions; exit 1, five errors and sixteen failures in 3m52s. This first full compatibility assessment is invalid because the process network guard prevented Guzzle's default handler selection before Laravel HTTP fakes intercepted requests. Fake Calendar/Twilio/Stripe and confirmation failures from that run cannot be classified as Dispatch regressions. It is retained as evidence of the harness limitation, not a passing baseline.
 
-Corrected harness design: preload the trusted local Guzzle HandlerStack in memory with exactly one default-handler replacement to an empty MockHandler. Laravel's test fakes can then intercept requests normally; unfaked requests throw rather than reaching a real transport. Keep the PHP network functions disabled. An explicit unfaked-request rejection check must pass before the suite starts. This is a test-only transport adaptation, not a vendor/source modification or a provider integration test.
+Corrected harness: preloaded the trusted local Guzzle HandlerStack in memory with exactly one default-handler replacement to an empty MockHandler. Laravel's test fakes intercepted requests normally; an explicit unfaked-request rejection check passed before the suite started. PHP network functions remained disabled. This is a test-only transport adaptation, not a vendor/source modification or a provider integration test.
 
-Separately observed non-HTTP assertion failures concern dashboard filtering (expected ten trips, received zero), driver registration (`Refered` versus null), expense settlement rounding (420.22 versus 420.21) and a trip-detail date-format expectation. These came from unchanged Dispatch tests/code and are not fixed by this audit; randomized property-test outcomes also need controlled reproduction before claiming a deterministic defect. No production or external-provider calls occurred, and no fresh/drop initialization ran.
+Corrected full-suite result: **119 tests, 5,469 assertions, 113 passing tests, six failures, zero errors and zero skipped tests**; exit 1, 6m14s, 74 MB. Dispatch (nine tests), driver workflow (five), payment links (five), Calendar (nine), initial confirmation (seventeen) and Twilio service (three) all passed under the guarded harness. They test existing behavior with synthetic HTTP fakes, not live integrations.
+
+| Failed existing test | Observed assertion / follow-up |
+| --- | --- |
+| `Admin/DashboardFilterTest::test_dashboard_date_range_filtering_property` | Unfiltered dashboard expected seven trips, received zero. Same category failed in the initial run with a different randomized count. |
+| `Admin/DriverRegistrationTest::test_driver_registration_creates_correct_user_property` | Request rejected an invalid profit percentage and redirected back. Initial run instead reached a driver-type mismatch; randomized fixtures need controlled reproduction. |
+| `Admin/ExpenseReportTest::test_settlement_calculation_correctness_property` | Half-cent settlement expected 125.02, received 125.03. Initial run also observed a rounding difference with different generated amounts. |
+| `Admin/TripDetailTest::test_trip_detail_displays_all_fields_property` | Expected legacy formatted date was absent from the current detail HTML. |
+| `Driver/ExpenseControllerTest::test_expense_creation_round_trip_property` | Generated request omitted the required percentage field, so expected creation redirect failed. |
+| `ExampleTest::test_the_application_returns_a_successful_response` | Root route redirected (302) while the example expected 200. |
+
+These failures were observed against unchanged Dispatch business/test code. This audit does not fix them or loosen assertions, and a green compatibility baseline is still outstanding. No production or external-provider calls occurred; no fresh/drop initialization ran. The corrected suite was run once after the concrete transport-guard fix; there was no repeated randomized test loop.
+
+Executed from Dispatch with the guarded OS-temp bootstrap and an OS-temp JUnit result:
+
+```powershell
+& 'C:/xampp/php/php.exe' -d allow_url_fopen=0 -d 'disable_functions=curl_exec,curl_multi_exec,fsockopen,pfsockopen,stream_socket_client' vendor/phpunit/phpunit/phpunit --configuration phpunit.xml --bootstrap 'C:/Users/OSCARN~1/AppData/Local/Temp/escobarelux-core-baseline-126498c7-45aa-4f54-8364-51144f699124.php' --do-not-cache-result --log-junit 'C:/Users/OSCARN~1/AppData/Local/Temp/escobarelux-core-baseline-corrected-126498c7.xml'
+```
+
+The temporary bootstrap is local evidence, not an installed repository runner. Reproduction must recreate its documented guards and both exact, in-memory vendor adaptations; do not run the unguarded default suite against ambient database configuration.
 
 Actual MySQL upgrade/index/locking tests, Redis/Horizon operation and provider sandbox checks remain pending an isolated authorized environment. SQLite tests alone cannot establish MySQL migration safety or concurrent counter correctness. TDD mode is unresolved; the documentation does not select a project preference.
 

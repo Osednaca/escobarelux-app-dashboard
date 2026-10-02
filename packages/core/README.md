@@ -1,6 +1,12 @@
 # Escobare Lux Core package
 
-Version 0.1.0 supplies shared Laravel 12 configuration under `EscobareLux\Core`. It is installed only in the customer application. Dispatch has not installed it; no model, domain service, API, integration or database schema has been extracted yet.
+Version 0.1.0 supplies shared Laravel 12 configuration and pure customer candidate matching under `EscobareLux\Core`. It is installed only in the customer application. Dispatch has not installed it; no model, API, integration or database schema has been extracted yet.
+
+## Customer domain consumption
+
+`Customers\ContactNormalizer` preserves original email/phone while deriving conservative lookup keys. Inject a read-only `Customers\CustomerCandidateLookup` into `Customers\CustomerMatcher`; its immutable result distinguishes matched, not found, ambiguous and insufficient identity. Multiple customers, conflicting contacts and mixed valid/invalid input never become silent matches. The interface has no create/update/merge methods and is not bound to persistence by the provider.
+
+See [customer-identity.md](../../docs/customer-identity.md) for precise normalization, duplicate/conflict handling and usage. These are internal Core DTOs, not mobile payloads. Matching does not establish account ownership or authorize linking. Persistence, Customer schema, verified account linking and backfill follow in separate units.
 
 ## Configuration and discovery
 

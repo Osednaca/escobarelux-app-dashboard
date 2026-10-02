@@ -1,6 +1,6 @@
-# ESCOBARE LUX mobile API contract: C02
+# ESCOBARE LUX mobile API contract: C03
 
-This local dependency snapshot adds phone/social authentication. It is an intermediate review boundary of the complete, already-published v1.0.0 contract. All endpoints remain planned and fixtures are synthetic. The working mobile contract is frozen while local history is organized.
+This local dependency snapshot adds profile/contact proof. It is an intermediate review boundary of the complete, already-published v1.0.0 contract. All endpoints remain planned and fixtures are synthetic. The working mobile contract is frozen while local history is organized.
 
 ## Compatibility guarantees
 
@@ -23,11 +23,15 @@ Reservations confirm only after required backend/Moovs/payment success. Preserve
 | createSocialChallenge | POST /auth/social/challenges | GoogleSignIn, AppleSignIn |
 | loginWithGoogle | POST /auth/google | GoogleSignIn |
 | loginWithApple | POST /auth/apple | AppleSignIn |
+| getCustomerProfile | GET /profile | Profile |
+| updateCustomerProfile | PATCH /profile | Profile |
+| createContactChallenge | POST /profile/contact-challenges | Profile |
+| verifyContact | POST /profile/contact-verifications | Profile |
 | getConfiguration | GET /configuration | AppBootstrap, Support |
 
 ## Verification and temporary snapshot fixtures
 
-This boundary passed pinned Redocly structural lint, full local-reference resolution, Ajv2020 schema/example/fixture and applicable lifecycle conformance, four deliberately invalid in-memory mutations, generated declaration compilation and whitespace checks. Observed coverage: 10 operations, 19 schemas and 35 fixtures.
+This boundary passed pinned Redocly structural lint, full local-reference resolution, Ajv2020 schema/example/fixture and applicable lifecycle conformance, four deliberately invalid in-memory mutations, generated declaration compilation and whitespace checks. Observed coverage: 14 operations, 23 schemas and 44 fixtures.
 
 The manifest includes exact published request/response bodies. Before reservation operations are included, shared error payloads have temporary standalone ApiError DTO wrappers scoped to getConfiguration. These snapshot-only metadata wrappers disappear when the original reservation response fixtures arrive. They do not change wire DTOs. Freeze the mock clock at fixture_clock. Never send synthetic credentials to a real SDK.
 

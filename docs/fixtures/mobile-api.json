@@ -411,6 +411,167 @@
       }
     },
     {
+      "operation_id": "getCustomerProfile",
+      "direction": "request",
+      "status_code": null,
+      "schema_name": "RequestContext",
+      "variant": "default",
+      "value": {
+        "path": {},
+        "query": {},
+        "headers": {
+          "Authorization": "Bearer synthetic_sanctum_token_do_not_use"
+        }
+      }
+    },
+    {
+      "operation_id": "getCustomerProfile",
+      "direction": "response",
+      "status_code": 200,
+      "schema_name": "CustomerProfileResponse",
+      "variant": "default",
+      "value": {
+        "data": {
+          "id": "cus_demo_01",
+          "account_id": "usr_demo_01",
+          "name": "Alex Example",
+          "email": "alex@example.test",
+          "phone": null,
+          "preferred_language": "en",
+          "birthday": null,
+          "source": "mobile_app",
+          "last_trip_at": null,
+          "created_at": "2026-10-02T03:00:00Z"
+        },
+        "meta": {
+          "correlation_id": "corr_demo_01"
+        }
+      }
+    },
+    {
+      "operation_id": "updateCustomerProfile",
+      "direction": "request",
+      "status_code": null,
+      "schema_name": "ProfileUpdateRequest",
+      "variant": "default",
+      "value": {
+        "name": "Alex Example",
+        "preferred_language": "es",
+        "birthday": null
+      },
+      "context": {
+        "path": {},
+        "query": {},
+        "headers": {
+          "Authorization": "Bearer synthetic_sanctum_token_do_not_use"
+        }
+      }
+    },
+    {
+      "operation_id": "updateCustomerProfile",
+      "direction": "response",
+      "status_code": 200,
+      "schema_name": "CustomerProfileResponse",
+      "variant": "default",
+      "value": {
+        "data": {
+          "id": "cus_demo_01",
+          "account_id": "usr_demo_01",
+          "name": "Alex Example",
+          "email": "alex@example.test",
+          "phone": null,
+          "preferred_language": "en",
+          "birthday": null,
+          "source": "mobile_app",
+          "last_trip_at": null,
+          "created_at": "2026-10-02T03:00:00Z"
+        },
+        "meta": {
+          "correlation_id": "corr_demo_01"
+        }
+      }
+    },
+    {
+      "operation_id": "createContactChallenge",
+      "direction": "request",
+      "status_code": null,
+      "schema_name": "ContactChallengeRequest",
+      "variant": "default",
+      "value": {
+        "kind": "email",
+        "value": "alex.new@example.test"
+      },
+      "context": {
+        "path": {},
+        "query": {},
+        "headers": {
+          "Authorization": "Bearer synthetic_sanctum_token_do_not_use"
+        }
+      }
+    },
+    {
+      "operation_id": "createContactChallenge",
+      "direction": "response",
+      "status_code": 202,
+      "schema_name": "AuthChallengeResponse",
+      "variant": "default",
+      "value": {
+        "data": {
+          "id": "challenge_demo_contact",
+          "kind": "email_verification",
+          "expires_at": "2026-10-02T03:05:00Z",
+          "retry_after_seconds": 60,
+          "masked_destination": "a***@example.test",
+          "nonce": null
+        },
+        "meta": {
+          "correlation_id": "corr_demo_01"
+        }
+      }
+    },
+    {
+      "operation_id": "verifyContact",
+      "direction": "request",
+      "status_code": null,
+      "schema_name": "ContactVerifyRequest",
+      "variant": "default",
+      "value": {
+        "challenge_id": "challenge_demo_contact",
+        "code": "123456"
+      },
+      "context": {
+        "path": {},
+        "query": {},
+        "headers": {
+          "Authorization": "Bearer synthetic_sanctum_token_do_not_use"
+        }
+      }
+    },
+    {
+      "operation_id": "verifyContact",
+      "direction": "response",
+      "status_code": 200,
+      "schema_name": "CustomerProfileResponse",
+      "variant": "default",
+      "value": {
+        "data": {
+          "id": "cus_demo_01",
+          "account_id": "usr_demo_01",
+          "name": "Alex Example",
+          "email": "alex@example.test",
+          "phone": null,
+          "preferred_language": "en",
+          "birthday": null,
+          "source": "mobile_app",
+          "last_trip_at": null,
+          "created_at": "2026-10-02T03:00:00Z"
+        },
+        "meta": {
+          "correlation_id": "corr_demo_01"
+        }
+      }
+    },
+    {
       "operation_id": "getConfiguration",
       "direction": "request",
       "status_code": null,
@@ -566,6 +727,26 @@
           "retry_after_seconds": 60,
           "masked_destination": null,
           "nonce": "synthetic_server_nonce_do_not_use"
+        },
+        "meta": {
+          "correlation_id": "corr_demo_01"
+        }
+      }
+    },
+    {
+      "operation_id": "createContactChallenge",
+      "direction": "response",
+      "status_code": 202,
+      "schema_name": "AuthChallengeResponse",
+      "variant": "email",
+      "value": {
+        "data": {
+          "id": "challenge_demo_contact",
+          "kind": "email_verification",
+          "expires_at": "2026-10-02T03:05:00Z",
+          "retry_after_seconds": 60,
+          "masked_destination": "a***@example.test",
+          "nonce": null
         },
         "meta": {
           "correlation_id": "corr_demo_01"

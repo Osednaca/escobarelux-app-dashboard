@@ -1419,6 +1419,175 @@
       }
     },
     {
+      "operation_id": "getLoyaltyBalance",
+      "direction": "request",
+      "status_code": null,
+      "schema_name": "RequestContext",
+      "variant": "default",
+      "value": {
+        "path": {},
+        "query": {},
+        "headers": {
+          "Authorization": "Bearer synthetic_sanctum_token_do_not_use"
+        }
+      }
+    },
+    {
+      "operation_id": "getLoyaltyBalance",
+      "direction": "response",
+      "status_code": 200,
+      "schema_name": "LoyaltyBalanceResponse",
+      "variant": "default",
+      "value": {
+        "data": {
+          "available_points": 1100,
+          "pending_points": 0,
+          "held_points": 0,
+          "lifetime_earned_points": 1100,
+          "tier": "tier_demo_silver",
+          "tier_name": "Silver",
+          "redemption": {
+            "points_required": 1000,
+            "discount_amount": 2500,
+            "currency": "USD",
+            "enabled": true
+          },
+          "as_of": "2026-10-02T03:00:00Z"
+        },
+        "meta": {
+          "correlation_id": "corr_demo_01"
+        }
+      }
+    },
+    {
+      "operation_id": "listLoyaltyTransactions",
+      "direction": "request",
+      "status_code": null,
+      "schema_name": "RequestContext",
+      "variant": "default",
+      "value": {
+        "path": {},
+        "query": {
+          "limit": 20
+        },
+        "headers": {
+          "Authorization": "Bearer synthetic_sanctum_token_do_not_use"
+        }
+      }
+    },
+    {
+      "operation_id": "listLoyaltyTransactions",
+      "direction": "response",
+      "status_code": 200,
+      "schema_name": "LoyaltyTransactionPage",
+      "variant": "default",
+      "value": {
+        "data": [
+          {
+            "id": "ledger_demo_01",
+            "kind": "registration",
+            "points": 100,
+            "status": "posted",
+            "description": "Registration reward",
+            "trip_id": null,
+            "created_at": "2026-10-02T03:00:00Z"
+          }
+        ],
+        "meta": {
+          "next_cursor": null,
+          "has_more": false,
+          "limit": 20,
+          "snapshot_at": "2026-10-02T03:00:00Z"
+        }
+      }
+    },
+    {
+      "operation_id": "getReferralSummary",
+      "direction": "request",
+      "status_code": null,
+      "schema_name": "RequestContext",
+      "variant": "default",
+      "value": {
+        "path": {},
+        "query": {},
+        "headers": {
+          "Authorization": "Bearer synthetic_sanctum_token_do_not_use"
+        }
+      }
+    },
+    {
+      "operation_id": "getReferralSummary",
+      "direction": "response",
+      "status_code": 200,
+      "schema_name": "ReferralSummaryResponse",
+      "variant": "default",
+      "value": {
+        "data": {
+          "code": "DEMOALEX",
+          "share_url": "https://example.test/referral/DEMOALEX",
+          "registered_count": 2,
+          "qualified_count": 1,
+          "reward": {
+            "points": 250,
+            "qualifying_event": "first_qualifying_completed_trip",
+            "enabled": true
+          }
+        },
+        "meta": {
+          "correlation_id": "corr_demo_01"
+        }
+      }
+    },
+    {
+      "operation_id": "listPromotions",
+      "direction": "request",
+      "status_code": null,
+      "schema_name": "RequestContext",
+      "variant": "default",
+      "value": {
+        "path": {},
+        "query": {
+          "limit": 20
+        },
+        "headers": {
+          "Authorization": "Bearer synthetic_sanctum_token_do_not_use"
+        }
+      }
+    },
+    {
+      "operation_id": "listPromotions",
+      "direction": "response",
+      "status_code": 200,
+      "schema_name": "PromotionPage",
+      "variant": "default",
+      "value": {
+        "data": [
+          {
+            "id": "promo_demo_01",
+            "title": "Welcome to Escobare Lux",
+            "body": "Synthetic welcome offer. Eligibility is checked on the server.",
+            "image_url": null,
+            "starts_at": "2026-10-02T03:00:00Z",
+            "ends_at": null,
+            "coupon_code": "WELCOMEDEMO",
+            "cta_label": "Book a ride",
+            "deep_link": {
+              "version": 1,
+              "screen": "booking",
+              "resource_id": null
+            },
+            "eligible": true
+          }
+        ],
+        "meta": {
+          "next_cursor": null,
+          "has_more": false,
+          "limit": 20,
+          "snapshot_at": "2026-10-02T03:00:00Z"
+        }
+      }
+    },
+    {
       "operation_id": "listTrips",
       "direction": "response",
       "status_code": 200,
@@ -1439,6 +1608,38 @@
       "direction": "response",
       "status_code": 200,
       "schema_name": "VehicleOptionPage",
+      "variant": "empty",
+      "value": {
+        "data": [],
+        "meta": {
+          "next_cursor": null,
+          "has_more": false,
+          "limit": 20,
+          "snapshot_at": "2026-10-02T03:00:00Z"
+        }
+      }
+    },
+    {
+      "operation_id": "listLoyaltyTransactions",
+      "direction": "response",
+      "status_code": 200,
+      "schema_name": "LoyaltyTransactionPage",
+      "variant": "empty",
+      "value": {
+        "data": [],
+        "meta": {
+          "next_cursor": null,
+          "has_more": false,
+          "limit": 20,
+          "snapshot_at": "2026-10-02T03:00:00Z"
+        }
+      }
+    },
+    {
+      "operation_id": "listPromotions",
+      "direction": "response",
+      "status_code": 200,
+      "schema_name": "PromotionPage",
       "variant": "empty",
       "value": {
         "data": [],
@@ -2622,6 +2823,44 @@
       "operation_id": "getConfiguration",
       "direction": "dto",
       "status_code": null,
+      "schema_name": "LoyaltyBalance",
+      "variant": "dto_default",
+      "value": {
+        "available_points": 1100,
+        "pending_points": 0,
+        "held_points": 0,
+        "lifetime_earned_points": 1100,
+        "tier": "tier_demo_silver",
+        "tier_name": "Silver",
+        "redemption": {
+          "points_required": 1000,
+          "discount_amount": 2500,
+          "currency": "USD",
+          "enabled": true
+        },
+        "as_of": "2026-10-02T03:00:00Z"
+      }
+    },
+    {
+      "operation_id": "getConfiguration",
+      "direction": "dto",
+      "status_code": null,
+      "schema_name": "LoyaltyTransaction",
+      "variant": "dto_default",
+      "value": {
+        "id": "ledger_demo_01",
+        "kind": "registration",
+        "points": 100,
+        "status": "posted",
+        "description": "Registration reward",
+        "trip_id": null,
+        "created_at": "2026-10-02T03:00:00Z"
+      }
+    },
+    {
+      "operation_id": "getConfiguration",
+      "direction": "dto",
+      "status_code": null,
       "schema_name": "Coupon",
       "variant": "dto_default",
       "value": {
@@ -2641,6 +2880,29 @@
         ],
         "eligible": true,
         "denial_code": null
+      }
+    },
+    {
+      "operation_id": "getConfiguration",
+      "direction": "dto",
+      "status_code": null,
+      "schema_name": "Promotion",
+      "variant": "dto_default",
+      "value": {
+        "id": "promo_demo_01",
+        "title": "Welcome to Escobare Lux",
+        "body": "Synthetic welcome offer. Eligibility is checked on the server.",
+        "image_url": null,
+        "starts_at": "2026-10-02T03:00:00Z",
+        "ends_at": null,
+        "coupon_code": "WELCOMEDEMO",
+        "cta_label": "Book a ride",
+        "deep_link": {
+          "version": 1,
+          "screen": "booking",
+          "resource_id": null
+        },
+        "eligible": true
       }
     },
     {

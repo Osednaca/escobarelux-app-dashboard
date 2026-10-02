@@ -864,6 +864,107 @@
       }
     },
     {
+      "operation_id": "validateCoupon",
+      "direction": "request",
+      "status_code": null,
+      "schema_name": "CouponValidateRequest",
+      "variant": "default",
+      "value": {
+        "code": "WELCOMEDEMO",
+        "quote_id": "quote_demo_01"
+      },
+      "context": {
+        "path": {},
+        "query": {},
+        "headers": {
+          "Authorization": "Bearer synthetic_sanctum_token_do_not_use"
+        }
+      }
+    },
+    {
+      "operation_id": "validateCoupon",
+      "direction": "response",
+      "status_code": 200,
+      "schema_name": "CouponValidationResponse",
+      "variant": "default",
+      "value": {
+        "data": {
+          "coupon": {
+            "code": "WELCOMEDEMO",
+            "discount_type": "fixed",
+            "fixed_amount": 1000,
+            "percentage_basis_points": null,
+            "currency": "USD",
+            "valid_from": "2026-10-02T03:00:00Z",
+            "valid_until": null,
+            "minimum_spend": 10000,
+            "maximum_discount": 1000,
+            "usage_limit": null,
+            "per_customer_limit": 1,
+            "service_restrictions": [
+              "airport"
+            ],
+            "eligible": true,
+            "denial_code": null
+          },
+          "quote": {
+            "id": "quote_demo_coupon_02",
+            "status": "available",
+            "expires_at": "2026-10-02T03:15:00Z",
+            "scheduled_at": "2026-10-10T17:00:00Z",
+            "timezone": "America/Los_Angeles",
+            "service_type": "airport",
+            "pickup": {
+              "address": "100 Example Avenue, Los Angeles, CA",
+              "latitude": 34.0522,
+              "longitude": -118.2437,
+              "place_id": null
+            },
+            "dropoff": {
+              "address": "Los Angeles International Airport, CA",
+              "latitude": 33.9416,
+              "longitude": -118.4085,
+              "place_id": null
+            },
+            "stops": [],
+            "vehicle": {
+              "id": "vehicle_demo_suv",
+              "name": "Executive SUV",
+              "category": "suv",
+              "description": "Synthetic catalog option for mock UI.",
+              "image_url": null,
+              "passenger_capacity": null,
+              "carry_on_capacity": null,
+              "checked_luggage_capacity": null,
+              "available": true
+            },
+            "pricing": {
+              "subtotal": 12000,
+              "discounts": 1000,
+              "points_discount": 0,
+              "membership_discount": 0,
+              "fees": 500,
+              "taxes": 0,
+              "tip": 0,
+              "total": 11500,
+              "currency": "USD"
+            },
+            "coupon_code": "WELCOMEDEMO",
+            "points_to_redeem": 0,
+            "membership_id": null,
+            "terms": [
+              "Synthetic mock quote; not a live offer."
+            ],
+            "created_at": "2026-10-02T03:00:00Z",
+            "service_hours": null
+          }
+        },
+        "meta": {
+          "correlation_id": "corr_demo_01"
+        }
+      }
+    },
+    {
       "operation_id": "listVehicleOptions",
       "direction": "response",
       "status_code": 200,
@@ -1031,6 +1132,39 @@
         "query": {},
         "headers": {
           "Authorization": "Bearer synthetic_sanctum_token_do_not_use"
+        }
+      }
+    },
+    {
+      "operation_id": "validateCoupon",
+      "direction": "response",
+      "status_code": 200,
+      "schema_name": "CouponValidationResponse",
+      "variant": "denied",
+      "value": {
+        "data": {
+          "coupon": {
+            "code": "WELCOMEDEMO",
+            "discount_type": "fixed",
+            "fixed_amount": 1000,
+            "percentage_basis_points": null,
+            "currency": "USD",
+            "valid_from": "2026-10-02T03:00:00Z",
+            "valid_until": null,
+            "minimum_spend": 10000,
+            "maximum_discount": 1000,
+            "usage_limit": null,
+            "per_customer_limit": 1,
+            "service_restrictions": [
+              "airport"
+            ],
+            "eligible": false,
+            "denial_code": "coupon_minimum_spend"
+          },
+          "quote": null
+        },
+        "meta": {
+          "correlation_id": "corr_demo_01"
         }
       }
     },
@@ -1203,6 +1337,31 @@
         "source": "mobile_app",
         "last_trip_at": null,
         "created_at": "2026-10-02T03:00:00Z"
+      }
+    },
+    {
+      "operation_id": "getConfiguration",
+      "direction": "dto",
+      "status_code": null,
+      "schema_name": "Coupon",
+      "variant": "dto_default",
+      "value": {
+        "code": "WELCOMEDEMO",
+        "discount_type": "fixed",
+        "fixed_amount": 1000,
+        "percentage_basis_points": null,
+        "currency": "USD",
+        "valid_from": "2026-10-02T03:00:00Z",
+        "valid_until": null,
+        "minimum_spend": 10000,
+        "maximum_discount": 1000,
+        "usage_limit": null,
+        "per_customer_limit": 1,
+        "service_restrictions": [
+          "airport"
+        ],
+        "eligible": true,
+        "denial_code": null
       }
     },
     {

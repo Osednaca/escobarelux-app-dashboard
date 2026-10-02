@@ -1128,6 +1128,214 @@ paths:
           minLength: 1
           maxLength: 128
           description: Opaque identifier. Never parse or coerce to a JavaScript number.
+  /trips:
+    get:
+      operationId: listTrips
+      tags:
+      - Trips
+      summary: listTrips
+      description: Planned first-party endpoint. Examples are synthetic and do not indicate live implementation.
+      x-delivery-status: planned
+      x-mobile-screens:
+      - UpcomingTrips
+      - TripHistory
+      security:
+      - sanctum: []
+      x-request-example:
+        path: {}
+        query:
+          scope: all
+          status: scheduled
+          limit: 20
+        headers:
+          Authorization: Bearer synthetic_sanctum_token_do_not_use
+      responses:
+        '200':
+          description: Success.
+          headers:
+            X-Correlation-ID:
+              schema:
+                type: string
+              description: Request correlation identifier.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TripPage'
+              examples:
+                default:
+                  $ref: '#/components/examples/listTrips_success'
+                empty:
+                  $ref: '#/components/examples/listTrips_empty'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '503':
+          $ref: '#/components/responses/Error503'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+      parameters:
+      - name: scope
+        in: query
+        schema:
+          type: string
+          enum:
+          - upcoming
+          - history
+          - all
+          default: all
+      - name: status
+        in: query
+        schema:
+          type: string
+          enum:
+          - scheduled
+          - driver_en_route
+          - driver_arrived
+          - in_progress
+          - completed
+          - cancelled
+      - name: cursor
+        in: query
+        schema:
+          type: string
+        description: Opaque cursor from the preceding page; do not decode.
+      - name: limit
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+  /trips/{trip_id}:
+    get:
+      operationId: getTrip
+      tags:
+      - Trips
+      summary: getTrip
+      description: Planned first-party endpoint. Examples are synthetic and do not indicate live implementation.
+      x-delivery-status: planned
+      x-mobile-screens:
+      - TripDetails
+      - Support
+      security:
+      - sanctum: []
+      x-request-example:
+        path:
+          trip_id: trip_demo_1500
+        query: {}
+        headers:
+          Authorization: Bearer synthetic_sanctum_token_do_not_use
+      responses:
+        '200':
+          description: Success.
+          headers:
+            X-Correlation-ID:
+              schema:
+                type: string
+              description: Request correlation identifier.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TripResponse'
+              examples:
+                default:
+                  $ref: '#/components/examples/getTrip_success'
+                manual_unassigned:
+                  $ref: '#/components/examples/getTrip_manual_unassigned'
+                historical_completed:
+                  $ref: '#/components/examples/getTrip_historical_completed'
+                cancelled:
+                  $ref: '#/components/examples/getTrip_cancelled'
+                future_status:
+                  $ref: '#/components/examples/getTrip_future_status'
+                hourly:
+                  $ref: '#/components/examples/getTrip_hourly'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '503':
+          $ref: '#/components/responses/Error503'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+      parameters:
+      - name: trip_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+          description: Opaque identifier. Never parse or coerce to a JavaScript number.
+  /trips/{trip_id}/status:
+    get:
+      operationId: getTripStatus
+      tags:
+      - Trips
+      summary: getTripStatus
+      description: Planned first-party endpoint. Examples are synthetic and do not indicate live implementation.
+      x-delivery-status: planned
+      x-mobile-screens:
+      - TripTracking
+      security:
+      - sanctum: []
+      x-request-example:
+        path:
+          trip_id: trip_demo_1500
+        query: {}
+        headers:
+          Authorization: Bearer synthetic_sanctum_token_do_not_use
+      responses:
+        '200':
+          description: Success.
+          headers:
+            X-Correlation-ID:
+              schema:
+                type: string
+              description: Request correlation identifier.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TripStatusResponse'
+              examples:
+                default:
+                  $ref: '#/components/examples/getTripStatus_success'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '503':
+          $ref: '#/components/responses/Error503'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+      parameters:
+      - name: trip_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+          description: Opaque identifier. Never parse or coerce to a JavaScript number.
 components:
   securitySchemes:
     sanctum:
@@ -1537,6 +1745,316 @@ components:
         carry_on_capacity: null
         checked_luggage_capacity: null
         available: true
+    TripStatus:
+      type: object
+      additionalProperties: false
+      properties:
+        code:
+          type: string
+          x-known-values:
+          - pending
+          - scheduled
+          - driver_en_route
+          - driver_arrived
+          - in_progress
+          - completed
+          - cancelled
+          - unknown
+          description: Known values are documented; clients must render unknown future values safely.
+        label:
+          type: string
+        updated_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          pattern: Z$
+          description: RFC3339 UTC timestamp; null when unknown or historically ambiguous.
+      required:
+      - code
+      - label
+      - updated_at
+      examples:
+      - code: scheduled
+        label: Scheduled
+        updated_at: '2026-10-02T03:00:00Z'
+    AssignedDriver:
+      type: object
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+        phone:
+          type:
+          - string
+          - 'null'
+        photo_url:
+          type:
+          - string
+          - 'null'
+          format: uri
+      required:
+      - name
+      - phone
+      - photo_url
+      examples:
+      - name: Demo Driver
+        phone: null
+        photo_url: null
+    AssignedVehicle:
+      type: object
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+        plate:
+          type:
+          - string
+          - 'null'
+        color:
+          type:
+          - string
+          - 'null'
+        image_url:
+          type:
+          - string
+          - 'null'
+          format: uri
+      required:
+      - name
+      - plate
+      - color
+      - image_url
+      examples:
+      - name: Black SUV
+        plate: null
+        color: Black
+        image_url: null
+    Trip:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          minLength: 1
+          maxLength: 128
+          description: Opaque identifier. Never parse or coerce to a JavaScript number.
+        reference:
+          type: string
+        source:
+          type: string
+          x-known-values:
+          - driver
+          - admin
+          - mobile_app
+          - moovs
+          - api
+          - whatsapp
+          description: Known values are documented; clients must render unknown future values safely.
+        customer_id:
+          type:
+          - string
+          - 'null'
+        client_name:
+          type: string
+        client_phone:
+          type:
+          - string
+          - 'null'
+        client_email:
+          type:
+          - string
+          - 'null'
+        scheduled_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          pattern: Z$
+          description: RFC3339 UTC timestamp; null when unknown or historically ambiguous.
+        ended_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          pattern: Z$
+          description: RFC3339 UTC timestamp; null when unknown or historically ambiguous.
+        timezone:
+          type: string
+          const: America/Los_Angeles
+        service_type:
+          type: string
+          x-known-values:
+          - point_to_point
+          - hourly
+          - airport
+          description: Known values are documented; clients must render unknown future values safely.
+        pickup:
+          $ref: '#/components/schemas/Location'
+        dropoff:
+          anyOf:
+          - $ref: '#/components/schemas/Location'
+          - type: 'null'
+        stops:
+          type: array
+          items:
+            $ref: '#/components/schemas/Location'
+        passenger_count:
+          type:
+          - integer
+          - 'null'
+          minimum: 1
+        carry_on_luggage:
+          type:
+          - integer
+          - 'null'
+          minimum: 0
+        checked_luggage:
+          type:
+          - integer
+          - 'null'
+          minimum: 0
+        flight_number:
+          type:
+          - string
+          - 'null'
+        notes:
+          type:
+          - string
+          - 'null'
+        status:
+          $ref: '#/components/schemas/TripStatus'
+        reservation_state:
+          type: string
+          x-known-values:
+          - processing
+          - recovery_pending
+          - confirmed
+          - failed
+          - cancelled
+          description: Known values are documented; clients must render unknown future values safely.
+        payment_status:
+          type: string
+          x-known-values:
+          - not_required
+          - pending
+          - authorized
+          - paid
+          - failed
+          - refunded
+          - partially_refunded
+          description: Known values are documented; clients must render unknown future values safely.
+        pricing:
+          anyOf:
+          - $ref: '#/components/schemas/PricingBreakdown'
+          - type: 'null'
+        moovs_reservation_id:
+          type:
+          - string
+          - 'null'
+        assigned_driver:
+          anyOf:
+          - $ref: '#/components/schemas/AssignedDriver'
+          - type: 'null'
+        assigned_vehicle:
+          anyOf:
+          - $ref: '#/components/schemas/AssignedVehicle'
+          - type: 'null'
+        can_request_cancellation:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+          pattern: Z$
+          description: RFC3339 UTC timestamp with Z suffix.
+        service_hours:
+          type:
+          - integer
+          - 'null'
+          minimum: 1
+          maximum: 24
+          description: Confirmed hourly service duration in whole hours; null for other services or unknown
+            historical trip duration.
+      required:
+      - id
+      - reference
+      - source
+      - customer_id
+      - client_name
+      - client_phone
+      - client_email
+      - scheduled_at
+      - ended_at
+      - timezone
+      - service_type
+      - pickup
+      - dropoff
+      - stops
+      - passenger_count
+      - carry_on_luggage
+      - checked_luggage
+      - flight_number
+      - notes
+      - status
+      - reservation_state
+      - payment_status
+      - pricing
+      - moovs_reservation_id
+      - assigned_driver
+      - assigned_vehicle
+      - can_request_cancellation
+      - created_at
+      - service_hours
+      examples:
+      - id: trip_demo_1500
+        reference: DSP-1500
+        source: mobile_app
+        customer_id: cus_demo_01
+        client_name: Alex Example
+        client_phone: null
+        client_email: alex@example.test
+        scheduled_at: '2026-10-10T17:00:00Z'
+        ended_at: null
+        timezone: America/Los_Angeles
+        service_type: airport
+        pickup:
+          address: 100 Example Avenue, Los Angeles, CA
+          latitude: 34.0522
+          longitude: -118.2437
+          place_id: null
+        dropoff:
+          address: Los Angeles International Airport, CA
+          latitude: 33.9416
+          longitude: -118.4085
+          place_id: null
+        stops: []
+        passenger_count: 2
+        carry_on_luggage: 1
+        checked_luggage: 1
+        flight_number: null
+        notes: null
+        status:
+          code: scheduled
+          label: Scheduled
+          updated_at: '2026-10-02T03:00:00Z'
+        reservation_state: confirmed
+        payment_status: paid
+        pricing:
+          subtotal: 12000
+          discounts: 1000
+          points_discount: 0
+          membership_discount: 0
+          fees: 500
+          taxes: 0
+          tip: 0
+          total: 11500
+          currency: USD
+        moovs_reservation_id: synthetic_moovs_1500
+        assigned_driver: null
+        assigned_vehicle: null
+        can_request_cancellation: true
+        created_at: '2026-10-02T03:00:00Z'
+        service_hours: null
     Quote:
       type: object
       additionalProperties: false
@@ -3023,6 +3541,169 @@ components:
           retry_after_seconds: null
         meta:
           correlation_id: corr_demo_01
+    TripPage:
+      type: object
+      additionalProperties: false
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Trip'
+        meta:
+          $ref: '#/components/schemas/CursorMeta'
+      required:
+      - data
+      - meta
+      examples:
+      - data:
+        - id: trip_demo_1500
+          reference: DSP-1500
+          source: mobile_app
+          customer_id: cus_demo_01
+          client_name: Alex Example
+          client_phone: null
+          client_email: alex@example.test
+          scheduled_at: '2026-10-10T17:00:00Z'
+          ended_at: null
+          timezone: America/Los_Angeles
+          service_type: airport
+          pickup:
+            address: 100 Example Avenue, Los Angeles, CA
+            latitude: 34.0522
+            longitude: -118.2437
+            place_id: null
+          dropoff:
+            address: Los Angeles International Airport, CA
+            latitude: 33.9416
+            longitude: -118.4085
+            place_id: null
+          stops: []
+          passenger_count: 2
+          carry_on_luggage: 1
+          checked_luggage: 1
+          flight_number: null
+          notes: null
+          status:
+            code: scheduled
+            label: Scheduled
+            updated_at: '2026-10-02T03:00:00Z'
+          reservation_state: confirmed
+          payment_status: paid
+          pricing:
+            subtotal: 12000
+            discounts: 1000
+            points_discount: 0
+            membership_discount: 0
+            fees: 500
+            taxes: 0
+            tip: 0
+            total: 11500
+            currency: USD
+          moovs_reservation_id: synthetic_moovs_1500
+          assigned_driver: null
+          assigned_vehicle: null
+          can_request_cancellation: true
+          created_at: '2026-10-02T03:00:00Z'
+          service_hours: null
+        meta:
+          next_cursor: null
+          has_more: false
+          limit: 20
+          snapshot_at: '2026-10-02T03:00:00Z'
+    TripResponse:
+      type: object
+      additionalProperties: false
+      properties:
+        data:
+          $ref: '#/components/schemas/Trip'
+        meta:
+          type: object
+          additionalProperties: false
+          properties:
+            correlation_id:
+              type: string
+          required:
+          - correlation_id
+      required:
+      - data
+      - meta
+      examples:
+      - data:
+          id: trip_demo_1500
+          reference: DSP-1500
+          source: mobile_app
+          customer_id: cus_demo_01
+          client_name: Alex Example
+          client_phone: null
+          client_email: alex@example.test
+          scheduled_at: '2026-10-10T17:00:00Z'
+          ended_at: null
+          timezone: America/Los_Angeles
+          service_type: airport
+          pickup:
+            address: 100 Example Avenue, Los Angeles, CA
+            latitude: 34.0522
+            longitude: -118.2437
+            place_id: null
+          dropoff:
+            address: Los Angeles International Airport, CA
+            latitude: 33.9416
+            longitude: -118.4085
+            place_id: null
+          stops: []
+          passenger_count: 2
+          carry_on_luggage: 1
+          checked_luggage: 1
+          flight_number: null
+          notes: null
+          status:
+            code: scheduled
+            label: Scheduled
+            updated_at: '2026-10-02T03:00:00Z'
+          reservation_state: confirmed
+          payment_status: paid
+          pricing:
+            subtotal: 12000
+            discounts: 1000
+            points_discount: 0
+            membership_discount: 0
+            fees: 500
+            taxes: 0
+            tip: 0
+            total: 11500
+            currency: USD
+          moovs_reservation_id: synthetic_moovs_1500
+          assigned_driver: null
+          assigned_vehicle: null
+          can_request_cancellation: true
+          created_at: '2026-10-02T03:00:00Z'
+          service_hours: null
+        meta:
+          correlation_id: corr_demo_01
+    TripStatusResponse:
+      type: object
+      additionalProperties: false
+      properties:
+        data:
+          $ref: '#/components/schemas/TripStatus'
+        meta:
+          type: object
+          additionalProperties: false
+          properties:
+            correlation_id:
+              type: string
+          required:
+          - correlation_id
+      required:
+      - data
+      - meta
+      examples:
+      - data:
+          code: scheduled
+          label: Scheduled
+          updated_at: '2026-10-02T03:00:00Z'
+        meta:
+          correlation_id: corr_demo_01
   examples:
     error_400:
       summary: error 400
@@ -3710,6 +4391,128 @@ components:
           retry_after_seconds: null
         meta:
           correlation_id: corr_demo_01
+    listTrips_success:
+      summary: listTrips success
+      value:
+        data:
+        - id: trip_demo_1500
+          reference: DSP-1500
+          source: mobile_app
+          customer_id: cus_demo_01
+          client_name: Alex Example
+          client_phone: null
+          client_email: alex@example.test
+          scheduled_at: '2026-10-10T17:00:00Z'
+          ended_at: null
+          timezone: America/Los_Angeles
+          service_type: airport
+          pickup:
+            address: 100 Example Avenue, Los Angeles, CA
+            latitude: 34.0522
+            longitude: -118.2437
+            place_id: null
+          dropoff:
+            address: Los Angeles International Airport, CA
+            latitude: 33.9416
+            longitude: -118.4085
+            place_id: null
+          stops: []
+          passenger_count: 2
+          carry_on_luggage: 1
+          checked_luggage: 1
+          flight_number: null
+          notes: null
+          status:
+            code: scheduled
+            label: Scheduled
+            updated_at: '2026-10-02T03:00:00Z'
+          reservation_state: confirmed
+          payment_status: paid
+          pricing:
+            subtotal: 12000
+            discounts: 1000
+            points_discount: 0
+            membership_discount: 0
+            fees: 500
+            taxes: 0
+            tip: 0
+            total: 11500
+            currency: USD
+          moovs_reservation_id: synthetic_moovs_1500
+          assigned_driver: null
+          assigned_vehicle: null
+          can_request_cancellation: true
+          created_at: '2026-10-02T03:00:00Z'
+          service_hours: null
+        meta:
+          next_cursor: null
+          has_more: false
+          limit: 20
+          snapshot_at: '2026-10-02T03:00:00Z'
+    getTrip_success:
+      summary: getTrip success
+      value:
+        data:
+          id: trip_demo_1500
+          reference: DSP-1500
+          source: mobile_app
+          customer_id: cus_demo_01
+          client_name: Alex Example
+          client_phone: null
+          client_email: alex@example.test
+          scheduled_at: '2026-10-10T17:00:00Z'
+          ended_at: null
+          timezone: America/Los_Angeles
+          service_type: airport
+          pickup:
+            address: 100 Example Avenue, Los Angeles, CA
+            latitude: 34.0522
+            longitude: -118.2437
+            place_id: null
+          dropoff:
+            address: Los Angeles International Airport, CA
+            latitude: 33.9416
+            longitude: -118.4085
+            place_id: null
+          stops: []
+          passenger_count: 2
+          carry_on_luggage: 1
+          checked_luggage: 1
+          flight_number: null
+          notes: null
+          status:
+            code: scheduled
+            label: Scheduled
+            updated_at: '2026-10-02T03:00:00Z'
+          reservation_state: confirmed
+          payment_status: paid
+          pricing:
+            subtotal: 12000
+            discounts: 1000
+            points_discount: 0
+            membership_discount: 0
+            fees: 500
+            taxes: 0
+            tip: 0
+            total: 11500
+            currency: USD
+          moovs_reservation_id: synthetic_moovs_1500
+          assigned_driver: null
+          assigned_vehicle: null
+          can_request_cancellation: true
+          created_at: '2026-10-02T03:00:00Z'
+          service_hours: null
+        meta:
+          correlation_id: corr_demo_01
+    getTripStatus_success:
+      summary: getTripStatus success
+      value:
+        data:
+          code: scheduled
+          label: Scheduled
+          updated_at: '2026-10-02T03:00:00Z'
+        meta:
+          correlation_id: corr_demo_01
     listTrips_empty:
       summary: listTrips empty
       value:
@@ -3791,6 +4594,208 @@ components:
           has_more: false
           limit: 20
           snapshot_at: '2026-10-02T03:00:00Z'
+    getTrip_manual_unassigned:
+      summary: getTrip manual unassigned
+      value:
+        data:
+          id: trip_demo_1500
+          reference: DSP-1500
+          source: admin
+          customer_id: cus_demo_01
+          client_name: Alex Example
+          client_phone: null
+          client_email: alex@example.test
+          scheduled_at: '2026-10-10T17:00:00Z'
+          ended_at: null
+          timezone: America/Los_Angeles
+          service_type: airport
+          pickup:
+            address: 100 Example Avenue, Los Angeles, CA
+            latitude: 34.0522
+            longitude: -118.2437
+            place_id: null
+          dropoff:
+            address: Los Angeles International Airport, CA
+            latitude: 33.9416
+            longitude: -118.4085
+            place_id: null
+          stops: []
+          passenger_count: 2
+          carry_on_luggage: 1
+          checked_luggage: 1
+          flight_number: null
+          notes: null
+          status:
+            code: scheduled
+            label: Scheduled
+            updated_at: '2026-10-02T03:00:00Z'
+          reservation_state: confirmed
+          payment_status: not_required
+          pricing: null
+          moovs_reservation_id: null
+          assigned_driver: null
+          assigned_vehicle: null
+          can_request_cancellation: true
+          created_at: '2026-10-02T03:00:00Z'
+          service_hours: null
+        meta:
+          correlation_id: corr_demo_01
+    getTrip_historical_completed:
+      summary: getTrip historical completed
+      value:
+        data:
+          id: trip_demo_1500
+          reference: DSP-1500
+          source: driver
+          customer_id: cus_demo_01
+          client_name: Alex Example
+          client_phone: null
+          client_email: alex@example.test
+          scheduled_at: null
+          ended_at: null
+          timezone: America/Los_Angeles
+          service_type: airport
+          pickup:
+            address: 100 Example Avenue, Los Angeles, CA
+            latitude: 34.0522
+            longitude: -118.2437
+            place_id: null
+          dropoff:
+            address: Los Angeles International Airport, CA
+            latitude: 33.9416
+            longitude: -118.4085
+            place_id: null
+          stops: []
+          passenger_count: 2
+          carry_on_luggage: 1
+          checked_luggage: 1
+          flight_number: null
+          notes: null
+          status:
+            code: completed
+            label: Completed
+            updated_at: null
+          reservation_state: confirmed
+          payment_status: not_required
+          pricing: null
+          moovs_reservation_id: null
+          assigned_driver: null
+          assigned_vehicle: null
+          can_request_cancellation: false
+          created_at: '2026-10-02T03:00:00Z'
+          service_hours: null
+        meta:
+          correlation_id: corr_demo_01
+    getTrip_cancelled:
+      summary: getTrip cancelled
+      value:
+        data:
+          id: trip_demo_1500
+          reference: DSP-1500
+          source: mobile_app
+          customer_id: cus_demo_01
+          client_name: Alex Example
+          client_phone: null
+          client_email: alex@example.test
+          scheduled_at: '2026-10-10T17:00:00Z'
+          ended_at: null
+          timezone: America/Los_Angeles
+          service_type: airport
+          pickup:
+            address: 100 Example Avenue, Los Angeles, CA
+            latitude: 34.0522
+            longitude: -118.2437
+            place_id: null
+          dropoff:
+            address: Los Angeles International Airport, CA
+            latitude: 33.9416
+            longitude: -118.4085
+            place_id: null
+          stops: []
+          passenger_count: 2
+          carry_on_luggage: 1
+          checked_luggage: 1
+          flight_number: null
+          notes: null
+          status:
+            code: cancelled
+            label: Cancelled
+            updated_at: '2026-10-02T03:00:00Z'
+          reservation_state: cancelled
+          payment_status: refunded
+          pricing:
+            subtotal: 12000
+            discounts: 1000
+            points_discount: 0
+            membership_discount: 0
+            fees: 500
+            taxes: 0
+            tip: 0
+            total: 11500
+            currency: USD
+          moovs_reservation_id: synthetic_moovs_1500
+          assigned_driver: null
+          assigned_vehicle: null
+          can_request_cancellation: false
+          created_at: '2026-10-02T03:00:00Z'
+          service_hours: null
+        meta:
+          correlation_id: corr_demo_01
+    getTrip_future_status:
+      summary: getTrip future status
+      value:
+        data:
+          id: trip_demo_1500
+          reference: DSP-1500
+          source: mobile_app
+          customer_id: cus_demo_01
+          client_name: Alex Example
+          client_phone: null
+          client_email: alex@example.test
+          scheduled_at: '2026-10-10T17:00:00Z'
+          ended_at: null
+          timezone: America/Los_Angeles
+          service_type: airport
+          pickup:
+            address: 100 Example Avenue, Los Angeles, CA
+            latitude: 34.0522
+            longitude: -118.2437
+            place_id: null
+          dropoff:
+            address: Los Angeles International Airport, CA
+            latitude: 33.9416
+            longitude: -118.4085
+            place_id: null
+          stops: []
+          passenger_count: 2
+          carry_on_luggage: 1
+          checked_luggage: 1
+          flight_number: null
+          notes: null
+          status:
+            code: provider_hold
+            label: Status update
+            updated_at: '2026-10-02T03:00:00Z'
+          reservation_state: confirmed
+          payment_status: paid
+          pricing:
+            subtotal: 12000
+            discounts: 1000
+            points_discount: 0
+            membership_discount: 0
+            fees: 500
+            taxes: 0
+            tip: 0
+            total: 11500
+            currency: USD
+          moovs_reservation_id: synthetic_moovs_1500
+          assigned_driver: null
+          assigned_vehicle: null
+          can_request_cancellation: true
+          created_at: '2026-10-02T03:00:00Z'
+          service_hours: null
+        meta:
+          correlation_id: corr_demo_01
     getQuote_expired:
       summary: getQuote expired
       value:
@@ -3883,6 +4888,57 @@ components:
           membership_id: null
           terms:
           - Synthetic mock quote; not a live offer.
+          created_at: '2026-10-02T03:00:00Z'
+          service_hours: 3
+        meta:
+          correlation_id: corr_demo_01
+    getTrip_hourly:
+      summary: getTrip hourly
+      value:
+        data:
+          id: trip_demo_1500
+          reference: DSP-1500
+          source: mobile_app
+          customer_id: cus_demo_01
+          client_name: Alex Example
+          client_phone: null
+          client_email: alex@example.test
+          scheduled_at: '2026-10-10T17:00:00Z'
+          ended_at: null
+          timezone: America/Los_Angeles
+          service_type: hourly
+          pickup:
+            address: 100 Example Avenue, Los Angeles, CA
+            latitude: 34.0522
+            longitude: -118.2437
+            place_id: null
+          dropoff: null
+          stops: []
+          passenger_count: 2
+          carry_on_luggage: 1
+          checked_luggage: 1
+          flight_number: null
+          notes: null
+          status:
+            code: scheduled
+            label: Scheduled
+            updated_at: '2026-10-02T03:00:00Z'
+          reservation_state: confirmed
+          payment_status: paid
+          pricing:
+            subtotal: 12000
+            discounts: 1000
+            points_discount: 0
+            membership_discount: 0
+            fees: 500
+            taxes: 0
+            tip: 0
+            total: 11500
+            currency: USD
+          moovs_reservation_id: synthetic_moovs_1500
+          assigned_driver: null
+          assigned_vehicle: null
+          can_request_cancellation: true
           created_at: '2026-10-02T03:00:00Z'
           service_hours: 3
         meta:

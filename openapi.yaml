@@ -2327,6 +2327,445 @@ paths:
           minLength: 1
           maxLength: 128
           description: Opaque identifier. Never parse or coerce to a JavaScript number.
+  /messages:
+    get:
+      operationId: listInboxMessages
+      tags:
+      - Messages
+      summary: listInboxMessages
+      description: Customer app inbox API. Underlying table is app_inbox_messages, never generic WhatsApp chat
+        messages.
+      x-delivery-status: planned
+      x-mobile-screens:
+      - Inbox
+      security:
+      - sanctum: []
+      x-request-example:
+        path: {}
+        query:
+          unread_only: false
+          limit: 20
+        headers:
+          Authorization: Bearer synthetic_sanctum_token_do_not_use
+      responses:
+        '200':
+          description: Success.
+          headers:
+            X-Correlation-ID:
+              schema:
+                type: string
+              description: Request correlation identifier.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AppInboxMessagePage'
+              examples:
+                default:
+                  $ref: '#/components/examples/listInboxMessages_success'
+                empty:
+                  $ref: '#/components/examples/listInboxMessages_empty'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '503':
+          $ref: '#/components/responses/Error503'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+      parameters:
+      - name: unread_only
+        in: query
+        schema:
+          type: boolean
+      - name: cursor
+        in: query
+        schema:
+          type: string
+        description: Opaque cursor from the preceding page; do not decode.
+      - name: limit
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+  /messages/{message_id}:
+    get:
+      operationId: getInboxMessage
+      tags:
+      - Messages
+      summary: getInboxMessage
+      description: Planned first-party endpoint. Examples are synthetic and do not indicate live implementation.
+      x-delivery-status: planned
+      x-mobile-screens:
+      - InboxMessage
+      security:
+      - sanctum: []
+      x-request-example:
+        path:
+          message_id: inbox_demo_01
+        query: {}
+        headers:
+          Authorization: Bearer synthetic_sanctum_token_do_not_use
+      responses:
+        '200':
+          description: Success.
+          headers:
+            X-Correlation-ID:
+              schema:
+                type: string
+              description: Request correlation identifier.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AppInboxMessageResponse'
+              examples:
+                default:
+                  $ref: '#/components/examples/getInboxMessage_success'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '503':
+          $ref: '#/components/responses/Error503'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+      parameters:
+      - name: message_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+          description: Opaque identifier. Never parse or coerce to a JavaScript number.
+  /messages/{message_id}/read:
+    post:
+      operationId: markInboxMessageRead
+      tags:
+      - Messages
+      summary: markInboxMessageRead
+      description: Idempotent state assignment; returns the original read_at on repeated reads. Does not trigger
+        campaign delivery again.
+      x-delivery-status: planned
+      x-mobile-screens:
+      - InboxMessage
+      security:
+      - sanctum: []
+      x-request-example:
+        path:
+          message_id: inbox_demo_01
+        query: {}
+        headers:
+          Authorization: Bearer synthetic_sanctum_token_do_not_use
+      responses:
+        '200':
+          description: Success.
+          headers:
+            X-Correlation-ID:
+              schema:
+                type: string
+              description: Request correlation identifier.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AppInboxMessageResponse'
+              examples:
+                default:
+                  $ref: '#/components/examples/markInboxMessageRead_success'
+                read:
+                  $ref: '#/components/examples/markInboxMessageRead_read'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '503':
+          $ref: '#/components/responses/Error503'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+      parameters:
+      - name: message_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+          description: Opaque identifier. Never parse or coerce to a JavaScript number.
+  /devices:
+    post:
+      operationId: registerDevice
+      tags:
+      - Devices
+      summary: registerDevice
+      description: Upserts rotated FCM token for an authenticated installation; never returns token. Ownership
+        change invalidates previous owner delivery. Multiple installations supported.
+      x-delivery-status: planned
+      x-mobile-screens:
+      - AppBootstrap
+      - NotificationSettings
+      security:
+      - sanctum: []
+      x-request-example:
+        path: {}
+        query: {}
+        headers:
+          Authorization: Bearer synthetic_sanctum_token_do_not_use
+          Idempotency-Key: 00000000-0000-4000-8000-000000000001
+      responses:
+        '201':
+          description: Success.
+          headers:
+            X-Correlation-ID:
+              schema:
+                type: string
+              description: Request correlation identifier.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeviceTokenResponse'
+              examples:
+                default:
+                  $ref: '#/components/examples/registerDevice_success'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '503':
+          $ref: '#/components/responses/Error503'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 16
+          maxLength: 128
+        description: Generate a fresh UUID per user intent and retain it for retries. Same key and payload
+          replay the original status/body.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeviceRegisterRequest'
+            examples:
+              default:
+                $ref: '#/components/examples/registerDevice_request'
+  /devices/{device_id}:
+    delete:
+      operationId: deleteDevice
+      tags:
+      - Devices
+      summary: deleteDevice
+      description: Deletes an owned token. Unknown/non-owned device returns 404. Logout should unregister device
+        before token revocation; backend also excludes revoked session devices.
+      x-delivery-status: planned
+      x-mobile-screens:
+      - NotificationSettings
+      security:
+      - sanctum: []
+      x-request-example:
+        path:
+          device_id: device_demo_01
+        query: {}
+        headers:
+          Authorization: Bearer synthetic_sanctum_token_do_not_use
+      responses:
+        '204':
+          description: Success; empty HTTP body.
+        '400':
+          $ref: '#/components/responses/Error400'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '503':
+          $ref: '#/components/responses/Error503'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+      parameters:
+      - name: device_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+          description: Opaque identifier. Never parse or coerce to a JavaScript number.
+  /campaigns/popups:
+    get:
+      operationId: listEligiblePopups
+      tags:
+      - Campaigns
+      summary: listEligiblePopups
+      description: Returns eligible active popups respecting authoritative segments and per-customer impression
+        limits.
+      x-delivery-status: planned
+      x-mobile-screens:
+      - Home
+      security:
+      - sanctum: []
+      x-request-example:
+        path: {}
+        query:
+          limit: 20
+        headers:
+          Authorization: Bearer synthetic_sanctum_token_do_not_use
+      responses:
+        '200':
+          description: Success.
+          headers:
+            X-Correlation-ID:
+              schema:
+                type: string
+              description: Request correlation identifier.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PopupPage'
+              examples:
+                default:
+                  $ref: '#/components/examples/listEligiblePopups_success'
+                empty:
+                  $ref: '#/components/examples/listEligiblePopups_empty'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '503':
+          $ref: '#/components/responses/Error503'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+      parameters:
+      - name: cursor
+        in: query
+        schema:
+          type: string
+        description: Opaque cursor from the preceding page; do not decode.
+      - name: limit
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+  /campaigns/popups/{popup_id}/impressions:
+    post:
+      operationId: recordPopupImpression
+      tags:
+      - Campaigns
+      summary: recordPopupImpression
+      description: Records one visible popup impression, once per display intent. Server enforces campaign
+        window and maximum impressions atomically; offline replay retains the same key.
+      x-delivery-status: planned
+      x-mobile-screens:
+      - Home
+      security:
+      - sanctum: []
+      x-request-example:
+        path:
+          popup_id: popup_demo_01
+        query: {}
+        headers:
+          Authorization: Bearer synthetic_sanctum_token_do_not_use
+          Idempotency-Key: 00000000-0000-4000-8000-000000000001
+      responses:
+        '201':
+          description: Success.
+          headers:
+            X-Correlation-ID:
+              schema:
+                type: string
+              description: Request correlation identifier.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PopupImpressionResponse'
+              examples:
+                default:
+                  $ref: '#/components/examples/recordPopupImpression_success'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '503':
+          $ref: '#/components/responses/Error503'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+      parameters:
+      - name: popup_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+          description: Opaque identifier. Never parse or coerce to a JavaScript number.
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 16
+          maxLength: 128
+        description: Generate a fresh UUID per user intent and retain it for retries. Same key and payload
+          replay the original status/body.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PopupImpressionRequest'
+            examples:
+              default:
+                $ref: '#/components/examples/recordPopupImpression_request'
 components:
   securitySchemes:
     sanctum:
@@ -3912,6 +4351,116 @@ components:
       - version: 1
         screen: trip_details
         resource_id: trip_demo_1500
+    PushNotification:
+      type: object
+      additionalProperties: false
+      properties:
+        notification:
+          type: object
+          additionalProperties: false
+          properties:
+            title:
+              type: string
+            body:
+              type: string
+          required:
+          - title
+          - body
+        data:
+          type: object
+          additionalProperties: false
+          properties:
+            contract_version:
+              type: string
+              const: '1'
+            deep_link:
+              type: string
+              description: JSON-serialized PushDeepLink; FCM data values are strings.
+            message_id:
+              type: string
+          required:
+          - contract_version
+          - deep_link
+          - message_id
+      required:
+      - notification
+      - data
+      examples:
+      - notification:
+          title: Your ride is scheduled
+          body: Open your trip for details.
+        data:
+          contract_version: '1'
+          deep_link: '{"version":1,"screen":"trip_details","resource_id":"trip_demo_1500"}'
+          message_id: inbox_demo_01
+    AppInboxMessage:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          minLength: 1
+          maxLength: 128
+          description: Opaque identifier. Never parse or coerce to a JavaScript number.
+        title:
+          type: string
+        body:
+          type: string
+        image_url:
+          type:
+          - string
+          - 'null'
+          format: uri
+        cta_label:
+          type:
+          - string
+          - 'null'
+        deep_link:
+          anyOf:
+          - $ref: '#/components/schemas/PushDeepLink'
+          - type: 'null'
+        read_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          pattern: Z$
+          description: RFC3339 UTC timestamp; null when unknown or historically ambiguous.
+        created_at:
+          type: string
+          format: date-time
+          pattern: Z$
+          description: RFC3339 UTC timestamp with Z suffix.
+        expires_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          pattern: Z$
+          description: RFC3339 UTC timestamp; null when unknown or historically ambiguous.
+      required:
+      - id
+      - title
+      - body
+      - image_url
+      - cta_label
+      - deep_link
+      - read_at
+      - created_at
+      - expires_at
+      examples:
+      - id: inbox_demo_01
+        title: Your ride is scheduled
+        body: Open your trip for details.
+        image_url: null
+        cta_label: View trip
+        deep_link:
+          version: 1
+          screen: trip_details
+          resource_id: trip_demo_1500
+        read_at: null
+        created_at: '2026-10-02T03:00:00Z'
+        expires_at: null
     PaymentPreparation:
       type: object
       additionalProperties: false
@@ -4241,6 +4790,133 @@ components:
           points: 250
           qualifying_event: first_qualifying_completed_trip
           enabled: true
+    DeviceToken:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          minLength: 1
+          maxLength: 128
+          description: Opaque identifier. Never parse or coerce to a JavaScript number.
+        platform:
+          type: string
+          enum:
+          - ios
+          - android
+        installation_id:
+          type: string
+        updated_at:
+          type: string
+          format: date-time
+          pattern: Z$
+          description: RFC3339 UTC timestamp with Z suffix.
+      required:
+      - id
+      - platform
+      - installation_id
+      - updated_at
+      examples:
+      - id: device_demo_01
+        platform: ios
+        installation_id: installation_demo_01
+        updated_at: '2026-10-02T03:00:00Z'
+    Popup:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          minLength: 1
+          maxLength: 128
+          description: Opaque identifier. Never parse or coerce to a JavaScript number.
+        title:
+          type: string
+        body:
+          type: string
+        image_url:
+          type:
+          - string
+          - 'null'
+          format: uri
+        cta_label:
+          type:
+          - string
+          - 'null'
+        deep_link:
+          anyOf:
+          - $ref: '#/components/schemas/PushDeepLink'
+          - type: 'null'
+        starts_at:
+          type: string
+          format: date-time
+          pattern: Z$
+          description: RFC3339 UTC timestamp with Z suffix.
+        ends_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          pattern: Z$
+          description: RFC3339 UTC timestamp; null when unknown or historically ambiguous.
+        maximum_impressions:
+          type: integer
+          minimum: 1
+        impressions_remaining:
+          type: integer
+          minimum: 0
+      required:
+      - id
+      - title
+      - body
+      - image_url
+      - cta_label
+      - deep_link
+      - starts_at
+      - ends_at
+      - maximum_impressions
+      - impressions_remaining
+      examples:
+      - id: popup_demo_01
+        title: Welcome
+        body: Synthetic campaign popup.
+        image_url: null
+        cta_label: Explore
+        deep_link:
+          version: 1
+          screen: home
+          resource_id: null
+        starts_at: '2026-10-02T03:00:00Z'
+        ends_at: null
+        maximum_impressions: 1
+        impressions_remaining: 1
+    PopupImpression:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          minLength: 1
+          maxLength: 128
+          description: Opaque identifier. Never parse or coerce to a JavaScript number.
+        popup_id:
+          type: string
+          minLength: 1
+          maxLength: 128
+          description: Opaque identifier. Never parse or coerce to a JavaScript number.
+        recorded_at:
+          type: string
+          format: date-time
+          pattern: Z$
+          description: RFC3339 UTC timestamp with Z suffix.
+      required:
+      - id
+      - popup_id
+      - recorded_at
+      examples:
+      - id: impression_demo_01
+        popup_id: popup_demo_01
+        recorded_at: '2026-10-02T03:00:00Z'
     SupportConfiguration:
       type: object
       additionalProperties: false
@@ -4961,6 +5637,56 @@ components:
       examples:
       - product_price_id: price_demo_01
         payment_preparation_id: payprep_demo_product
+    DeviceRegisterRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        token:
+          type: string
+          minLength: 1
+          maxLength: 4096
+          writeOnly: true
+        platform:
+          type: string
+          enum:
+          - ios
+          - android
+        installation_id:
+          type: string
+          minLength: 1
+          maxLength: 128
+        app_version:
+          type: string
+          maxLength: 64
+        preferred_language:
+          type: string
+          enum:
+          - en
+          - es
+      required:
+      - token
+      - platform
+      - installation_id
+      - app_version
+      - preferred_language
+      examples:
+      - token: synthetic_fcm_token_do_not_use
+        platform: ios
+        installation_id: installation_demo_01
+        app_version: 1.0.0
+        preferred_language: en
+    PopupImpressionRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        installation_id:
+          type: string
+          minLength: 1
+          maxLength: 128
+      required:
+      - installation_id
+      examples:
+      - installation_id: installation_demo_01
     AuthSessionResponse:
       type: object
       additionalProperties: false
@@ -5961,6 +6687,153 @@ components:
           package: null
           failure: null
           retry_after_seconds: 3
+        meta:
+          correlation_id: corr_demo_01
+    AppInboxMessagePage:
+      type: object
+      additionalProperties: false
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/AppInboxMessage'
+        meta:
+          $ref: '#/components/schemas/CursorMeta'
+      required:
+      - data
+      - meta
+      examples:
+      - data:
+        - id: inbox_demo_01
+          title: Your ride is scheduled
+          body: Open your trip for details.
+          image_url: null
+          cta_label: View trip
+          deep_link:
+            version: 1
+            screen: trip_details
+            resource_id: trip_demo_1500
+          read_at: null
+          created_at: '2026-10-02T03:00:00Z'
+          expires_at: null
+        meta:
+          next_cursor: null
+          has_more: false
+          limit: 20
+          snapshot_at: '2026-10-02T03:00:00Z'
+    AppInboxMessageResponse:
+      type: object
+      additionalProperties: false
+      properties:
+        data:
+          $ref: '#/components/schemas/AppInboxMessage'
+        meta:
+          type: object
+          additionalProperties: false
+          properties:
+            correlation_id:
+              type: string
+          required:
+          - correlation_id
+      required:
+      - data
+      - meta
+      examples:
+      - data:
+          id: inbox_demo_01
+          title: Your ride is scheduled
+          body: Open your trip for details.
+          image_url: null
+          cta_label: View trip
+          deep_link:
+            version: 1
+            screen: trip_details
+            resource_id: trip_demo_1500
+          read_at: null
+          created_at: '2026-10-02T03:00:00Z'
+          expires_at: null
+        meta:
+          correlation_id: corr_demo_01
+    DeviceTokenResponse:
+      type: object
+      additionalProperties: false
+      properties:
+        data:
+          $ref: '#/components/schemas/DeviceToken'
+        meta:
+          type: object
+          additionalProperties: false
+          properties:
+            correlation_id:
+              type: string
+          required:
+          - correlation_id
+      required:
+      - data
+      - meta
+      examples:
+      - data:
+          id: device_demo_01
+          platform: ios
+          installation_id: installation_demo_01
+          updated_at: '2026-10-02T03:00:00Z'
+        meta:
+          correlation_id: corr_demo_01
+    PopupPage:
+      type: object
+      additionalProperties: false
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Popup'
+        meta:
+          $ref: '#/components/schemas/CursorMeta'
+      required:
+      - data
+      - meta
+      examples:
+      - data:
+        - id: popup_demo_01
+          title: Welcome
+          body: Synthetic campaign popup.
+          image_url: null
+          cta_label: Explore
+          deep_link:
+            version: 1
+            screen: home
+            resource_id: null
+          starts_at: '2026-10-02T03:00:00Z'
+          ends_at: null
+          maximum_impressions: 1
+          impressions_remaining: 1
+        meta:
+          next_cursor: null
+          has_more: false
+          limit: 20
+          snapshot_at: '2026-10-02T03:00:00Z'
+    PopupImpressionResponse:
+      type: object
+      additionalProperties: false
+      properties:
+        data:
+          $ref: '#/components/schemas/PopupImpression'
+        meta:
+          type: object
+          additionalProperties: false
+          properties:
+            correlation_id:
+              type: string
+          required:
+          - correlation_id
+      required:
+      - data
+      - meta
+      examples:
+      - data:
+          id: impression_demo_01
+          popup_id: popup_demo_01
+          recorded_at: '2026-10-02T03:00:00Z'
         meta:
           correlation_id: corr_demo_01
   examples:
@@ -7104,6 +7977,116 @@ components:
           retry_after_seconds: 3
         meta:
           correlation_id: corr_demo_01
+    listInboxMessages_success:
+      summary: listInboxMessages success
+      value:
+        data:
+        - id: inbox_demo_01
+          title: Your ride is scheduled
+          body: Open your trip for details.
+          image_url: null
+          cta_label: View trip
+          deep_link:
+            version: 1
+            screen: trip_details
+            resource_id: trip_demo_1500
+          read_at: null
+          created_at: '2026-10-02T03:00:00Z'
+          expires_at: null
+        meta:
+          next_cursor: null
+          has_more: false
+          limit: 20
+          snapshot_at: '2026-10-02T03:00:00Z'
+    getInboxMessage_success:
+      summary: getInboxMessage success
+      value:
+        data:
+          id: inbox_demo_01
+          title: Your ride is scheduled
+          body: Open your trip for details.
+          image_url: null
+          cta_label: View trip
+          deep_link:
+            version: 1
+            screen: trip_details
+            resource_id: trip_demo_1500
+          read_at: null
+          created_at: '2026-10-02T03:00:00Z'
+          expires_at: null
+        meta:
+          correlation_id: corr_demo_01
+    markInboxMessageRead_success:
+      summary: markInboxMessageRead success
+      value:
+        data:
+          id: inbox_demo_01
+          title: Your ride is scheduled
+          body: Open your trip for details.
+          image_url: null
+          cta_label: View trip
+          deep_link:
+            version: 1
+            screen: trip_details
+            resource_id: trip_demo_1500
+          read_at: '2026-10-02T03:00:00Z'
+          created_at: '2026-10-02T03:00:00Z'
+          expires_at: null
+        meta:
+          correlation_id: corr_demo_01
+    registerDevice_request:
+      summary: registerDevice request
+      value:
+        token: synthetic_fcm_token_do_not_use
+        platform: ios
+        installation_id: installation_demo_01
+        app_version: 1.0.0
+        preferred_language: en
+    registerDevice_success:
+      summary: registerDevice success
+      value:
+        data:
+          id: device_demo_01
+          platform: ios
+          installation_id: installation_demo_01
+          updated_at: '2026-10-02T03:00:00Z'
+        meta:
+          correlation_id: corr_demo_01
+    listEligiblePopups_success:
+      summary: listEligiblePopups success
+      value:
+        data:
+        - id: popup_demo_01
+          title: Welcome
+          body: Synthetic campaign popup.
+          image_url: null
+          cta_label: Explore
+          deep_link:
+            version: 1
+            screen: home
+            resource_id: null
+          starts_at: '2026-10-02T03:00:00Z'
+          ends_at: null
+          maximum_impressions: 1
+          impressions_remaining: 1
+        meta:
+          next_cursor: null
+          has_more: false
+          limit: 20
+          snapshot_at: '2026-10-02T03:00:00Z'
+    recordPopupImpression_request:
+      summary: recordPopupImpression request
+      value:
+        installation_id: installation_demo_01
+    recordPopupImpression_success:
+      summary: recordPopupImpression success
+      value:
+        data:
+          id: impression_demo_01
+          popup_id: popup_demo_01
+          recorded_at: '2026-10-02T03:00:00Z'
+        meta:
+          correlation_id: corr_demo_01
     listTrips_empty:
       summary: listTrips empty
       value:
@@ -7783,6 +8766,24 @@ components:
             total: 5
             remaining: 5
           updated_at: '2026-10-02T03:00:00Z'
+        meta:
+          correlation_id: corr_demo_01
+    markInboxMessageRead_read:
+      summary: markInboxMessageRead read
+      value:
+        data:
+          id: inbox_demo_01
+          title: Your ride is scheduled
+          body: Open your trip for details.
+          image_url: null
+          cta_label: View trip
+          deep_link:
+            version: 1
+            screen: trip_details
+            resource_id: trip_demo_1500
+          read_at: '2026-10-02T03:00:00Z'
+          created_at: '2026-10-02T03:00:00Z'
+          expires_at: null
         meta:
           correlation_id: corr_demo_01
     getConfiguration_mock_enabled:

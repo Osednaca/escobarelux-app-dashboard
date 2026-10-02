@@ -2003,6 +2003,291 @@
       }
     },
     {
+      "operation_id": "listInboxMessages",
+      "direction": "request",
+      "status_code": null,
+      "schema_name": "RequestContext",
+      "variant": "default",
+      "value": {
+        "path": {},
+        "query": {
+          "unread_only": false,
+          "limit": 20
+        },
+        "headers": {
+          "Authorization": "Bearer synthetic_sanctum_token_do_not_use"
+        }
+      }
+    },
+    {
+      "operation_id": "listInboxMessages",
+      "direction": "response",
+      "status_code": 200,
+      "schema_name": "AppInboxMessagePage",
+      "variant": "default",
+      "value": {
+        "data": [
+          {
+            "id": "inbox_demo_01",
+            "title": "Your ride is scheduled",
+            "body": "Open your trip for details.",
+            "image_url": null,
+            "cta_label": "View trip",
+            "deep_link": {
+              "version": 1,
+              "screen": "trip_details",
+              "resource_id": "trip_demo_1500"
+            },
+            "read_at": null,
+            "created_at": "2026-10-02T03:00:00Z",
+            "expires_at": null
+          }
+        ],
+        "meta": {
+          "next_cursor": null,
+          "has_more": false,
+          "limit": 20,
+          "snapshot_at": "2026-10-02T03:00:00Z"
+        }
+      }
+    },
+    {
+      "operation_id": "getInboxMessage",
+      "direction": "request",
+      "status_code": null,
+      "schema_name": "RequestContext",
+      "variant": "default",
+      "value": {
+        "path": {
+          "message_id": "inbox_demo_01"
+        },
+        "query": {},
+        "headers": {
+          "Authorization": "Bearer synthetic_sanctum_token_do_not_use"
+        }
+      }
+    },
+    {
+      "operation_id": "getInboxMessage",
+      "direction": "response",
+      "status_code": 200,
+      "schema_name": "AppInboxMessageResponse",
+      "variant": "default",
+      "value": {
+        "data": {
+          "id": "inbox_demo_01",
+          "title": "Your ride is scheduled",
+          "body": "Open your trip for details.",
+          "image_url": null,
+          "cta_label": "View trip",
+          "deep_link": {
+            "version": 1,
+            "screen": "trip_details",
+            "resource_id": "trip_demo_1500"
+          },
+          "read_at": null,
+          "created_at": "2026-10-02T03:00:00Z",
+          "expires_at": null
+        },
+        "meta": {
+          "correlation_id": "corr_demo_01"
+        }
+      }
+    },
+    {
+      "operation_id": "markInboxMessageRead",
+      "direction": "request",
+      "status_code": null,
+      "schema_name": "RequestContext",
+      "variant": "default",
+      "value": {
+        "path": {
+          "message_id": "inbox_demo_01"
+        },
+        "query": {},
+        "headers": {
+          "Authorization": "Bearer synthetic_sanctum_token_do_not_use"
+        }
+      }
+    },
+    {
+      "operation_id": "markInboxMessageRead",
+      "direction": "response",
+      "status_code": 200,
+      "schema_name": "AppInboxMessageResponse",
+      "variant": "default",
+      "value": {
+        "data": {
+          "id": "inbox_demo_01",
+          "title": "Your ride is scheduled",
+          "body": "Open your trip for details.",
+          "image_url": null,
+          "cta_label": "View trip",
+          "deep_link": {
+            "version": 1,
+            "screen": "trip_details",
+            "resource_id": "trip_demo_1500"
+          },
+          "read_at": "2026-10-02T03:00:00Z",
+          "created_at": "2026-10-02T03:00:00Z",
+          "expires_at": null
+        },
+        "meta": {
+          "correlation_id": "corr_demo_01"
+        }
+      }
+    },
+    {
+      "operation_id": "registerDevice",
+      "direction": "request",
+      "status_code": null,
+      "schema_name": "DeviceRegisterRequest",
+      "variant": "default",
+      "value": {
+        "token": "synthetic_fcm_token_do_not_use",
+        "platform": "ios",
+        "installation_id": "installation_demo_01",
+        "app_version": "1.0.0",
+        "preferred_language": "en"
+      },
+      "context": {
+        "path": {},
+        "query": {},
+        "headers": {
+          "Authorization": "Bearer synthetic_sanctum_token_do_not_use",
+          "Idempotency-Key": "00000000-0000-4000-8000-000000000001"
+        }
+      }
+    },
+    {
+      "operation_id": "registerDevice",
+      "direction": "response",
+      "status_code": 201,
+      "schema_name": "DeviceTokenResponse",
+      "variant": "default",
+      "value": {
+        "data": {
+          "id": "device_demo_01",
+          "platform": "ios",
+          "installation_id": "installation_demo_01",
+          "updated_at": "2026-10-02T03:00:00Z"
+        },
+        "meta": {
+          "correlation_id": "corr_demo_01"
+        }
+      }
+    },
+    {
+      "operation_id": "deleteDevice",
+      "direction": "request",
+      "status_code": null,
+      "schema_name": "RequestContext",
+      "variant": "default",
+      "value": {
+        "path": {
+          "device_id": "device_demo_01"
+        },
+        "query": {},
+        "headers": {
+          "Authorization": "Bearer synthetic_sanctum_token_do_not_use"
+        }
+      }
+    },
+    {
+      "operation_id": "deleteDevice",
+      "direction": "response",
+      "status_code": 204,
+      "schema_name": null,
+      "variant": "default",
+      "value": null
+    },
+    {
+      "operation_id": "listEligiblePopups",
+      "direction": "request",
+      "status_code": null,
+      "schema_name": "RequestContext",
+      "variant": "default",
+      "value": {
+        "path": {},
+        "query": {
+          "limit": 20
+        },
+        "headers": {
+          "Authorization": "Bearer synthetic_sanctum_token_do_not_use"
+        }
+      }
+    },
+    {
+      "operation_id": "listEligiblePopups",
+      "direction": "response",
+      "status_code": 200,
+      "schema_name": "PopupPage",
+      "variant": "default",
+      "value": {
+        "data": [
+          {
+            "id": "popup_demo_01",
+            "title": "Welcome",
+            "body": "Synthetic campaign popup.",
+            "image_url": null,
+            "cta_label": "Explore",
+            "deep_link": {
+              "version": 1,
+              "screen": "home",
+              "resource_id": null
+            },
+            "starts_at": "2026-10-02T03:00:00Z",
+            "ends_at": null,
+            "maximum_impressions": 1,
+            "impressions_remaining": 1
+          }
+        ],
+        "meta": {
+          "next_cursor": null,
+          "has_more": false,
+          "limit": 20,
+          "snapshot_at": "2026-10-02T03:00:00Z"
+        }
+      }
+    },
+    {
+      "operation_id": "recordPopupImpression",
+      "direction": "request",
+      "status_code": null,
+      "schema_name": "PopupImpressionRequest",
+      "variant": "default",
+      "value": {
+        "installation_id": "installation_demo_01"
+      },
+      "context": {
+        "path": {
+          "popup_id": "popup_demo_01"
+        },
+        "query": {},
+        "headers": {
+          "Authorization": "Bearer synthetic_sanctum_token_do_not_use",
+          "Idempotency-Key": "00000000-0000-4000-8000-000000000001"
+        }
+      }
+    },
+    {
+      "operation_id": "recordPopupImpression",
+      "direction": "response",
+      "status_code": 201,
+      "schema_name": "PopupImpressionResponse",
+      "variant": "default",
+      "value": {
+        "data": {
+          "id": "impression_demo_01",
+          "popup_id": "popup_demo_01",
+          "recorded_at": "2026-10-02T03:00:00Z"
+        },
+        "meta": {
+          "correlation_id": "corr_demo_01"
+        }
+      }
+    },
+    {
       "operation_id": "listTrips",
       "direction": "response",
       "status_code": 200,
@@ -2103,6 +2388,38 @@
       "direction": "response",
       "status_code": 200,
       "schema_name": "PackagePage",
+      "variant": "empty",
+      "value": {
+        "data": [],
+        "meta": {
+          "next_cursor": null,
+          "has_more": false,
+          "limit": 20,
+          "snapshot_at": "2026-10-02T03:00:00Z"
+        }
+      }
+    },
+    {
+      "operation_id": "listInboxMessages",
+      "direction": "response",
+      "status_code": 200,
+      "schema_name": "AppInboxMessagePage",
+      "variant": "empty",
+      "value": {
+        "data": [],
+        "meta": {
+          "next_cursor": null,
+          "has_more": false,
+          "limit": 20,
+          "snapshot_at": "2026-10-02T03:00:00Z"
+        }
+      }
+    },
+    {
+      "operation_id": "listEligiblePopups",
+      "direction": "response",
+      "status_code": 200,
+      "schema_name": "PopupPage",
       "variant": "empty",
       "value": {
         "data": [],
@@ -2911,6 +3228,33 @@
       }
     },
     {
+      "operation_id": "markInboxMessageRead",
+      "direction": "response",
+      "status_code": 200,
+      "schema_name": "AppInboxMessageResponse",
+      "variant": "read",
+      "value": {
+        "data": {
+          "id": "inbox_demo_01",
+          "title": "Your ride is scheduled",
+          "body": "Open your trip for details.",
+          "image_url": null,
+          "cta_label": "View trip",
+          "deep_link": {
+            "version": 1,
+            "screen": "trip_details",
+            "resource_id": "trip_demo_1500"
+          },
+          "read_at": "2026-10-02T03:00:00Z",
+          "created_at": "2026-10-02T03:00:00Z",
+          "expires_at": null
+        },
+        "meta": {
+          "correlation_id": "corr_demo_01"
+        }
+      }
+    },
+    {
       "operation_id": "getConfiguration",
       "direction": "response",
       "status_code": 200,
@@ -3474,6 +3818,36 @@
       }
     },
     {
+      "operation_id": "registerDevice",
+      "direction": "dto",
+      "status_code": null,
+      "schema_name": "PushDeepLink",
+      "variant": "dto_default",
+      "value": {
+        "version": 1,
+        "screen": "trip_details",
+        "resource_id": "trip_demo_1500"
+      }
+    },
+    {
+      "operation_id": "registerDevice",
+      "direction": "dto",
+      "status_code": null,
+      "schema_name": "PushNotification",
+      "variant": "dto_default",
+      "value": {
+        "notification": {
+          "title": "Your ride is scheduled",
+          "body": "Open your trip for details."
+        },
+        "data": {
+          "contract_version": "1",
+          "deep_link": "{\"version\":1,\"screen\":\"trip_details\",\"resource_id\":\"trip_demo_1500\"}",
+          "message_id": "inbox_demo_01"
+        }
+      }
+    },
+    {
       "operation_id": "getConfiguration",
       "direction": "dto",
       "status_code": null,
@@ -3804,6 +4178,28 @@
         "retry_after_seconds": 60,
         "masked_destination": "+1 *** *** 0123",
         "nonce": null
+      }
+    },
+    {
+      "operation_id": "getConfiguration",
+      "direction": "dto",
+      "status_code": null,
+      "schema_name": "AppInboxMessage",
+      "variant": "dto_default",
+      "value": {
+        "id": "inbox_demo_01",
+        "title": "Your ride is scheduled",
+        "body": "Open your trip for details.",
+        "image_url": null,
+        "cta_label": "View trip",
+        "deep_link": {
+          "version": 1,
+          "screen": "trip_details",
+          "resource_id": "trip_demo_1500"
+        },
+        "read_at": null,
+        "created_at": "2026-10-02T03:00:00Z",
+        "expires_at": null
       }
     }
   ]

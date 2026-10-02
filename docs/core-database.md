@@ -178,3 +178,49 @@ The temporary bootstrap is local evidence, not an installed repository runner. R
 Actual MySQL upgrade/index/locking tests, Redis/Horizon operation and provider sandbox checks remain pending an isolated authorized environment. SQLite tests alone cannot establish MySQL migration safety or concurrent counter correctness. TDD mode is unresolved; the documentation does not select a project preference.
 
 Before schema delivery, require observed proof for nullable driver insertion and assignment, unchanged DSP/TRP numbering, driver edit restrictions, legacy enum hydration, mobile visibility, historical snapshots, payment links, Calendar/confirmation gates, identity ambiguity and migration ownership. See [architecture.md](architecture.md) for the proposed package/executor boundary and [mobile-api.md](mobile-api.md) for the already published v1 serialization contract.
+
+## Six-failure investigation: current behavior and minimal recommendations
+
+This delegated read-only investigation examined the six failed tests and their controllers, validation, views and calculations. No business/test code changed and no suite was rerun. The findings explain current interface mismatches; they do not make T13 complete or establish a green baseline.
+
+### Dashboard filters and earnings
+
+[The test](../../escobarelux-drivers/tests/Feature/Admin/DashboardFilterTest.php#L99) treats missing date bounds as unlimited and [expects gross trip totals as totalEarnings](../../escobarelux-drivers/tests/Feature/Admin/DashboardFilterTest.php#L112). [The controller](../../escobarelux-drivers/app/Http/Controllers/Admin/DashboardController.php#L27) instead defaults each missing bound to week start/today, exposes gross revenue as `totalGenerated`, and [calculates totalEarnings from driverEarnings](../../escobarelux-drivers/app/Http/Controllers/Admin/DashboardController.php#L46). The form displays the effective bounds and separately labels generated revenue.
+
+Recommendation: preserve the current dashboard. Use a frozen clock and explicit cases for no/from/to/both bounds, compute effective bounds independently, and distinguish gross `totalGenerated` from driver-share `totalEarnings`. Keep boundary inclusion/exclusion and earnings assertions; do not change the controller to all-time/gross earnings simply to satisfy obsolete assumptions. The current first count failure masks the second earnings mismatch.
+
+### Driver registration
+
+[Random fixtures](../../escobarelux-drivers/tests/Feature/Admin/DriverRegistrationTest.php#L42) generate percentages 50/40/20 and expect Affiliate/Refered persistence. [Validation](../../escobarelux-drivers/app/Http/Controllers/Admin/DriverController.php#L94) and the current form accept 50/60/80. Driver type is [commented out of the create form](../../escobarelux-drivers/resources/views/admin/drivers/create.blade.php#L54) and omitted from the create payload, while its historical database field/filter remains.
+
+Recommendation: test the actual supported create inputs and assert role, submitted name/email/phone, supported percentage and password hashing. Add explicit rejection cases for unsupported percentages; verify the current nullable/ignored create-type behavior separately. Do not restore a retired field or widen earnings percentages without a product requirement. Randomness explains why one baseline run failed validation and another reached the type expectation.
+
+### Driver expense creation
+
+[The test payload](../../escobarelux-drivers/tests/Feature/Driver/ExpenseControllerTest.php#L36) omits percentage. [Validation requires it](../../escobarelux-drivers/app/Http/Controllers/Driver/ExpenseController.php#L35), and [the actual form defaults it to 100](../../escobarelux-drivers/resources/views/driver/expenses/create.blade.php#L54).
+
+Recommendation: include valid percentage in the creation fixture and assert that it persists along with ownership, category, date, description and amount. Keep a separate missing-percentage rejection case. Do not weaken validation or assume the database default bypasses request validation.
+
+### Guest root route
+
+[The example test](../../escobarelux-drivers/tests/Feature/ExampleTest.php#L17) expects 200 at `/`. [The route](../../escobarelux-drivers/routes/web.php#L24) deliberately redirects guests to login and authenticated users to their role dashboard.
+
+Recommendation: assert the guest login redirect and use explicit authenticated admin/driver redirect cases. Retain the route behavior; turning root into a public 200 page is unrelated product work.
+
+### Trip detail formatting and legacy payment type
+
+[The date assertion](../../escobarelux-drivers/tests/Feature/Admin/TripDetailTest.php#L88) expects `M d, Y`; [the current view](../../escobarelux-drivers/resources/views/admin/trips/show.blade.php#L17) renders `l, F j, Y`. This is a presentation expectation mismatch, not missing trip data.
+
+The same test independently generates `payment_type` and `payment_method`, then [requires payment_type text somewhere in the HTML](../../escobarelux-drivers/tests/Feature/Admin/TripDetailTest.php#L125). [The view shows method and recipient](../../escobarelux-drivers/resources/views/admin/trips/show.blade.php#L82), not a separate legacy type row. This is a latent second mismatch masked by the date failure; matching arbitrary text elsewhere in the page is also a weak field-presence oracle.
+
+Recommendation: assert the current readable date and field-specific visible values. Preserve legacy payment-type storage with explicit model/database compatibility assertions. Whether the operational detail must show a separate historical payment-type row is a real UI requirement decision; do not add a row, remove the field or silently align independent legacy values to make a test pass. Method, recipient, snapshots, fares and driver/vehicle context must retain meaningful coverage.
+
+### Settlement arithmetic and the rounding boundary
+
+[The controller](../../escobarelux-drivers/app/Http/Controllers/Admin/ExpenseController.php#L54) sums expenses, applies 50% to that aggregate, subtracts summed trips paid to the driver, and formats the result for the label. [The test](../../escobarelux-drivers/tests/Feature/Admin/ExpenseReportTest.php#L197) accumulates its random values as PHP floats and [uses the same aggregate formula](../../escobarelux-drivers/tests/Feature/Admin/ExpenseReportTest.php#L233), then [rounds both operands before a 0.01 delta comparison](../../escobarelux-drivers/tests/Feature/Admin/ExpenseReportTest.php#L254).
+
+Observed baseline rounding differs by one cent at half-cent boundaries. Float accumulation/serialization and the rounded comparison are a plausible mechanism, not a verified reproduction of the original random fixtures. One pure-PHP check with a selected partition summing to 1020.61 produced matching 125.03 results; it did not reproduce the historical fixture failure. No further tests were launched.
+
+Recommendation: add controlled odd-cent, zero, positive/negative and multi-expense cases; use an independent integer-cent/half-cent oracle for the unrounded aggregate rule and a substantially tighter arithmetic tolerance. Capture the failing generated inputs and seed explicitly before claiming a deterministic defect. PHPUnit test-order seeding alone is not proof that the locally created Faker generator and native random selection are seeded.
+
+Keep the existing aggregate 50% settlement semantics while correcting the test oracle. A change to per-expense rounding, a different split, or payable-cent rounding changes financial results and requires an explicit policy decision. This investigation does not authorize such a change or establish production MySQL/settlement-payment correctness.

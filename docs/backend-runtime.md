@@ -38,7 +38,7 @@ The focused suite exercises real Laravel HTTP and Console kernels in process. It
 | --- | --- |
 | Database | Only `mysql`; `DB_DATABASE`, username and password have no invented fallback. Supply the existing Core name explicitly when authorized. No database URL override or SQLite fallback. |
 | Authentication | Empty guards/providers; no account model or fake login. Core identity integration follows in a separate unit. |
-| Time | Application timestamps use UTC. The business timezone remains Los Angeles in the published contract and future Core configuration. |
+| Time | Application timestamps use UTC. Installed Core configuration supplies the separate Los Angeles service timezone. |
 | Cache | Customer-local file cache by default, array in tests, prefix `escobarelux_customer_cache_`. |
 | Session | Customer-local file sessions by default, array in tests, dedicated `escobarelux_customer_session` secure/HTTP-only cookie. |
 | Queue | `sync` only, failed-job driver `null`; no Dispatch database queue, jobs table or worker is reused. |
@@ -54,7 +54,15 @@ Redis/Horizon are deliberately deferred. This Windows PHP installation lacks `pc
 
 Observed checks and exact versions/results are recorded in `odd/tasks/customer-platform.md` when this unit closes. Formatting uses Laravel Pint on the new PHP files; PHP lint and Composer validation/platform checks accompany the isolated functional suite. Published contract hashes are compared with the preceding commit; contract checks are rerun only if their artifacts/tooling change.
 
-Rollback this unit's runtime entrypoints, bootstrap/config/routes, PHP tests, Composer manifest/lock, runtime template/storage placeholders and this guide, plus its additions to `.gitignore`. Retain the published OpenAPI, types, fixtures, validation tooling and Core audit documents. There is no database rollback. Do not delete or alter Dispatch, mobile or WhatsApp files. The next unit registers a local shared Core Composer package without migration autoload; this foundation contains no Core package or business models yet.
+Rollback the runtime foundation's entrypoints, bootstrap/config/routes, PHP tests, Composer manifest/lock, runtime template/storage placeholders and this guide, plus its additions to `.gitignore`, only when reverting that foundation. Retain the published OpenAPI, types, fixtures, validation tooling and Core audit documents. There is no database rollback. Do not delete or alter Dispatch, mobile or WhatsApp files. The subsequent package-registration unit has its own rollback boundary in [the package guide](../packages/core/README.md), retaining the runtime foundation.
+
+## Installed Core package
+
+The customer application now installs `escobarelux/core:0.1.0` through the local `packages/core` Composer path repository. `symlink:false` creates a Windows-compatible vendor mirror. Laravel discovers `CoreServiceProvider` using Composer metadata without lifecycle scripts or manual provider registration. Its only action is merging shared configuration; it opens no database/HTTP connections and registers no routes, commands, migrations or publishable assets.
+
+`core.service_timezone` defaults to Los Angeles; `core.connection=null` preserves the host's configured default for future domain consumers. The host may override package configuration through `config/core.php`. App UTC time, explicit MySQL configuration and customer process isolation remain unchanged. Core provides no identity models, auth, customer APIs or business services yet, and is not installed in Dispatch.
+
+See [packages/core/README.md](../packages/core/README.md) for targeted mirror refresh, configuration precedence, future versioned consumption by both apps and the planned sole Dispatch migration executor. No migration provider or opt-in executor is implemented in this phase. The guarded functional suite also verifies package autoload/discovery, installed-source equality and unchanged host/migrator surfaces with zero DB/provider requests.
 
 Existing Dispatch compatibility is a separate gate: its isolated baseline remains 113/119 with six documented failures. This boot proof neither changes that result nor claims live MySQL/provider compatibility. Shared-schema and Dispatch behavior work still requires its own evidence.
 

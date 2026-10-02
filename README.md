@@ -29,3 +29,5 @@ After an intentional reviewed contract edit, regenerate the declarations with `n
 The existing `trips` table remains the canonical reservation entity; `customers` represents business identity and `users` authentication. Dispatch `trips.user_id` continues to mean assigned driver. Shared Core extraction, additive migrations, runtime API endpoints, real integrations, and dashboard UI are follow-on implementation. Dispatch, its database, and the WhatsApp bot are unchanged by this contract milestone. Account-specific Moovs capabilities remain unverified.
 
 Current implementation progress and verification evidence are tracked in [odd/tasks/customer-platform.md](odd/tasks/customer-platform.md).
+
+The separate Laravel bootstrap and customer-only Core configuration package are installed. Use [the guarded runtime guide](docs/backend-runtime.md) and [the Core package guide](packages/core/README.md) for local verification. Shared models, schema changes, customer endpoints and dashboard UI remain pending; Dispatch has not installed the package.

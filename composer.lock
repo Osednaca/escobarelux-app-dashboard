@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "fb78ff06749d72d6ca70f1545a36dd9c",
+    "content-hash": "74fc287cb3736375252b824e75719ea0",
     "packages": [
         {
             "name": "brick/math",
@@ -510,6 +510,40 @@
                 }
             ],
             "time": "2025-03-06T22:45:56+00:00"
+        },
+        {
+            "name": "escobarelux/core",
+            "version": "0.1.0",
+            "dist": {
+                "type": "path",
+                "url": "packages/core",
+                "reference": "3e8806c491fc370bd4a54d4205e420c16b5101dc"
+            },
+            "require": {
+                "illuminate/support": "^12.0",
+                "php": "^8.3"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "EscobareLux\\Core\\Providers\\CoreServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "EscobareLux\\Core\\": "src/"
+                }
+            },
+            "license": [
+                "proprietary"
+            ],
+            "description": "Shared Core configuration foundation for Escobare Lux Laravel applications.",
+            "transport-options": {
+                "symlink": false,
+                "relative": true
+            }
         },
         {
             "name": "fruitcake/php-cors",

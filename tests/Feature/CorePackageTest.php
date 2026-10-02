@@ -1,0 +1,94 @@
+<?php
+
+namespace Tests\Feature;
+
+use Composer\InstalledVersions;
+use EscobareLux\Core\Providers\CoreServiceProvider;
+use Illuminate\Contracts\Console\Kernel;
+use Illuminate\Foundation\PackageManifest;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\ServiceProvider;
+use ReflectionClass;
+use Tests\TestCase;
+
+final class CorePackageTest extends TestCase
+{
+    public function test_composer_mirror_autoload_and_package_discovery_load_the_provider(): void
+    {
+        $installedPath = InstalledVersions::getInstallPath('escobarelux/core');
+
+        $this->assertSame('0.1.0', InstalledVersions::getPrettyVersion('escobarelux/core'));
+        $this->assertSame(realpath(base_path('vendor/escobarelux/core')), realpath($installedPath));
+        $this->assertNotSame(realpath(base_path('packages/core')), realpath($installedPath));
+        $this->assertSame(
+            realpath($installedPath.'/src/Providers/CoreServiceProvider.php'),
+            realpath((new ReflectionClass(CoreServiceProvider::class))->getFileName()),
+        );
+
+        foreach (['composer.json', 'config/core.php', 'src/Providers/CoreServiceProvider.php'] as $file) {
+            $this->assertSame(
+                hash_file('sha256', base_path('packages/core/'.$file)),
+                hash_file('sha256', $installedPath.'/'.$file),
+                'The installed Composer mirror is stale: '.$file,
+            );
+        }
+
+        $this->assertContains(CoreServiceProvider::class, $this->app->make(PackageManifest::class)->providers());
+        $this->assertTrue($this->app->providerIsLoaded(CoreServiceProvider::class));
+        $this->assertNotContains(CoreServiceProvider::class, require base_path('bootstrap/providers.php'));
+        $this->assertSame(0, $this->app['db']->attempts);
+        Http::assertNothingSent();
+    }
+
+    public function test_shared_defaults_keep_service_time_separate_from_host_time_and_database(): void
+    {
+        $this->assertSame('America/Los_Angeles', config('core.service_timezone'));
+        $this->assertNull(config('core.connection'));
+        $this->assertSame('UTC', config('app.timezone'));
+        $this->assertSame('mysql', config('database.default'));
+        $this->assertSame(['mysql'], array_keys(config('database.connections')));
+        $this->assertSame(0, $this->app['db']->attempts);
+    }
+
+    public function test_host_configuration_wins_without_replacing_host_connection_defaults(): void
+    {
+        config(['core' => ['service_timezone' => 'America/Bogota', 'connection' => 'existing-core', 'host_option' => true]]);
+
+        $this->app->register(CoreServiceProvider::class, true);
+
+        $this->assertSame('America/Bogota', config('core.service_timezone'));
+        $this->assertSame('existing-core', config('core.connection'));
+        $this->assertTrue(config('core.host_option'));
+        $this->assertSame('mysql', config('database.default'));
+        $this->assertSame('UTC', config('app.timezone'));
+        $this->assertSame(0, $this->app['db']->attempts);
+        Http::assertNothingSent();
+    }
+
+    public function test_registering_and_booting_core_adds_no_host_routes_commands_or_migration_paths(): void
+    {
+        $hostConfiguration = [];
+        foreach (['app', 'database', 'auth', 'cache', 'session', 'queue'] as $key) {
+            $hostConfiguration[$key] = config($key);
+        }
+        $kernel = $this->app->make(Kernel::class);
+        $commands = array_keys($kernel->all());
+        $routes = $this->app['router']->getRoutes()->getRoutes();
+        $migrator = $this->app->make('migrator');
+
+        $this->assertSame([], $migrator->paths());
+        $this->assertSame(['up'], array_map(fn ($route) => $route->uri(), $routes));
+        $this->app->register(CoreServiceProvider::class, true);
+
+        foreach ($hostConfiguration as $key => $value) {
+            $this->assertSame($value, config($key), 'Core changed host configuration: '.$key);
+        }
+        $this->assertSame($routes, $this->app['router']->getRoutes()->getRoutes());
+        $this->assertSame($commands, array_keys($kernel->all()));
+        $this->assertSame([], $migrator->paths());
+        $this->assertSame([], ServiceProvider::pathsToPublish(CoreServiceProvider::class));
+        $this->assertDirectoryDoesNotExist(base_path('packages/core/database'));
+        $this->assertSame(0, $this->app['db']->attempts);
+        Http::assertNothingSent();
+    }
+}

@@ -1,0 +1,23 @@
+{
+    "$schema": "https://getcomposer.org/schema.json",
+    "name": "escobarelux/core",
+    "description": "Shared Core configuration foundation for Escobare Lux Laravel applications.",
+    "type": "library",
+    "license": "proprietary",
+    "require": {
+        "php": "^8.3",
+        "illuminate/support": "^12.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "EscobareLux\\Core\\": "src/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "EscobareLux\\Core\\Providers\\CoreServiceProvider"
+            ]
+        }
+    }
+}

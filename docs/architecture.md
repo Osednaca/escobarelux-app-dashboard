@@ -1,6 +1,6 @@
 # Separate customer application with a shared Core
 
-The customer backend/admin application will be a separate Laravel 12 deployment sharing the existing Core MySQL database and a reusable PHP Core package with Dispatch. Dispatch retains its operational UI and workflows. The stable mobile API contract is already published; runtime package, endpoints and schema extensions described here are planned.
+The customer backend/admin application is a separate Laravel 12 runtime targeting the existing Core MySQL database and a reusable PHP Core package. The package foundation is installed only in the customer application; Dispatch consumption and shared domain extraction remain planned. Dispatch retains its operational UI and workflows. The stable mobile API contract is published; customer endpoints and schema extensions remain planned.
 
 ## Current delivery boundary
 
@@ -8,7 +8,7 @@ The customer backend/admin application will be a separate Laravel 12 deployment 
 | --- | --- |
 | Mobile DTOs/OpenAPI/fixtures/types | Published contract 1.0.0; all endpoints remain planned. |
 | Existing Dispatch schema/consumer audit | Documented in [core-database.md](core-database.md); no production schema access or changes. |
-| Separate Laravel runtime and Core package | Proposed architecture; not scaffolded by this documentation unit. |
+| Separate Laravel runtime and Core package | Bootable customer runtime and locally installed Core configuration provider; no shared models/services/schema or Dispatch installation. |
 | Moovs account API | Capabilities/authentication/endpoints/webhooks/sandbox/rate limits unverified. No invented provider calls. |
 | Stripe/FCM/mobile auth runtime | Planned; production accounts/configuration not inspected or used. |
 | WhatsApp booking bot | Outside this phase; separate code/database untouched. |
@@ -32,29 +32,27 @@ The diagram is a target architecture, not deployed infrastructure. WhatsApp may 
 | --- | --- |
 | Operational dispatch, drivers, vehicle assignment, existing earnings, Calendar and Dispatch notifications | Existing Dispatch application. |
 | `/api/v1`, customer authentication/DTO resources, customer-business dashboard, campaigns and first-party integration orchestration | Separate customer application. |
-| Business identity, reusable matching, trip creation/source/numbering invariants, shared model mappings and new shared schema definitions | Planned `EscobareLux\Core` Composer package. |
+| Business identity, reusable matching, trip creation/source/numbering invariants, shared model mappings and new shared schema definitions | Future domain implementations in the installed `EscobareLux\Core` package. |
 | Execution of shared-database schema migrations | Existing Dispatch deployment, as the sole migration executor. |
 | Mobile presentation and payment SDK interactions | React Native application, consuming the published contract. |
 
-Core supplies new additive migration definitions. Dispatch loads them only through a deliberate versioned installation/deployment step; the customer app's package migration autoload is OFF by default. Merely booting either application must never mutate the schema. Customer application installation must not create a database, replay Dispatch history or ship default users/cache/jobs/session migrations. Both deployments use the existing Laravel migration ledger with stable, globally non-colliding feature migration names.
+Core will supply new additive migration definitions in a later unit. Dispatch will load them only through a deliberate versioned installation/deployment step. The current provider registers no migration paths, schema commands or publishable migrations and has no migration opt-in switch. Merely booting either application must never mutate the schema. Customer application installation must not create a database, replay Dispatch history or ship default users/cache/jobs/session migrations. Future migrations will use the existing Laravel migration ledger with stable, globally non-colliding feature migration names.
 
 This arrangement preserves the current database authority and avoids two applications racing to evolve the same tables. Core version pinning and deployment order are required: compatible package/Dispatch changes and reviewed additive schema first, then customer runtime features/capability flags. A customer application startup/readiness check can report missing required schema without attempting to repair it or auto-running migrations.
 
-## Proposed local package boundary
+## Installed package foundation and future extraction
 
-A first local Composer path dependency may live under `packages/core` in the customer repository and expose namespace `EscobareLux\Core`. The path/package location is an initial development recommendation, not a new independent database or a claim that both checkouts already install the package. A versioned distribution method can be selected for independent deployment later; no remote repository publication is authorized here.
+The customer Composer manifest installs `escobarelux/core:0.1.0` from `packages/core`, with explicit local repository versioning and `symlink:false` for a Windows-compatible mirror. Composer discovers `EscobareLux\Core\Providers\CoreServiceProvider` from package metadata; there is no manual application-provider registration. Its sole behavior is merging `core.service_timezone` (Los Angeles) and `core.connection` (null, inheriting the host default for future consumers), preserving host overrides. It does not alter application UTC time, MySQL defaults, routes, queues, commands or migration paths. See [the package guide](../packages/core/README.md) for mirror refresh and future two-application consumption.
 
 ```text
 packages/core/
   composer.json
-  src/Models/
-  src/Domain/Customers/
-  src/Domain/Trips/
-  src/Contracts/
-  src/Providers/
-  database/migrations/     # new additive features only
-  tests/
+  config/core.php
+  src/Providers/CoreServiceProvider.php
+  README.md
 ```
+
+Dispatch has not installed this package. Models, domain services/contracts and additive migration definitions are future work, with no placeholder implementations. A versioned distribution method for independent deployment will be selected later; no remote publication is authorized here.
 
 The first extraction must be bounded and test-backed. Do not copy two divergent Trip models or switch every Dispatch model at once. Existing `App\Models` names may become thin compatibility wrappers only after proving their table mappings, relationships, casts, factory behavior, observer hooks, route binding and serialized job compatibility. Use explicit table/foreign-key/model mappings where namespaced classes would otherwise change Eloquent conventions. Core must not depend on Dispatch controllers, Blade UI or React Native request objects.
 
@@ -116,6 +114,6 @@ The contract is prioritized ahead of runtime/UI and frozen at 1.0.0. Contract wo
 | UI | Separate Inertia React TypeScript dashboard, built assets and authorized browser/policy checks. Existing Dispatch UI preserved. |
 | Deploy | Explicitly authorized target/operation/credential, backups and migration/runbook ownership; no remote execution or database deployment performed. |
 
-TDD mode for upcoming runtime work remains a user/configuration decision; this documentation does not enable it. RDD is disabled/unmanaged under the existing user-owned switch. Engram recovery mirroring is pending and non-blocking. Local work-unit commits do not authorize push, PR publication, merge or remote sessions.
+TDD is OFF for current implementation under the user's 2026-10-02 ODD continuation; functional verification uses the isolated runner in [backend-runtime.md](backend-runtime.md). RDD is disabled/unmanaged under the existing user-owned switch. Engram recovery mirroring is pending and non-blocking. Local work-unit commits do not authorize push, PR publication, merge or remote sessions.
 
-Next implementation prerequisite: resolve runtime TDD mode/runner and account for the six observed existing Dispatch baseline failures before claiming green compatibility, then implement the smallest customer/Core compatibility unit. The guarded baseline passed 113 of 119 tests, including existing dispatch/workflow/payment-link/Calendar/confirmation mocks; it does not establish live MySQL/provider safety. See [core-database.md](core-database.md) for the exact failures, test-only harness limitations and field-by-field impact report, and [mobile-api-handoff.md](mobile-api-handoff.md) for the React Native team's independent mock workflow.
+The runtime/package foundation is verified independently of Dispatch. Before shared-schema or Dispatch behavior changes, resolve the six observed existing baseline failures and implement the smallest customer/Core compatibility unit. The guarded Dispatch baseline passed 113 of 119 tests, including dispatch/workflow/payment-link/Calendar/confirmation mocks; it does not establish live MySQL/provider safety. See [core-database.md](core-database.md) for the exact failures, test-only harness limitations and field-by-field impact report, and [mobile-api-handoff.md](mobile-api-handoff.md) for the React Native team's independent mock workflow.

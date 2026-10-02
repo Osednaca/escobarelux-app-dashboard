@@ -1,69 +1,283 @@
-# ESCOBARE LUX mobile API contract: C12
+# ESCOBARE LUX mobile API contract v1.0.0
 
-This local dependency snapshot adds inbox/devices/FCM/popups. It is an intermediate review boundary of the complete, already-published v1.0.0 contract. All endpoints remain planned and fixtures are synthetic. The working mobile contract is frozen while local history is organized.
+The React Native team can build against this contract now. The separately deployed Laravel customer API and customer administration dashboard will share a Core package with Dispatch and use the existing Core MySQL database. **Every endpoint in this release is planned, and every example is synthetic.** No backend endpoint, provider capability, production fare, capacity or membership product is claimed to exist yet.
 
-## Compatibility guarantees
+## Start here
 
-Use the existing Core MySQL database through the shared Core package. Dispatch remains the operational dashboard. Account and Customer are distinct. trips.user_id is the assigned driver, never the customer. Preserve legacy dispatch sources, numbering, trip_complete and document_uploaded; do not rewrite stored values. No migrations, providers, runtime endpoints or WhatsApp changes are included.
+1. Use [`../openapi.yaml`](../openapi.yaml) as the machine-readable source of truth: OpenAPI 3.1.0, contract version `1.0.0`, relative API base `/api/v1`.
+2. Load [`fixtures/mobile-api.json`](fixtures/mobile-api.json) into your mock transport. Select fixtures by `operation_id`, `direction` and `variant`.
+3. Build loading, empty, error and pending flows before treating a reservation or purchase as confirmed. `getReservationOperation` has `processing`, `recovery_pending`, `confirmed`, `failed` and future-status fixtures.
+4. Use the operation/screen map below to implement screens independently. The `x-delivery-status` and `x-mobile-screens` annotations repeat this map in OpenAPI.
+5. Pin the published contract version and consult [`mobile-api-changelog.md`](mobile-api-changelog.md) before updating generated types or mocks.
 
-Wire rules: /api/v1; opaque string IDs; integer currency minor units; RFC3339 UTC Z instants; America/Los_Angeles service timezone; account-scoped ownership; Sanctum bearer credentials; data/meta envelopes; nullable read properties; cursor pagination; unknown response states render safely. Mobile amounts, provider IDs, trip states and ownership IDs are never authoritative.
+An origin such as `https://api.example.test` belongs in environment configuration, never in DTOs. HTTPS is required in deployment. Provider credentials are exclusively server-side. `example.test`, example contacts, opaque IDs, Stripe secrets, FCM tokens and prices in the fixtures are mock-only.
 
-Reservations confirm only after required backend/Moovs/payment success. Preserve an idempotency key and poll pending operations after an unknown outcome. Payment SDK success alone cannot confirm a reservation. Provider capabilities remain unverified and gated off. Deep links use only server-documented allowlisted routes.
+Freeze the mock clock at manifest `fixture_clock` (`2026-10-02T03:00:00Z`) when rendering relative time and quote expiry. Advance that clock intentionally for expiration/polling tests. Fixture timestamps are immutable; do not compare synthetic quote expiration against the real wall clock or substitute altered examples in the published manifest. This fixture clock is a UTC test instant, not the client's publication date.
 
-## Included operations
+Never send fixture `client_secret` or any synthetic token to the real Stripe, Google, Apple or Firebase SDK. Mock payment SDK authorization and subsequent readiness polling together. `mock_enabled` configuration exists only inside the mock transport; production capability flags come from the real API and verified provider setup.
 
-| Operation | Method and path | Mobile screens |
+## Common wire rules
+
+| Topic | Contract |
+| --- | --- |
+| Authentication | `Authorization: Bearer <opaque Sanctum token>`; the token is not necessarily a JWT. Public operations explicitly have an empty security requirement. |
+| Identity | `Account.id` authenticates; `CustomerProfile.id` identifies the business customer. They are different IDs. A Core customer may exist without an account. |
+| IDs | Opaque strings, including numeric-looking values. Preserve them as strings and do not interpret their structure. |
+| Success | `{ "data": <DTO>, "meta": { "correlation_id": "..." } }`. Lists use the cursor metadata below. |
+| No content | HTTP `204` has an empty body. Fixture `value: null` is the mock sentinel; do not send the JSON literal `null`. |
+| Null | Read DTOs explicitly include nullable fields as `null`, not an invented empty string or zero. Request omission means no update; explicit `null` clears only documented nullable fields. |
+| Dates | RFC3339 UTC timestamps with `Z`; service timezone is `America/Los_Angeles`. Birthdays are `YYYY-MM-DD` without timezone conversion. |
+| Money | Integer minor units, e.g. USD cents, with ISO currency. Safe integers only. Format for display with a currency-aware formatter. |
+| States | Response state fields are strings with `x-known-values`. Preserve unknown values and render a safe generic label. Request enums and deep-link routes are closed allowlists. |
+| Errors | Stable machine-readable `error.code`, safe message, validation details, correlation ID and retry hint. Do not branch on message text. |
+| Ownership | Resolve customer from the authenticated account on the server. Non-owned resources normally return `404`. Mobile requests never submit an ownership/customer ID. |
+| No local authority | Mobile never submits driver ID, source, provider reservation ID, authoritative amount, payment state, points award or trip state. |
+
+Wire consumers must tolerate additional optional response properties introduced in a compatible minor release. The current schemas reject undeclared properties to catch drift in backend outputs and test fixtures; a generated TypeScript type is not a runtime instruction to reject future optional data.
+
+### Pagination
+
+List endpoints return `data: []` plus `{ next_cursor, has_more, limit, snapshot_at }`. Request `limit` is 1–100, default 20. Pass `next_cursor` verbatim as the next `cursor`; never decode it or combine it with a different filter set. Stable ordering is descending creation time then opaque ID as a server-defined tie breaker, within the cursor's snapshot. New items after `snapshot_at` appear on refresh rather than shifting a loaded page. Expired or filter-mismatched cursors return `422`, `invalid_cursor`; restart the list. `has_more=false` requires `next_cursor=null`.
+
+Trip lists accept `scope=upcoming|history|all` and an optional public status. Upcoming means nonterminal reservations with a future scheduled time, plus active trips. History includes completed/cancelled trips and past reservations. Ambiguous legacy schedules appear in `all` or history according to server rules, never as a fabricated future time. Each list remains scoped to the signed-in customer, including manual trips explicitly linked to that customer.
+
+### Pricing
+
+The exact equation is:
+
+```text
+total = subtotal - discounts - points_discount - membership_discount + fees + taxes + tip
+```
+
+All terms are nonnegative integer minor units; total cannot be negative. `discounts` excludes the separately reported points and membership discounts. Taxes, fees, coupon eligibility, points holds and entitlement usage are computed by the server. A client-selected points amount is a request to redeem, never proof of eligibility. No endpoint accepts a client-computed discount or payment amount.
+
+`Quote` is immutable and account-scoped. Changing inputs or validating an eligible coupon creates a **new quote ID** and expiration; replace the old selection and payment preparation. Denied coupon validation returns HTTP `200` with `eligible=false`, `denial_code`, and `quote=null`. A quote read may expose an expired representation; consuming an expired quote returns `410`, `quote_expired`. Quotes require future service times, paired coordinates or both coordinates null, validated vehicle capacity when known, and a destination for point-to-point/airport service. Hourly service additionally requires `service_hours`. Null catalog capacity means unknown, not unlimited.
+
+Hourly Quote and Trip read DTOs carry server-confirmed `service_hours`; display that value in quote review, trip detail and history instead of relying on the original form cache. Non-hourly duration is null. A historical Trip with unknown duration may also have null; never infer duration from legacy pickup/dropoff times. The `hourly` request/response fixtures demonstrate a three-hour synthetic service.
+
+## Authentication and customer linking
+
+Store the access token in iOS Keychain or Android Keystore-backed secure storage. Do not store it in logs, analytics, URLs or ordinary async storage. There is no refresh-token endpoint or refresh-token DTO in v1. `expires_at=null` means no fixed expiry is advertised; `401` still requires reauthentication. `/auth/me` returns identity only and never reissues or echoes a token. Logout revokes the current token, and the app clears its local token even when offline; server retries must not restore a locally logged-out session.
+
+Registration creates an authenticated account and a linked customer business identity. Existing Dispatch drivers/admins are not automatically converted into mobile customers, and customer credentials cannot grant staff privileges. Unverified contact text must never link a historical customer. Use verification before attaching a pre-existing identity. A collision, protected staff identity or multiple plausible matches returns `409`, `identity_link_required`; show support instead of silently merging. Customers with no account remain valid for manual and future channel intake.
+
+Email/password registration returns `email_verified=false` and `phone_verified=false`. To verify the registered email, use the authenticated contact challenge/verification flow with its existing email value; the same flow handles a change of contact. Until required identity proof succeeds, actions that require verified contact remain server-gated and return `403`, `contact_verification_required`. The mobile account never marks a contact verified from form submission alone.
+
+Phone challenges are single-use, expire, and are rate limited by device/IP/contact without disclosing account existence. Social sign-in begins with `createSocialChallenge`. Send the server nonce through the provider SDK and submit the provider identity token plus challenge ID. Google verification checks signature, issuer, intended audience, expiry and nonce. Apple also binds its nonce using the SDK's required hash representation; the server retains the original challenge binding. A provider subject and verified provider claims matter; app-supplied email or name cannot prove identity. Provider setup remains gated off until verified account configuration exists.
+
+Profile `PATCH` updates name, preferred language and nullable birthday. Contact changes use a new contact challenge and one-time verification, then apply atomically only when collision-free. A challenge ID must be scoped to its account and intended action; authentication and contact-change challenges are not interchangeable.
+
+## Booking and payment lifecycle
+
+```text
+customer session
+  -> quote (server amount + expiry)
+  -> payment preparation (when quote requires payment)
+  -> native Stripe authorization / server readiness check
+  -> POST /trips (202 ReservationOperation)
+  -> poll /reservation-operations/{id}
+  -> confirmed + canonical Trip, or failed / recovery_pending
+```
+
+1. Fetch configuration and vehicle catalog. Disabled quote/reservation/payment capability shows unavailable UI; do not call a widget or invent a price.
+2. Create a quote using trip details and optional coupon/points/owned entitlement selections. Server checks capacity, segment eligibility and availability.
+3. Create payment preparation with `purpose=trip` and `quote_id` when payment is required. Use its `client_secret` only in the native Stripe SDK. A PaymentIntent ID or a successful SDK screen is never a reservation confirmation.
+4. Check `getPaymentPreparation` after SDK interaction. Submit only an owned preparation that the server has authorized or can complete through a supported reservation strategy. `ready_for_authorization` still requires authorization; `processing` requires waiting; invalid readiness returns `409`, `payment_not_ready`.
+5. Submit `createTrip` once per user intent with a persisted idempotency key. The result is always HTTP `202` and a `ReservationOperation`.
+6. Poll the operation, respecting `retry_after_seconds` and HTTP `Retry-After`. Only `status=confirmed`, with a non-null trip and required completed backend/provider/payment outcomes, enables the confirmed screen.
+
+### Recovery is part of the public contract
+
+| Operation status | Mobile behavior | Server obligation |
 | --- | --- | --- |
-| registerAccount | POST /auth/register | Registration |
-| loginWithPassword | POST /auth/login | SignIn |
-| getAuthIdentity | GET /auth/me | AppBootstrap |
-| logoutCurrentSession | POST /auth/logout | Settings |
-| createPhoneChallenge | POST /auth/phone/challenges | PhoneSignIn |
-| verifyPhone | POST /auth/phone/verify | PhoneSignIn |
-| createSocialChallenge | POST /auth/social/challenges | GoogleSignIn, AppleSignIn |
-| loginWithGoogle | POST /auth/google | GoogleSignIn |
-| loginWithApple | POST /auth/apple | AppleSignIn |
-| getCustomerProfile | GET /profile | Profile |
-| updateCustomerProfile | PATCH /profile | Profile |
-| createContactChallenge | POST /profile/contact-challenges | Profile |
-| verifyContact | POST /profile/contact-verifications | Profile |
-| getConfiguration | GET /configuration | AppBootstrap, Support |
-| listVehicleOptions | GET /vehicles | VehicleSelection |
-| createQuote | POST /quotes | Booking, QuoteReview |
-| getQuote | GET /quotes/{quote_id} | QuoteReview |
-| validateCoupon | POST /coupons/validate | QuoteReview |
-| createPaymentPreparation | POST /payments/preparations | PaymentSheet |
-| getPaymentPreparation | GET /payments/preparations/{preparation_id} | PaymentSheet |
-| createTrip | POST /trips | BookingConfirmation |
-| listTrips | GET /trips | UpcomingTrips, TripHistory |
-| getTrip | GET /trips/{trip_id} | TripDetails, Support |
-| getTripStatus | GET /trips/{trip_id}/status | TripTracking |
-| getReservationOperation | GET /reservation-operations/{operation_id} | BookingConfirmation |
-| requestTripCancellation | POST /trips/{trip_id}/cancellation-requests | TripDetails |
-| getCancellationRequest | GET /trips/{trip_id}/cancellation-requests/{request_id} | TripDetails |
-| getLoyaltyBalance | GET /loyalty/balance | Loyalty, QuoteReview |
-| listLoyaltyTransactions | GET /loyalty/transactions | LoyaltyLedger |
-| getReferralSummary | GET /referrals | Referrals |
-| listPromotions | GET /promotions | Home, Promotions |
-| listProducts | GET /products | MembershipCatalog, PackageCatalog |
-| listMemberships | GET /memberships | Memberships |
-| getMembership | GET /memberships/{membership_id} | MembershipDetails |
-| listPackages | GET /packages | Packages |
-| getPackage | GET /packages/{package_id} | PackageDetails |
-| purchaseProduct | POST /product-purchases | MembershipCheckout, PackageCheckout |
-| getPurchaseOperation | GET /product-purchases/{purchase_id} | MembershipCheckout, PackageCheckout |
-| listInboxMessages | GET /messages | Inbox |
-| getInboxMessage | GET /messages/{message_id} | InboxMessage |
-| markInboxMessageRead | POST /messages/{message_id}/read | InboxMessage |
-| registerDevice | POST /devices | AppBootstrap, NotificationSettings |
-| deleteDevice | DELETE /devices/{device_id} | NotificationSettings |
-| listEligiblePopups | GET /campaigns/popups | Home |
-| recordPopupImpression | POST /campaigns/popups/{popup_id}/impressions | Home |
+| `processing` | Show progress; preserve operation ID and original idempotency key. | Continue queued orchestration. |
+| `recovery_pending` | Show “We are checking your reservation”; continue bounded polling and offer support. | Reconcile provider/payment unknown outcomes using durable attempts and correlation IDs. |
+| `confirmed` | Show confirmed trip; navigate using `trip.id`, not a provider ID. | Required reservation/payment outcomes succeeded and exactly one canonical Trip is durable. |
+| `failed` | Show safe failure and support/retry action based on `failure.retryable`. | Release applicable authorization and benefit holds, or track unfinished compensation durably. |
+| Unknown | Show generic processing/update state; do not infer success or resubmit. | Preserve compatible interpretation or version the change. |
 
-## Verification and temporary snapshot fixtures
+A provider timeout is not proof of failure. It becomes `recovery_pending`; issuing a fresh key could duplicate a reservation or charge. App restarts resume the saved operation ID after authentication. An expired poll/session token does not cancel the operation. Backend reconciliation continues without the app. `ReservationOperation.failure=null` while processing; confirmed has `trip!=null`, `failure=null`, and no polling hint. Terminal failed has a failure and no confirmation.
 
-This boundary passed pinned Redocly structural lint, full local-reference resolution, Ajv2020 schema/example/fixture and applicable lifecycle conformance, four deliberately invalid in-memory mutations, generated declaration compilation and whitespace checks. Observed coverage: 45 operations, 86 schemas and 155 fixtures.
+The intended server strategy is authorize payment, reserve through Moovs, persist/update the canonical Trip, then capture. This is a design requirement, subject to confirmed Moovs operations and the payment method's supported authorization window. If reservation definitively fails, cancel/release the authorization. If capture fails after reservation creation, recover or cancel according to verified provider capabilities and keep the operation unconfirmed. A timed-out external operation must be reconciled before compensation or retry. There is no cross-provider ACID transaction.
 
-The manifest includes exact published request/response bodies. Before reservation operations are included, shared error payloads have temporary standalone ApiError DTO wrappers scoped to getConfiguration. These snapshot-only metadata wrappers disappear when the original reservation response fixtures arrive. They do not change wire DTOs. Freeze the mock clock at fixture_clock. Never send synthetic credentials to a real SDK.
+Advance scheduled rides may fall outside authorization windows; membership methods and recurring payments also differ. The backend must confirm supported strategy, lead-time limits, capture policy, cancellation/refund rules and long-lead payment recovery before enabling live bookings. Mobile uses these DTOs regardless of the final supported strategy. The [Stripe manual-capture documentation](https://docs.stripe.com/payments/place-a-hold-on-a-payment-method) describes authorization holds and varying expiry; it does not establish Moovs support.
 
-The final contract boundary includes the complete mobile guide, screen map, changelog, generated consumer types and npm conformance command. Breaking DTO changes require documented migration, affected screens and practical backward compatibility. Runtime/Dispatch/database/provider checks are not applicable to this documentation-only snapshot. RDD is disabled/unmanaged; Engram mirroring remains pending and non-blocking.
+### Idempotency
+
+`Idempotency-Key` is required for payment preparations, trip creation, cancellation requests, product purchases, device upserts and popup impressions. Generate a UUID once for an intent and retain it through network retries. Scope on the server is authenticated account + operation + key. Store a canonical request hash, operation pointer and original response status/body for at least 24 hours; retain longer reservation/payment attempt uniqueness in the domain so expiry cannot duplicate an existing business operation. The app never retries an unknown old intent with a new key merely because 24 hours elapsed.
+
+Same key and same payload replays the original HTTP status and JSON body, including `202`; use the operation GET for evolving state. Different payload returns `409`, `idempotency_conflict`. A concurrently processing request returns the same operation if established, otherwise `409`, `idempotency_in_progress`, with retry hint. New quote or genuine new purchase intent requires a new key. Secrets must not enter request-hash logs. [Stripe idempotency](https://docs.stripe.com/api/idempotent_requests) is a downstream facility; the first-party API retains its own scoped contract and durable recovery.
+
+Cancellation is asynchronous: request creation does not itself cancel a trip. Poll `getCancellationRequest`; only `accepted` updates the canonical trip. Refund amount and eligibility are server decisions. A provider/refund timeout returns `recovery_pending`. Purchases similarly return `PurchaseOperation`; only a completed operation with an active entitlement enables benefits. Recurring membership state comes from verified Stripe Billing webhooks, not local SDK success.
+
+## Core compatibility and domain ownership
+
+Dispatch remains the operational application. The new admin UI is separate and focuses on customers, mobile reservations, payments, loyalty, products, campaigns and support. Both applications read the same canonical `trips` records. No independent `bookings` table or duplicate dispatch trip is introduced.
+
+The planned shared Core package owns customer matching, Trip creation, source normalization, trip-number rules, authorization boundaries and integration orchestration interfaces. Transport controllers use DTOs/resources and never make raw provider calls. One migration owner must be established before schema implementation; independently deploying two applications must not independently mutate shared tables. The existing schema/migration and usage impact report remains a prerequisite to additive migrations.
+
+`trips.user_id` is currently the driver, not the authenticated customer, and is non-null in Dispatch. Do not write customer account IDs into it. Supporting an initially unassigned mobile trip requires an explicitly tested additive/backward-compatible driver-assignment transition before runtime trip creation. The public DTO allows `assigned_driver=null`; that does not claim the current database already permits this state. Trip snapshots retain `client_name`, `client_phone`, `client_email`; `customer_id` is the current identity link. Manual trips can have `moovs_reservation_id=null`; a provider ID alone never proves confirmation.
+
+### Public serialization of existing values
+
+| Stored Dispatch value | Public v1 representation | Constraint |
+| --- | --- | --- |
+| `created_via=dispatch` | `source=admin` | Serialization only; preserve stored `dispatch` and its DSP trip-number behavior. |
+| `driver`, `admin`, `mobile_app`, `moovs`, `api` | Same public source | Preserve existing fields and source rules. |
+| Future `whatsapp` | Reserved public source | No bot/database/code migration in this phase. |
+| `scheduled` | `scheduled` | Status adapter only. |
+| `on_my_way` | `driver_en_route` | Status adapter only. |
+| `on_location` | `driver_arrived` | Status adapter only. |
+| `passenger_on_board` | `in_progress` | Status adapter only. |
+| `trip_complete` | `completed` | No retroactive loyalty award from serialization. |
+| `document_uploaded` | `completed` | Legacy document status does not synthesize a completion event or points. |
+| Unrecognized status | `unknown` or a future safe response string | Preserve raw storage internally and never expose operational internals. |
+
+Legacy `date` plus `pickup_time` is interpreted with Los Angeles rules only when conversion is unambiguous. Unknown timezone provenance and DST overlap/gap cases remain `scheduled_at=null` until reconciled. Never fabricate UTC from historical text. Existing SUVs do not establish customer catalog capacities; the synthetic catalog is separate from inferred driver vehicle data.
+
+Loyalty is a ledger, never an authoritative customer points column. Only verified canonical completion transitions qualify for trip awards, once per trip/rule. Initial values such as registration 100, referral 250, review validation 50, $1 per point and 1000 points per $25 are configurable policy inputs, not a mobile calculation. The balance response carries currently configured redemption terms and tier. Review rewards require manual validation. Referral rewards require the first qualifying completed trip and an idempotent ledger entry. Held redemption points/entitlements are released or finalized through the booking saga.
+
+Products are configurable dashboard catalog entries. `Product` exposes current prices and entitlement descriptions; `Membership` and `Package` expose the customer's current holdings. Mock Silver, package and monthly product labels are fixtures, not hardcoded live offerings. `past_due`, depleted, expired and cancelled holdings cannot be assumed usable; the quote service checks authoritative entitlement eligibility. UI renders returned product names, benefits and period data.
+
+## DTO and screen map
+
+| DTO | Primary use | Important null/state handling |
+| --- | --- | --- |
+| `AuthSession`, `AuthIdentity`, `AuthChallenge` | Sign-in, registration, bootstrap, verification | Token issued only by sign-in/registration; challenge contact masked; nonce only for social challenge. |
+| `CustomerProfile` | Profile, booking passenger snapshot | Business ID differs from account ID; birthday and contact may be null. |
+| `Trip` | Trip list/detail, support | Driver, vehicle, Moovs ID, historical dates and pricing may be null. |
+| `TripStatus` | Tracking/status pill | Map documented public codes; unknown state uses generic status. |
+| `Quote` | Fare review | Immutable amount/expiry; unknown or expired state cannot be booked. |
+| `VehicleOption` | Selection | Capacity and image may be unknown. |
+| `PricingBreakdown` | Quote/payment/receipt | Render server amounts; never recompute authoritative total. |
+| `LoyaltyBalance`, `LoyaltyTransaction` | Balance/ledger | Pending/held balances differ from spendable points; ledger points may be negative. |
+| `Promotion`, `Coupon`, `CouponValidation` | Home/offers/fare review | Offer display is not checkout eligibility; denial returns no replacement quote. |
+| `Product`, `Membership`, `Package`, `Entitlement` | Catalog/current benefits | State and server quote eligibility control usability. |
+| `AppInboxMessage` | Inbox/message detail | `read_at=null` means unread; expiry may be null. |
+| `PushDeepLink`, `PushNotification` | Notification navigation | Allowlisted screen + nullable or required resource ID; FCM data is strings. |
+| `PaymentPreparation` | Native payment sheet/readiness | Client secret is ephemeral; not a reservation confirmation. |
+| `ReservationOperation`, `CancellationRequest`, `PurchaseOperation` | Asynchronous progress | Recovery pending is neither success nor permission to duplicate. |
+| `Configuration`, `DeviceToken`, `Popup`, `ReferralSummary` | Bootstrap, marketing, referral | Feature flags gate actual integrations; rewards and limits are server data. |
+| `ApiError`, `CursorMeta` | All screens/lists | Error code and retry hint, opaque cursor and immutable snapshot. |
+
+### Operation, screen and fixture lookup
+
+Every operation below is **planned**. Each has a `default` request and success fixture. Select `(operation_id, direction="response", variant="default")` to mock success; map to HTTP `status_code`. Select request fixtures to build exact body and path/query/header transport. `direction="dto"` entries are standalone objects, not endpoint envelopes. DTO-only entries use a contextual operation ID; do not count them as operation request/response coverage.
+
+| Method / route | Operation ID | Mobile screens | Success fixture |
+| --- | --- | --- | --- |
+| `POST /auth/register` | `registerAccount` | Registration | `default` / 201 |
+| `POST /auth/login` | `loginWithPassword` | SignIn | `default` / 200 |
+| `GET /auth/me` | `getAuthIdentity` | AppBootstrap | `default` / 200 |
+| `POST /auth/logout` | `logoutCurrentSession` | Settings | `default` / 204 |
+| `POST /auth/phone/challenges` | `createPhoneChallenge` | PhoneSignIn | `default` / 202 |
+| `POST /auth/phone/verify` | `verifyPhone` | PhoneSignIn | `default` / 200 |
+| `POST /auth/social/challenges` | `createSocialChallenge` | GoogleSignIn, AppleSignIn | `default` / 200 |
+| `POST /auth/google` | `loginWithGoogle` | GoogleSignIn | `default` / 200 |
+| `POST /auth/apple` | `loginWithApple` | AppleSignIn | `default` / 200 |
+| `GET /profile` | `getCustomerProfile` | Profile | `default` / 200 |
+| `PATCH /profile` | `updateCustomerProfile` | Profile | `default` / 200 |
+| `POST /profile/contact-challenges` | `createContactChallenge` | Profile | `default` / 202 |
+| `POST /profile/contact-verifications` | `verifyContact` | Profile | `default` / 200 |
+| `GET /configuration` | `getConfiguration` | AppBootstrap, Support | `default` / 200 |
+| `GET /vehicles` | `listVehicleOptions` | VehicleSelection | `default` / 200 |
+| `POST /quotes` | `createQuote` | Booking, QuoteReview | `default` / 201 |
+| `GET /quotes/{quote_id}` | `getQuote` | QuoteReview | `default` / 200 |
+| `POST /coupons/validate` | `validateCoupon` | QuoteReview | `default` / 200 |
+| `POST /payments/preparations` | `createPaymentPreparation` | PaymentSheet | `default` / 201 |
+| `GET /payments/preparations/{preparation_id}` | `getPaymentPreparation` | PaymentSheet | `default` / 200 |
+| `POST /trips` | `createTrip` | BookingConfirmation | `default` / 202 |
+| `GET /trips` | `listTrips` | UpcomingTrips, TripHistory | `default` / 200 |
+| `GET /trips/{trip_id}` | `getTrip` | TripDetails, Support | `default` / 200 |
+| `GET /trips/{trip_id}/status` | `getTripStatus` | TripTracking | `default` / 200 |
+| `GET /reservation-operations/{operation_id}` | `getReservationOperation` | BookingConfirmation | `default` / 200 |
+| `POST /trips/{trip_id}/cancellation-requests` | `requestTripCancellation` | TripDetails | `default` / 202 |
+| `GET /trips/{trip_id}/cancellation-requests/{request_id}` | `getCancellationRequest` | TripDetails | `default` / 200 |
+| `GET /loyalty/balance` | `getLoyaltyBalance` | Loyalty, QuoteReview | `default` / 200 |
+| `GET /loyalty/transactions` | `listLoyaltyTransactions` | LoyaltyLedger | `default` / 200 |
+| `GET /referrals` | `getReferralSummary` | Referrals | `default` / 200 |
+| `GET /promotions` | `listPromotions` | Home, Promotions | `default` / 200 |
+| `GET /products` | `listProducts` | MembershipCatalog, PackageCatalog | `default` / 200 |
+| `GET /memberships` | `listMemberships` | Memberships | `default` / 200 |
+| `GET /memberships/{membership_id}` | `getMembership` | MembershipDetails | `default` / 200 |
+| `GET /packages` | `listPackages` | Packages | `default` / 200 |
+| `GET /packages/{package_id}` | `getPackage` | PackageDetails | `default` / 200 |
+| `POST /product-purchases` | `purchaseProduct` | MembershipCheckout, PackageCheckout | `default` / 202 |
+| `GET /product-purchases/{purchase_id}` | `getPurchaseOperation` | MembershipCheckout, PackageCheckout | `default` / 200 |
+| `GET /messages` | `listInboxMessages` | Inbox | `default` / 200 |
+| `GET /messages/{message_id}` | `getInboxMessage` | InboxMessage | `default` / 200 |
+| `POST /messages/{message_id}/read` | `markInboxMessageRead` | InboxMessage | `default` / 200 |
+| `POST /devices` | `registerDevice` | AppBootstrap, NotificationSettings | `default` / 201 |
+| `DELETE /devices/{device_id}` | `deleteDevice` | NotificationSettings | `default` / 204 |
+| `GET /campaigns/popups` | `listEligiblePopups` | Home | `default` / 200 |
+| `POST /campaigns/popups/{popup_id}/impressions` | `recordPopupImpression` | Home | `default` / 201 |
+
+## Errors and retry behavior
+
+| HTTP | Machine codes / meaning | Mobile response |
+| --- | --- | --- |
+| `400` | `malformed_request` | Correct transport; do not loop. |
+| `401` | `unauthenticated` | Clear invalid session, sign in, resume safe intended route. |
+| `403` | `forbidden` | Show denied action; do not escalate account role locally. |
+| `404` | `not_found` | Resource unavailable or non-owned; no existence disclosure. |
+| `409` | `identity_link_required` | Direct to support; never merge automatically. |
+| `409` | `idempotency_conflict` | Stop automatic retry; same key used for different input. |
+| `409` | `idempotency_in_progress`, `payment_not_ready`, `reservation_recovery_pending` | Keep same intent; poll/retry according to code and hint. |
+| `410` | `quote_expired` | Create new quote; abandon old preparation/selection. |
+| `422` | `validation_failed`, `invalid_cursor` | Render field errors, or restart list for invalid cursor. |
+| `429` | `rate_limited` | Respect `Retry-After`; no immediate retry loop. |
+| `503` | `integration_unavailable` | Capability temporarily unavailable; show safe fallback and retry hint. |
+
+Operation failures use `failure.code`, e.g. `reservation_provider_rejected`, `payment_capture_failed`, `reservation_compensation_pending`. A definitive provider rejection differs from an unknown provider outcome; unknown outcomes remain `recovery_pending` rather than falsely terminal. Messages must not include tokens, card details, full provider bodies or other customers' PII. Attach correlation ID to support diagnostics. The server returns `X-Correlation-ID` and mirrors it in body metadata. Retry hints are seconds, never timestamps.
+
+Fixtures include common error bodies and critical lifecycle variations. `empty` covers lists; `manual_unassigned`, `historical_completed`, `cancelled`, `future_status`, `expired`, `denied`, `authorized`, `processing`, `depleted`, `past_due`, `read`, `mock_enabled`, `apple`, `google`, `email`, `accepted`, `membership_completed` and `package_completed` exercise boundary screens. `mock_enabled` is an isolated UI demo configuration, not a promise that any provider is enabled. The default configuration has every capability disabled until implementation and account configuration are verified.
+
+## Push, inbox, popups and support
+
+`PushDeepLink` is a versioned route descriptor, not an arbitrary URL:
+
+```json
+{"version":1,"screen":"trip_details","resource_id":"trip_demo_1500"}
+```
+
+Detail screens `trip_details`, `membership_details`, `package_details`, `inbox_message` require a nonempty resource ID. `home`, `booking`, `loyalty`, `referrals`, `promotions`, `inbox`, `support` require `resource_id=null`. Validate route version and allowlist before navigation; unsupported/malformed routes open Home or Inbox with a safe notice. Fetch each resource through an ownership-authorized endpoint. Deep links never grant access. If signed out, save the safe descriptor, authenticate, then fetch and resume; missing/unauthorized resource shows unavailable.
+
+FCM transport example:
+
+```json
+{
+  "notification": {"title":"Your ride is scheduled","body":"Open your trip for details."},
+  "data": {
+    "contract_version":"1",
+    "deep_link":"{\"version\":1,\"screen\":\"trip_details\",\"resource_id\":\"trip_demo_1500\"}",
+    "message_id":"inbox_demo_01"
+  }
+}
+```
+
+Treat the notification preview as potentially visible on a locked device: no full addresses, sensitive notes or payment data. Android and iOS/APNs tokens may rotate; register token refresh against the same installation ID. Remove invalid tokens server-side and unregister on sign-out/account switch. Delivery and inbox eligibility are resolved per current authenticated customer, never from a stale token association. All token/account transitions are authorized on the server.
+
+Campaign popups come only from eligible active campaigns; local display intent generates one idempotency key, and a recorded impression is not a payment or booking. Respect maximum impressions and campaign dates; do not decrement authoritative counters locally. Inbox storage is `app_inbox_messages`; `/messages` is the public mobile inbox namespace, unrelated to future WhatsApp chat storage.
+
+Support configuration exposes nullable phone plus English/Spanish templates. Phone is E.164 when configured. The app forms `https://wa.me/<digits>?text=<URL-encoded-template>` from a trusted configured phone, uses the current language and replaces `{trip_reference}` with the displayed canonical reference when opening from a trip, or removes the reference clause otherwise. Encode message text once. If phone is null or `support_whatsapp=false`, show unavailable. This opens customer support only; there is no WhatsApp bot, bot API call, database change or message synchronization in this phase.
+
+## Integration readiness and remaining backend decisions
+
+`configuration.capabilities` is authoritative at runtime. Unsupported integrations return `503`, `integration_unavailable`; disabled catalog/offer modules may return an empty list where the operation description permits it, but must not fabricate operational results. Moovs endpoint names, authentication, sandbox, rate limits, webhook signatures, quotes, reservation modification/cancellation, customer and driver/vehicle access all require the actual account API documentation. No Moovs URL is invented in this contract. Confirm them in the later `docs/moovs-integration.md` before implementing provider adapters.
+
+Backend work still requires additive database impact analysis, driver-assignment compatibility, migration ownership, exact service catalog, pricing fallback configuration, contact verification delivery, OAuth audiences/nonces, Stripe merchant methods/payment windows, refund policy, FCM/APNs setup, queue namespacing and backend functional/Dispatch compatibility tests. The current schemas intentionally decouple mobile screens from provider payloads so these implementations can proceed without casually changing DTOs. Backend Core jobs will own idempotent webhook events, ledger awards, customer matching and queued recovery; their storage and services are planned, not implemented here.
+
+## Contract change policy
+
+Initial publication is `1.0.0`; implementation readiness changes do not change payload meaning. Once handed to the mobile agent, DTOs and operation IDs are stable. Optional response properties and new opt-in operations may be compatible minor additions. Do not silently change units, timezone interpretation, nullability, required request fields, identifier format, state semantics or deep-link allowlists. Even an apparently additive state needs an explicit mobile fallback assessment.
+
+A breaking change must first record rationale, before/after payload, affected operation IDs and mobile screens, migration/adapter plan and rollout dates in the changelog; update OpenAPI, guide, fixtures and generated types together. Preserve `/api/v1` behavior with an adapter when practical; otherwise publish `/api/v2` and a major contract version while v1 consumers migrate. Removing a field, making an optional field required, changing cents to dollars, treating pending as confirmed or replacing customer ID with account ID requires a major version. No undocumented “fix” of a published DTO.
+
+## Primary references
+
+- [OpenAPI 3.1.0 specification](https://spec.openapis.org/oas/v3.1.0.html): contract and JSON Schema format.
+- [Laravel 12 Sanctum](https://laravel.com/framework/docs/12.x/sanctum): token-based mobile authentication; this contract does not assume JWT or introduce a refresh protocol.
+- [Stripe authorization holds](https://docs.stripe.com/payments/place-a-hold-on-a-payment-method): manual capture and authorization-window constraints.
+- [Stripe idempotent requests](https://docs.stripe.com/api/idempotent_requests): downstream idempotency behavior; first-party reservation recovery is separately specified above.
+
+References verified on the client's publication date, 2026-10-01 (America/Bogota). They verify their own platform behavior, not the ESCOBARE LUX account's enabled integrations.

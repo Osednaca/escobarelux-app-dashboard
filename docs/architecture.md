@@ -1,6 +1,6 @@
 # Separate customer application with a shared Core
 
-The customer backend/admin application is a separate Laravel 12 runtime targeting the existing Core MySQL database and a reusable PHP Core package. Laravel/Core and Customer persistence are implemented, with source-only additive Customer/Trip definitions. Dispatch consumption and shared Trip extraction remain planned; its operational UI and workflows are unchanged. The stable mobile API contract is published; customer endpoints and dashboard remain planned, with no deployed schema change.
+The customer backend/admin application is a separate Laravel 12 runtime targeting the existing Core MySQL database and a reusable PHP Core package. Laravel/Core and Customer persistence are implemented, with source-only additive Customer/Trip definitions. The local Dispatch application consumes Core deletion/percentage primitives with compatible earnings and operational guards; shared Trip model/creation extraction remains planned. The stable mobile API contract is published; customer endpoints and dashboard remain planned, with no deployed schema change.
 
 ## Current delivery boundary
 
@@ -8,8 +8,9 @@ The customer backend/admin application is a separate Laravel 12 runtime targetin
 | --- | --- |
 | Mobile DTOs/OpenAPI/fixtures/types | Published contract 1.0.0; all endpoints remain planned. |
 | Existing Dispatch schema/consumer audit | Documented in [core-database.md](core-database.md); no production schema access or changes. |
-| Separate Laravel runtime and Core package | Bootable customer runtime, Core config/matching/Customer persistence and source-only Customer/Trip definitions; no deployed schema or Dispatch installation. |
-| Moovs account API | Capabilities/authentication/endpoints/webhooks/sandbox/rate limits unverified. No invented provider calls. |
+| Separate Laravel runtime and Core package | Bootable customer runtime; Core 0.1.0 installed in both local apps, Customer persistence and source-only Customer/Trip/retention definitions; no deployed schema. |
+| Local Dispatch retention bridge | Both account deletion paths capture current percentage; retained earnings and stale operational notifications use verified current state. MySQL proof/deployment pending. |
+| Moovs account API | Unavailable adapter seams implemented; zero confirmed provider operations or HTTP calls. Account capabilities/authentication/endpoints/webhooks/sandbox/rate limits remain pending. |
 | Stripe/FCM/mobile auth runtime | Planned; production accounts/configuration not inspected or used. |
 | WhatsApp booking bot | Outside this phase; separate code/database untouched. |
 
@@ -52,7 +53,7 @@ packages/core/
   README.md
 ```
 
-Dispatch has not installed this package. Customer persistence and conservative matching are implemented alongside source-only Customer/Trip definitions; shared Trip extraction and the other domains remain pending, with no placeholder account/Trip relationships. See [customer-identity.md](customer-identity.md) for the isolated memory-only SQL harness and deployment limits. A versioned distribution method for independent deployment will be selected later; no remote publication is authorized here.
+Dispatch also pins Core 0.1.0 through a mirrored sibling path repository and explicitly registers its provider. Its existing `App\Models` remain authoritative; only shared deletion/percentage primitives are consumed so far. Customer persistence and conservative matching are implemented alongside source-only definitions; shared Trip extraction and the other domains remain pending, with no placeholder account/Trip relationships. See [customer-identity.md](customer-identity.md) for the isolated memory-only SQL harness and deployment limits. A versioned distribution method for independent deployment will be selected later; no remote publication is authorized here.
 
 The first extraction must be bounded and test-backed. Do not copy two divergent Trip models or switch every Dispatch model at once. Existing `App\Models` names may become thin compatibility wrappers only after proving their table mappings, relationships, casts, factory behavior, observer hooks, route binding and serialized job compatibility. Use explicit table/foreign-key/model mappings where namespaced classes would otherwise change Eloquent conventions. Core must not depend on Dispatch controllers, Blade UI or React Native request objects.
 
@@ -60,7 +61,7 @@ Legacy migration definitions remain in Dispatch. A test harness may read those m
 
 ## Domain and transport boundaries
 
-Core's [driver-retention primitives](driver-retention.md) and third source-only definition implement the accepted all-Trip retention/percentage-capture boundary. The host deletion service locks fresh User data and captures the current percentage before model deletion in one transaction, rejecting unsafe schema. Current-driver earnings precedence stays unchanged; absent drivers need valid capture/provenance or explicitly unknown earnings. Dispatch consumption, null-driver adapters/jobs and real MySQL/concurrency checks remain pending; installation does not enable deletion or register the definition. The old Trip backfill percentage is not capture evidence.
+Core's [driver-retention primitives](driver-retention.md) and third source-only definition implement the accepted all-Trip retention/percentage-capture boundary. Both local Dispatch deletion paths use the installed service, which locks fresh User data and captures the current percentage before model deletion in one transaction, rejecting unsafe schema. Current-driver earnings precedence stays unchanged; absent drivers need valid capture/provenance or explicitly unavailable earnings. Operational User → Trip locks, null-driver financial adapters and stale queued-notification guards are implemented and tested locally. Real MySQL/concurrency checks remain pending; installation does not register or apply the definition. The old Trip backfill percentage is not capture evidence.
 
 | Domain | Core invariant / application responsibility |
 | --- | --- |
@@ -80,7 +81,7 @@ Controllers validate, authorize, construct domain DTOs and serialize API Resourc
 
 Trusted creation sources are `driver`, existing stored `dispatch`, `admin`, `mobile_app`, `moovs`, `api`; `whatsapp` is reserved for future integration. The mobile API maps historical `dispatch` to public `admin`, without updating storage. New source handling needs an explicit shared allocator while retaining global `DSP-` and existing per-driver/week `TRP-` behavior. Display numbers are not globally unique identities.
 
-The current driver FK is required. An initially unassigned mobile reservation needs an additive nullability transition together with verified number allocation, Dispatch rendering/assignment and authorization behavior. The domain never uses a customer user ID or dummy driver to bypass that prerequisite. Dispatch's date view currently includes every trip source, so draft/provider-recovery visibility must be resolved and tested before enabling live creation.
+The audited deployed driver FK is required; the source-only retention definition makes it nullable/set-null after an authorized upgrade. Existing operational creation still requires an assigned driver. An initially unassigned mobile reservation additionally needs verified shared number allocation, creation/authorization and visibility rules before enablement. The domain never uses a customer user ID or dummy driver to bypass that prerequisite. Dispatch's date view currently includes every trip source, so draft/provider-recovery visibility must be resolved and tested before enabling live creation.
 
 ### Reservation and payment recovery
 
@@ -118,4 +119,4 @@ The contract is prioritized ahead of runtime/UI and frozen at 1.0.0. Contract wo
 
 TDD is OFF for current implementation under the user's 2026-10-02 ODD continuation; functional verification uses the isolated runner in [backend-runtime.md](backend-runtime.md). RDD is disabled/unmanaged under the existing user-owned switch. Engram recovery mirroring is pending and non-blocking. Local work-unit commits do not authorize push, PR publication, merge or remote sessions.
 
-The runtime/package foundation and independent Customer/additive Trip fixtures are verified independently of Dispatch. Six observed legacy failures remain tracked in T13 without blocking independent source work. Changes to existing Dispatch behavior or deployed shared schema require focused compatibility proof against that baseline and the smallest relevant host bridge. The guarded Dispatch baseline passed 113 of 119 tests, including dispatch/workflow/payment-link/Calendar/confirmation mocks; it does not establish live MySQL/provider safety. See [core-database.md](core-database.md) for the exact failures, test-only harness limitations and field-by-field impact report, and [mobile-api-handoff.md](mobile-api-handoff.md) for the React Native team's independent mock workflow.
+The final guarded backend suite passed 161 tests / 1,102 assertions. The local Dispatch bridge's final guarded suite passed 147 of 152 tests / 6,308 assertions with five known baseline failure names, zero errors/skips and all new retention tests passing. T13 remains open: the sixth historical randomized settlement failure passed this run without a fix. The prior 113/119 audit remains historical evidence, and neither suite establishes live MySQL/provider safety. See [core-database.md](core-database.md) for exact failures, test-only harness limitations and impact, and [mobile-api-handoff.md](mobile-api-handoff.md) for the React Native team's independent mock workflow.

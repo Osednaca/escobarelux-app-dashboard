@@ -10,7 +10,7 @@ The existing Dispatch MySQL database is the canonical ESCOBARE LUX Core database
 
 Audit date: 2026-10-01, America/Bogota. Scope: all 33 files under the sibling Dispatch `database/migrations`, all ten Eloquent models, their relationships, trip/admin/driver controllers, requests, exports, jobs, services, queue/cache/session configuration and existing test configuration. No persistent/production database connections, provider calls, historical backfill or WhatsApp booking-bot inspection occurred. The later isolated baseline used SQLite in memory only; production service/database credentials were not inspected or used for access. Actual deployed schema drift, migration history, row counts, contact quality, MySQL version and production indexes remain unverified; live schema verification requires separately authorized database access.
 
-Source links below target the existing sibling checkout `../../escobarelux-drivers/`; line numbers describe this audited snapshot. The existing checkout has no `.git` directory, so these references are not pinned to an existing Dispatch commit.
+Source links below target the existing sibling checkout `../../escobarelux-drivers/`; audit line numbers describe the original snapshot. That checkout had no Git metadata during the audit. A later metadata-only public-source baseline pins that unchanged source to `9c7bfa80ac05888fec767fe4bc42b8ad597a5a09`; the local retention bridge commits follow it without altering original migration history.
 
 ## Current tables and relationships
 
@@ -100,7 +100,23 @@ T04d1 adds [the guarded retention definition](../packages/core/database/migratio
 
 The source-only definition validates audited driver/User key types and existing FK before changing assigned driver to nullable/set-null and adding nullable decimal `driver_profit_percentage_at_deletion` plus UTC datetime `driver_deleted_at`. No migration path is registered. The service uses a fresh locked host User on its own connection, fails closed if capture/FK schema is missing/unsafe, captures every assigned Trip without source/customer filters, and invokes host model deletion/events inside the same transaction. Failure/cancellation rolls back capture/deletion; raw SQL bypasses capture and remains unknown. Known Trip/history User cascades are rejected before service deletion. Read [driver-retention.md](driver-retention.md) for fixture proof, rollback and concurrency/deployment limitations.
 
-Dispatch consumption is still pending; no host file or live schema is changed by this unit. MySQL upgrade/DDL locking, concurrent creation/reassignment and actual drift remain unverified. The existing progressed-Trip reassignment guard and all financial formulas must survive the next host bridge. This source delivery does not claim retained null-driver operational compatibility is deployed.
+T04d1 changed no host file or live schema. Subsequent T04d2 work consumes the primitives in the local Dispatch application, as recorded below; its existing progressed-Trip reassignment guard and financial formulas remain. MySQL upgrade/DDL locking, concurrent creation/reassignment and actual drift remain unverified. Local source delivery does not claim retained null-driver operational compatibility is deployed.
+
+## Local Dispatch retention bridge and final regression boundary
+
+The local Dispatch bridge pins mirrored Core 0.1.0, explicitly registers its provider, and wires admin account deletion and profile self-deletion to the installed transactional service. Profile logout/invalidation follows successful deletion; an unsafe or missing retention schema refuses deletion. There are no automatic Core migration paths or live schema changes. Existing living-driver earnings retain their fare/tip/LAX semantics; dedicated valid captures resolve deleted-driver earnings, while absent evidence displays `Unavailable` in affected dashboard, export and PDF totals.
+
+Operational creation/reassignment/acceptance/status/manual-edit paths lock and revalidate User → Trip before decisions, preserve required assignments and progressed-Trip restrictions, and clear obsolete capture evidence on reassignment. Acceptance/status jobs preserve serialized constructor payloads and source/audience gates while checking current assignment and persisted event/actor/timestamp evidence. These are existing Dispatch notifications, with no separate WhatsApp bot change. [The host guide](../../escobarelux-drivers/docs/core-driver-retention.md) records its two reviewable work units and checks.
+
+Focused deletion/profile checks passed 17 tests / 184 assertions; final workflow checks passed 21 tests / 71 assertions. After stabilized source, one full guarded Dispatch run observed **152 tests / 6,308 assertions, 147 passed, five failures, zero errors/skips**, 72.222 seconds and 78 MB. All new retention tests passed. The existing five failing names are:
+
+- `Admin/DashboardFilterTest::test_dashboard_date_range_filtering_property` — week/default-filter and gross-versus-driver-earnings expectations.
+- `Admin/DriverRegistrationTest::test_driver_registration_creates_correct_user_property` — generated unsupported percentages/retired driver type expectations.
+- `Admin/TripDetailTest::test_trip_detail_displays_all_fields_property` — obsolete date-format expectation.
+- `Driver/ExpenseControllerTest::test_expense_creation_round_trip_property` — generated request missing required percentage.
+- `ExampleTest::test_the_application_returns_a_successful_response` — guest root expects 200 instead of login redirect 302.
+
+These names are a subset of the six unchanged-source failures recorded later in this audit. The randomized settlement property passed this run without a fix, so T13 remains open for all six follow-ups; no assertion was loosened or financial/UI behavior changed to conceal a failure. The final backend suite passed 161 tests / 1,102 assertions, zero failures/errors/skips. Both suites use guarded SQLite memory fixtures and fake transports; neither proves MySQL DDL, locking/concurrency, deployed drift, Redis/Horizon or live provider behavior.
 
 ## Customer linking and optional historical backfill
 
@@ -201,7 +217,7 @@ Executed from Dispatch with the guarded OS-temp bootstrap and an OS-temp JUnit r
 
 The temporary bootstrap is local evidence, not an installed repository runner. Reproduction must recreate its documented guards and both exact, in-memory vendor adaptations; do not run the unguarded default suite against ambient database configuration.
 
-Actual MySQL upgrade/index/locking tests, Redis/Horizon operation and provider sandbox checks remain pending an isolated authorized environment. SQLite tests alone cannot establish MySQL migration safety or concurrent counter correctness. TDD mode is unresolved; the documentation does not select a project preference.
+Actual MySQL upgrade/index/locking tests, Redis/Horizon operation and provider sandbox checks remain pending an isolated authorized environment. SQLite tests alone cannot establish MySQL migration safety or concurrent counter correctness. TDD was unresolved during this initial audit; the later 2026-10-02 continuation resolves it OFF from the user session, with ordinary guarded functional checks.
 
 Before schema delivery, require observed proof for nullable driver insertion and assignment, unchanged DSP/TRP numbering, driver edit restrictions, legacy enum hydration, mobile visibility, historical snapshots, payment links, Calendar/confirmation gates, identity ambiguity and migration ownership. See [architecture.md](architecture.md) for the proposed package/executor boundary and [mobile-api.md](mobile-api.md) for the already published v1 serialization contract.
 

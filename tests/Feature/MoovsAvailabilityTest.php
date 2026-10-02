@@ -1,0 +1,90 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Services\Moovs\MoovsClient;
+use App\Services\Moovs\MoovsCustomerService;
+use App\Services\Moovs\MoovsSyncService;
+use App\Services\Moovs\MoovsTripService;
+use App\Services\Moovs\MoovsUnavailableException;
+use App\Services\Moovs\MoovsVehicleService;
+use App\Services\Moovs\UnavailableMoovsClient;
+use Illuminate\Support\Facades\Http;
+use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\TestCase;
+
+final class MoovsAvailabilityTest extends TestCase
+{
+    public function test_container_binds_the_actual_unavailable_client_without_side_effects(): void
+    {
+        $client = $this->app->make(MoovsClient::class);
+
+        $this->assertInstanceOf(UnavailableMoovsClient::class, $client);
+        $this->assertSame($client, $this->app->make(MoovsClient::class));
+        $this->assertFalse($client->isAvailable());
+        $this->assertSame(0, $this->app['db']->attempts);
+        Http::assertNothingSent();
+    }
+
+    public static function serviceClasses(): array
+    {
+        return [
+            'customer' => [MoovsCustomerService::class],
+            'trip' => [MoovsTripService::class],
+            'vehicle' => [MoovsVehicleService::class],
+            'sync' => [MoovsSyncService::class],
+        ];
+    }
+
+    #[DataProvider('serviceClasses')]
+    public function test_every_named_service_refuses_use_even_with_accidental_enable_flags(string $class): void
+    {
+        config(['moovs.enabled' => true, 'services.moovs.enabled' => true]);
+        $service = $this->app->make($class);
+
+        $this->assertFalse($service->isAvailable());
+
+        try {
+            $service->assertReady();
+            $this->fail('The unavailable Moovs service accepted use.');
+        } catch (MoovsUnavailableException $exception) {
+            $this->assertSame('This integration is currently unavailable.', $exception->getMessage());
+            $this->assertSame('integration_unavailable', $exception::ERROR_CODE);
+            $this->assertSame(503, $exception::HTTP_STATUS);
+            $this->assertTrue($exception::RETRYABLE);
+            $this->assertSame(30, $exception::RETRY_AFTER_SECONDS);
+        }
+
+        $this->assertSame(0, $this->app['db']->attempts);
+        Http::assertNothingSent();
+    }
+
+    public function test_client_refusal_is_deterministic_and_has_no_provider_payload(): void
+    {
+        $client = $this->app->make(MoovsClient::class);
+
+        for ($attempt = 0; $attempt < 2; $attempt++) {
+            try {
+                $client->assertReady();
+                $this->fail('The unavailable client accepted use.');
+            } catch (MoovsUnavailableException $exception) {
+                $this->assertSame('This integration is currently unavailable.', $exception->getMessage());
+                $this->assertNull($exception->getPrevious());
+            }
+        }
+
+        $this->assertSame(0, $this->app['db']->attempts);
+        Http::assertNothingSent();
+    }
+
+    public function test_placeholders_expose_no_api_route_or_migration_path(): void
+    {
+        $this->get('/up')->assertOk();
+        $this->getJson('/api/v1/configuration')->assertNotFound();
+        $this->postJson('/api/v1/trips', ['quote_id' => 'synthetic'])->assertNotFound();
+        $this->assertSame(['up'], collect($this->app['router']->getRoutes())->map->uri()->values()->all());
+        $this->assertSame([], $this->app->make('migrator')->paths());
+        $this->assertSame(0, $this->app['db']->attempts);
+        Http::assertNothingSent();
+    }
+}

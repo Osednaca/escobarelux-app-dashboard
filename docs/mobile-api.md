@@ -1,0 +1,29 @@
+# ESCOBARE LUX mobile API contract: C01
+
+This local dependency snapshot adds wire/config/password authentication. It is an intermediate review boundary of the complete, already-published v1.0.0 contract. All endpoints remain planned and fixtures are synthetic. The working mobile contract is frozen while local history is organized.
+
+## Compatibility guarantees
+
+Use the existing Core MySQL database through the shared Core package. Dispatch remains the operational dashboard. Account and Customer are distinct. trips.user_id is the assigned driver, never the customer. Preserve legacy dispatch sources, numbering, trip_complete and document_uploaded; do not rewrite stored values. No migrations, providers, runtime endpoints or WhatsApp changes are included.
+
+Wire rules: /api/v1; opaque string IDs; integer currency minor units; RFC3339 UTC Z instants; America/Los_Angeles service timezone; account-scoped ownership; Sanctum bearer credentials; data/meta envelopes; nullable read properties; cursor pagination; unknown response states render safely. Mobile amounts, provider IDs, trip states and ownership IDs are never authoritative.
+
+Reservations confirm only after required backend/Moovs/payment success. Preserve an idempotency key and poll pending operations after an unknown outcome. Payment SDK success alone cannot confirm a reservation. Provider capabilities remain unverified and gated off. Deep links use only server-documented allowlisted routes.
+
+## Included operations
+
+| Operation | Method and path | Mobile screens |
+| --- | --- | --- |
+| registerAccount | POST /auth/register | Registration |
+| loginWithPassword | POST /auth/login | SignIn |
+| getAuthIdentity | GET /auth/me | AppBootstrap |
+| logoutCurrentSession | POST /auth/logout | Settings |
+| getConfiguration | GET /configuration | AppBootstrap, Support |
+
+## Verification and temporary snapshot fixtures
+
+This boundary passed pinned Redocly structural lint, full local-reference resolution, Ajv2020 schema/example/fixture and applicable lifecycle conformance, four deliberately invalid in-memory mutations, generated declaration compilation and whitespace checks. Observed coverage: 5 operations, 13 schemas and 21 fixtures.
+
+The manifest includes exact published request/response bodies. Before reservation operations are included, shared error payloads have temporary standalone ApiError DTO wrappers scoped to getConfiguration. These snapshot-only metadata wrappers disappear when the original reservation response fixtures arrive. They do not change wire DTOs. Freeze the mock clock at fixture_clock. Never send synthetic credentials to a real SDK.
+
+The final contract boundary includes the complete mobile guide, screen map, changelog, generated consumer types and npm conformance command. Breaking DTO changes require documented migration, affected screens and practical backward compatibility. Runtime/Dispatch/database/provider checks are not applicable to this documentation-only snapshot. RDD is disabled/unmanaged; Engram mirroring remains pending and non-blocking.

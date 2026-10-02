@@ -1,0 +1,509 @@
+{
+  "contract_version": "1.0.0",
+  "synthetic": true,
+  "base_path": "/api/v1",
+  "default_timezone": "America/Los_Angeles",
+  "fixture_clock": "2026-10-02T03:00:00Z",
+  "description": "Fixtures are mock-only. Freeze the mock clock at fixture_clock for relative expiration behavior. Select by operation_id, direction and variant; response value is the complete JSON body. HTTP 204 value null means no body. direction=dto is a standalone component, not an endpoint response. request context is transport metadata. IDs, provider secrets, contact data and amounts are synthetic.",
+  "fixtures": [
+    {
+      "operation_id": "registerAccount",
+      "direction": "request",
+      "status_code": null,
+      "schema_name": "RegisterRequest",
+      "variant": "default",
+      "value": {
+        "name": "Alex Example",
+        "email": "alex@example.test",
+        "password": "Synthetic-password-123!",
+        "preferred_language": "en"
+      },
+      "context": {
+        "path": {},
+        "query": {},
+        "headers": {}
+      }
+    },
+    {
+      "operation_id": "registerAccount",
+      "direction": "response",
+      "status_code": 201,
+      "schema_name": "AuthSessionResponse",
+      "variant": "default",
+      "value": {
+        "data": {
+          "token_type": "Bearer",
+          "access_token": "synthetic_sanctum_token_do_not_use",
+          "expires_at": null,
+          "account": {
+            "id": "usr_demo_01",
+            "email": "alex@example.test",
+            "phone": null,
+            "email_verified": false,
+            "phone_verified": false
+          },
+          "customer": {
+            "id": "cus_demo_01",
+            "account_id": "usr_demo_01",
+            "name": "Alex Example",
+            "email": "alex@example.test",
+            "phone": null,
+            "preferred_language": "en",
+            "birthday": null,
+            "source": "mobile_app",
+            "last_trip_at": null,
+            "created_at": "2026-10-02T03:00:00Z"
+          }
+        },
+        "meta": {
+          "correlation_id": "corr_demo_01"
+        }
+      }
+    },
+    {
+      "operation_id": "loginWithPassword",
+      "direction": "request",
+      "status_code": null,
+      "schema_name": "LoginRequest",
+      "variant": "default",
+      "value": {
+        "email": "alex@example.test",
+        "password": "Synthetic-password-123!"
+      },
+      "context": {
+        "path": {},
+        "query": {},
+        "headers": {}
+      }
+    },
+    {
+      "operation_id": "loginWithPassword",
+      "direction": "response",
+      "status_code": 200,
+      "schema_name": "AuthSessionResponse",
+      "variant": "default",
+      "value": {
+        "data": {
+          "token_type": "Bearer",
+          "access_token": "synthetic_sanctum_token_do_not_use",
+          "expires_at": null,
+          "account": {
+            "id": "usr_demo_01",
+            "email": "alex@example.test",
+            "phone": null,
+            "email_verified": true,
+            "phone_verified": false
+          },
+          "customer": {
+            "id": "cus_demo_01",
+            "account_id": "usr_demo_01",
+            "name": "Alex Example",
+            "email": "alex@example.test",
+            "phone": null,
+            "preferred_language": "en",
+            "birthday": null,
+            "source": "mobile_app",
+            "last_trip_at": null,
+            "created_at": "2026-10-02T03:00:00Z"
+          }
+        },
+        "meta": {
+          "correlation_id": "corr_demo_01"
+        }
+      }
+    },
+    {
+      "operation_id": "getAuthIdentity",
+      "direction": "request",
+      "status_code": null,
+      "schema_name": "RequestContext",
+      "variant": "default",
+      "value": {
+        "path": {},
+        "query": {},
+        "headers": {
+          "Authorization": "Bearer synthetic_sanctum_token_do_not_use"
+        }
+      }
+    },
+    {
+      "operation_id": "getAuthIdentity",
+      "direction": "response",
+      "status_code": 200,
+      "schema_name": "AuthIdentityResponse",
+      "variant": "default",
+      "value": {
+        "data": {
+          "account": {
+            "id": "usr_demo_01",
+            "email": "alex@example.test",
+            "phone": null,
+            "email_verified": true,
+            "phone_verified": false
+          },
+          "customer": {
+            "id": "cus_demo_01",
+            "account_id": "usr_demo_01",
+            "name": "Alex Example",
+            "email": "alex@example.test",
+            "phone": null,
+            "preferred_language": "en",
+            "birthday": null,
+            "source": "mobile_app",
+            "last_trip_at": null,
+            "created_at": "2026-10-02T03:00:00Z"
+          }
+        },
+        "meta": {
+          "correlation_id": "corr_demo_01"
+        }
+      }
+    },
+    {
+      "operation_id": "logoutCurrentSession",
+      "direction": "request",
+      "status_code": null,
+      "schema_name": "RequestContext",
+      "variant": "default",
+      "value": {
+        "path": {},
+        "query": {},
+        "headers": {
+          "Authorization": "Bearer synthetic_sanctum_token_do_not_use"
+        }
+      }
+    },
+    {
+      "operation_id": "logoutCurrentSession",
+      "direction": "response",
+      "status_code": 204,
+      "schema_name": null,
+      "variant": "default",
+      "value": null
+    },
+    {
+      "operation_id": "getConfiguration",
+      "direction": "request",
+      "status_code": null,
+      "schema_name": "RequestContext",
+      "variant": "default",
+      "value": {
+        "path": {},
+        "query": {},
+        "headers": {}
+      }
+    },
+    {
+      "operation_id": "getConfiguration",
+      "direction": "response",
+      "status_code": 200,
+      "schema_name": "ConfigurationResponse",
+      "variant": "default",
+      "value": {
+        "data": {
+          "contract_version": "1.0.0",
+          "timezone": "America/Los_Angeles",
+          "supported_languages": [
+            "en",
+            "es"
+          ],
+          "supported_currencies": [
+            "USD"
+          ],
+          "capabilities": {
+            "email_password_auth": false,
+            "phone_auth": false,
+            "google_sign_in": false,
+            "apple_sign_in": false,
+            "quotes": false,
+            "reservations": false,
+            "payments": false,
+            "saved_payment_methods": false,
+            "apple_pay": false,
+            "google_pay": false,
+            "loyalty": false,
+            "referrals": false,
+            "promotions": false,
+            "coupons": false,
+            "memberships": false,
+            "packages": false,
+            "push_notifications": false,
+            "campaign_popups": false,
+            "support_whatsapp": false
+          },
+          "support": {
+            "phone": null,
+            "templates": {
+              "en": "Hello Escobare Lux, I need assistance. Reference: {trip_reference}",
+              "es": "Hola Escobare Lux, necesito ayuda. Referencia: {trip_reference}"
+            }
+          },
+          "polling": {
+            "default_retry_after_seconds": 3,
+            "maximum_retry_after_seconds": 30
+          }
+        },
+        "meta": {
+          "correlation_id": "corr_demo_01"
+        }
+      }
+    },
+    {
+      "operation_id": "getConfiguration",
+      "direction": "response",
+      "status_code": 200,
+      "schema_name": "ConfigurationResponse",
+      "variant": "mock_enabled",
+      "value": {
+        "data": {
+          "contract_version": "1.0.0",
+          "timezone": "America/Los_Angeles",
+          "supported_languages": [
+            "en",
+            "es"
+          ],
+          "supported_currencies": [
+            "USD"
+          ],
+          "capabilities": {
+            "email_password_auth": true,
+            "phone_auth": true,
+            "google_sign_in": true,
+            "apple_sign_in": true,
+            "quotes": true,
+            "reservations": true,
+            "payments": true,
+            "saved_payment_methods": true,
+            "apple_pay": true,
+            "google_pay": true,
+            "loyalty": true,
+            "referrals": true,
+            "promotions": true,
+            "coupons": true,
+            "memberships": true,
+            "packages": true,
+            "push_notifications": true,
+            "campaign_popups": true,
+            "support_whatsapp": true
+          },
+          "support": {
+            "phone": "+12025550123",
+            "templates": {
+              "en": "Hello Escobare Lux, I need assistance. Reference: {trip_reference}",
+              "es": "Hola Escobare Lux, necesito ayuda. Referencia: {trip_reference}"
+            }
+          },
+          "polling": {
+            "default_retry_after_seconds": 3,
+            "maximum_retry_after_seconds": 30
+          }
+        },
+        "meta": {
+          "correlation_id": "corr_demo_01"
+        }
+      }
+    },
+    {
+      "operation_id": "getConfiguration",
+      "direction": "dto",
+      "status_code": null,
+      "schema_name": "CustomerProfile",
+      "variant": "dto_default",
+      "value": {
+        "id": "cus_demo_01",
+        "account_id": "usr_demo_01",
+        "name": "Alex Example",
+        "email": "alex@example.test",
+        "phone": null,
+        "preferred_language": "en",
+        "birthday": null,
+        "source": "mobile_app",
+        "last_trip_at": null,
+        "created_at": "2026-10-02T03:00:00Z"
+      }
+    },
+    {
+      "operation_id": "getConfiguration",
+      "direction": "dto",
+      "status_code": null,
+      "schema_name": "AuthSession",
+      "variant": "dto_default",
+      "value": {
+        "token_type": "Bearer",
+        "access_token": "synthetic_sanctum_token_do_not_use",
+        "expires_at": null,
+        "account": {
+          "id": "usr_demo_01",
+          "email": "alex@example.test",
+          "phone": null,
+          "email_verified": true,
+          "phone_verified": false
+        },
+        "customer": {
+          "id": "cus_demo_01",
+          "account_id": "usr_demo_01",
+          "name": "Alex Example",
+          "email": "alex@example.test",
+          "phone": null,
+          "preferred_language": "en",
+          "birthday": null,
+          "source": "mobile_app",
+          "last_trip_at": null,
+          "created_at": "2026-10-02T03:00:00Z"
+        }
+      }
+    },
+    {
+      "operation_id": "getConfiguration",
+      "direction": "dto",
+      "status_code": null,
+      "schema_name": "ApiError",
+      "variant": "shared_error_400",
+      "value": {
+        "error": {
+          "code": "malformed_request",
+          "message": "Request could not be processed.",
+          "details": {},
+          "retryable": false
+        },
+        "meta": {
+          "correlation_id": "corr_demo_01",
+          "retry_after_seconds": null
+        }
+      }
+    },
+    {
+      "operation_id": "getConfiguration",
+      "direction": "dto",
+      "status_code": null,
+      "schema_name": "ApiError",
+      "variant": "shared_error_409",
+      "value": {
+        "error": {
+          "code": "idempotency_conflict",
+          "message": "The idempotency key was already used with different input.",
+          "details": {},
+          "retryable": false
+        },
+        "meta": {
+          "correlation_id": "corr_demo_01",
+          "retry_after_seconds": null
+        }
+      }
+    },
+    {
+      "operation_id": "getConfiguration",
+      "direction": "dto",
+      "status_code": null,
+      "schema_name": "ApiError",
+      "variant": "shared_error_422",
+      "value": {
+        "error": {
+          "code": "validation_failed",
+          "message": "Please check the supplied fields.",
+          "details": {},
+          "retryable": false
+        },
+        "meta": {
+          "correlation_id": "corr_demo_01",
+          "retry_after_seconds": null
+        }
+      }
+    },
+    {
+      "operation_id": "getConfiguration",
+      "direction": "dto",
+      "status_code": null,
+      "schema_name": "ApiError",
+      "variant": "shared_error_429",
+      "value": {
+        "error": {
+          "code": "rate_limited",
+          "message": "Please try again later.",
+          "details": {},
+          "retryable": true
+        },
+        "meta": {
+          "correlation_id": "corr_demo_01",
+          "retry_after_seconds": 30
+        }
+      }
+    },
+    {
+      "operation_id": "getConfiguration",
+      "direction": "dto",
+      "status_code": null,
+      "schema_name": "ApiError",
+      "variant": "shared_error_503",
+      "value": {
+        "error": {
+          "code": "integration_unavailable",
+          "message": "This integration is currently unavailable.",
+          "details": {},
+          "retryable": true
+        },
+        "meta": {
+          "correlation_id": "corr_demo_01",
+          "retry_after_seconds": 30
+        }
+      }
+    },
+    {
+      "operation_id": "getConfiguration",
+      "direction": "dto",
+      "status_code": null,
+      "schema_name": "ApiError",
+      "variant": "shared_error_401",
+      "value": {
+        "error": {
+          "code": "unauthenticated",
+          "message": "Sign in to continue.",
+          "details": {},
+          "retryable": false
+        },
+        "meta": {
+          "correlation_id": "corr_demo_01",
+          "retry_after_seconds": null
+        }
+      }
+    },
+    {
+      "operation_id": "getConfiguration",
+      "direction": "dto",
+      "status_code": null,
+      "schema_name": "ApiError",
+      "variant": "shared_error_403",
+      "value": {
+        "error": {
+          "code": "forbidden",
+          "message": "This action is not permitted.",
+          "details": {},
+          "retryable": false
+        },
+        "meta": {
+          "correlation_id": "corr_demo_01",
+          "retry_after_seconds": null
+        }
+      }
+    },
+    {
+      "operation_id": "getConfiguration",
+      "direction": "dto",
+      "status_code": null,
+      "schema_name": "ApiError",
+      "variant": "shared_error_404",
+      "value": {
+        "error": {
+          "code": "not_found",
+          "message": "Resource was not found.",
+          "details": {},
+          "retryable": false
+        },
+        "meta": {
+          "correlation_id": "corr_demo_01",
+          "retry_after_seconds": null
+        }
+      }
+    }
+  ]
+}

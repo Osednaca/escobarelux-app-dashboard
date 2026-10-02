@@ -1,0 +1,17 @@
+extends:
+  - recommended
+rules:
+  # This is a portable contract, not a deployed server or external public service.
+  no-server-example.com: off
+  no-server-trailing-slash: off
+  info-license: off
+  operation-4xx-response: error
+  operation-operationId: error
+  operation-operationId-unique: error
+  no-unresolved-refs: error
+  struct: error
+  # Ajv2020 validates every example, including unreferenced scenario examples.
+  no-invalid-media-type-examples: off
+  # PushNotification is delivered by FCM, RequestContext is fixture-only.
+  # Both are intentionally published standalone DTOs and checked by Ajv.
+  no-unused-components: off

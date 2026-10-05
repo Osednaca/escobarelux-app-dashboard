@@ -82,7 +82,8 @@ final class MoovsAvailabilityTest extends TestCase
         $this->get('/up')->assertOk();
         $this->getJson('/api/v1/configuration')->assertNotFound();
         $this->postJson('/api/v1/trips', ['quote_id' => 'synthetic'])->assertNotFound();
-        $this->assertSame(['up'], collect($this->app['router']->getRoutes())->map->uri()->values()->all());
+        // The host has gated preview routes; Moovs still adds no API routes.
+        $this->assertSame(['up', '/', 'admin/{section?}'], collect($this->app['router']->getRoutes())->map->uri()->values()->all());
         $this->assertSame([], $this->app->make('migrator')->paths());
         $this->assertSame(0, $this->app['db']->attempts);
         Http::assertNothingSent();

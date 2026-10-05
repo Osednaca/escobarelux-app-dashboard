@@ -231,9 +231,7 @@ export default function Rewards({ section }: { section: string }) {
           segment: values.segment,
         },
       ]);
-    setNotice(
-      "Borrador aplicado solo en esta página. Se descarta al recargar; no se publicó ni se guardó en Core.",
-    );
+    setNotice("Borrador local sin publicar. Se descarta al recargar.");
   };
   let content;
 
@@ -477,7 +475,7 @@ export default function Rewards({ section }: { section: string }) {
           actions={
             <ExportButton
               name="referidos"
-              headers={["Código", "Referrer", "Referido", "Etapa", "Premio"]}
+              headers={["Código", "Recomendó", "Invitado", "Etapa", "Premio"]}
               rows={rows}
             />
           }
@@ -522,8 +520,8 @@ export default function Rewards({ section }: { section: string }) {
                 <tr>
                   {[
                     "Código",
-                    "Referrer",
-                    "Referido",
+                    "Recomendó",
+                    "Invitado",
                     "Etapa",
                     "Recompensa",
                   ].map((label) => (
@@ -545,8 +543,8 @@ export default function Rewards({ section }: { section: string }) {
           {!rows.length && <Empty />}
         </section>
         <SampleNote>
-          El backend validará registro, primer Trip y recompensa idempotente. No
-          se emiten puntos.
+          El premio requiere registro y un primer viaje elegible. Esta muestra
+          no emite puntos.
         </SampleNote>
       </>
     );
@@ -622,7 +620,8 @@ export default function Rewards({ section }: { section: string }) {
           ))}
         </div>
         <SampleNote>
-          La elegibilidad, límites y publicación reales requieren el backend.
+          Borradores locales sin publicar. La elegibilidad se comprobará antes
+          de usar cada beneficio.
         </SampleNote>
       </>
     );
@@ -758,8 +757,8 @@ export default function Rewards({ section }: { section: string }) {
           {!rows.length && <Empty />}
         </section>
         <SampleNote>
-          No se valida ni redime ningún cupón real. La elegibilidad y
-          concurrencia se resuelven en servidor.
+          Los códigos son ejemplos. La elegibilidad se comprobará antes de
+          usarlos; esta vista no utiliza ningún cupón real.
         </SampleNote>
       </>
     );

@@ -76,7 +76,14 @@ export default function Customers() {
           },
           {
             label: "Gasto medio",
-            value: "$7,940",
+            value: money(
+              Math.round(
+                customers.reduce(
+                  (total, customer) => total + customer.spent,
+                  0,
+                ) / customers.length,
+              ),
+            ),
             detail: "Acumulado ilustrativo",
           },
         ]}

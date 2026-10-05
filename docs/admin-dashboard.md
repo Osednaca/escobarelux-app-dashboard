@@ -35,6 +35,16 @@ npm run build
 
 Enable preview in a dedicated local server process, retaining a valid application key and isolated storage/cache paths as described in [the backend runtime guide](backend-runtime.md). Bind that process to `127.0.0.1`; never expose this preview as a production admin panel. The current implementation changes no `.env` or `.env.example`, database configuration, migration ownership or installed Core schemas. Built assets are generated in ignored `public/build`; `public/hot` is also ignored.
 
+For ordinary local startup, use a dedicated terminal with the application's valid local key already configured:
+
+```powershell
+$env:APP_ENV = 'local'
+$env:DASHBOARD_PREVIEW_ENABLED = 'true'
+& 'C:/xampp/php/php.exe' artisan serve --host=127.0.0.1 --port=8912
+```
+
+Open `http://127.0.0.1:8912/admin`. Stop the server with Ctrl+C and close that dedicated terminal to remove the process-scoped flags. Before restarting without preview, set `$env:DASHBOARD_PREVIEW_ENABLED = 'false'`. This changes no environment file. The verification session instead uses a private temporary guarded helper with an isolated test environment/key and blocked database/HTTP services; its URL is the same, and it does not rely on a modified `.env`.
+
 The scripts `dev`, `build` and `dashboard:typecheck` are additive. Existing `contract:check` / `contract:types` commands and their exact dependency versions remain intact. Vite development also binds to `127.0.0.1`. Fonts are available from local Fontsource packages, so later UI units need no runtime Google Fonts request.
 
 ## Runtime evidence (2026-10-05)
@@ -66,3 +76,11 @@ Parent browser checks passed customer pagination, no-results state, Black filter
 Products has catalog, memberships and utilization views, a membership/package filter, local product editor, entitlement units and sample utilization export. Editable prices are integer USD minor units internally. Product names, rates and included units are configurable examples, not hardcoded production plans or offers for sale.
 
 Each campaign channel has a purpose-specific live phone preview: push notification, popup and app inbox. The compositor includes segment, inactivity/birthday criteria, title/body/CTA, allowlisted in-app destination, optional local image, timing, popup validity and maximum impressions. Push/popup can also include an inbox example. Uploaded PNG/JPG/WebP images stay local, have an 8 MB cap and use revocable object URLs; no external image is fetched. Creating a draft adds an explicitly local history row without sending, publishing or scheduling. Loading a history example updates the compositor.
+
+## Reports, integrations, settings and audit
+
+Reports supplies ten selectable synthetic data sets: Trips, revenue, customer activity, memberships, package utilization, loyalty, coupons, referrals, campaigns and inactive customers. Search/CSV uses the selected set. The period control changes an illustrative chart; the UI explicitly states that table rows remain a fixed example set.
+
+Integrations presents actual implementation status and requirements dialogs: Moovs remains disabled pending account documentation, and Stripe/Firebase/social access remain unconnected. No credentials are entered or secrets exposed. Settings has English/Spanish WhatsApp support templates, international-number validation and a local reference/link preview; it never opens WhatsApp or transmits a message. Audit has synthetic actor/action/reference search, category filter and event details. These are complete interface examples, not authenticated production CRUD or real reports/logs.
+
+Parent browser checks passed product drafting/membership/entitlement views and push/popup/inbox composition, segment controls, local image preview/removal, scheduling fields and popup impression validation. At 320/375px the table/composer pages have no document overflow and the closed mobile navigation is hidden/inert, with opening focus and Escape restoration. Browser console is clean after the private cold-start helper was restarted with CLI OPcache in memory; no application source, PHP configuration file or production performance claim followed from that temporary verification fix. Avoid navigating while production assets are being rebuilt, because Vite temporarily replaces the manifest/output directory.

@@ -10,7 +10,13 @@ const series: Record<string, number[]> = {
   "Este año": [25, 20, 34, 39, 31, 43, 55, 47, 60, 57, 69, 83],
 };
 
-export function RevenueChart({ period }: { period: string }) {
+export function RevenueChart({
+  period,
+  label = "ingresos",
+}: {
+  period: string;
+  label?: string;
+}) {
   const values = series[period] ?? series["Últimos 30 días"];
   const points = values
     .map((value, index) => `${index * 60},${160 - value * 1.5}`)
@@ -20,7 +26,7 @@ export function RevenueChart({ period }: { period: string }) {
       <svg
         viewBox="0 0 660 185"
         role="img"
-        aria-label={`Tendencia ilustrativa de ingresos: ${period}. Datos sintéticos.`}
+        aria-label={`Tendencia ilustrativa de ${label}: ${period}. Datos sintéticos.`}
         preserveAspectRatio="none"
       >
         <defs>
@@ -118,7 +124,7 @@ export default function Overview() {
           </div>
           <RevenueChart period={period} />
           <div className="chart-footnote">
-            Vista sintética. No representa la facturación de Core.
+            Datos ilustrativos. No representa la facturación real.
           </div>
         </section>
         <section className="experience-panel">

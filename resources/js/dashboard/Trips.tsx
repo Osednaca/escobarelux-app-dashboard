@@ -57,7 +57,7 @@ export default function Trips() {
           {
             label: "Reservas de ejemplo",
             value: "6",
-            detail: "Un único Trip canónico",
+            detail: "Contexto de cada viaje",
           },
           { label: "Próximas", value: "2", detail: "Confirmada y pendiente" },
           { label: "En curso", value: "1", detail: "Estado ilustrativo" },
@@ -220,7 +220,7 @@ export default function Trips() {
               <dt>Fidelidad</dt>
               <dd>
                 {selected.status === "Completado"
-                  ? "Elegibilidad a validar en Core"
+                  ? "Elegibilidad por comprobar"
                   : "Puntos al completar el Trip"}
               </dd>
             </div>

@@ -4,6 +4,8 @@ import Overview from "../../dashboard/Overview";
 import Customers from "../../dashboard/Customers";
 import Trips from "../../dashboard/Trips";
 import Rewards from "../../dashboard/Rewards";
+import Products from "../../dashboard/Products";
+import Campaigns from "../../dashboard/Campaigns";
 import { sectionTitle } from "../../dashboard/navigation";
 import { PageHeader, SampleNote } from "../../dashboard/primitives";
 import type { Preview } from "../../dashboard/types";
@@ -27,6 +29,10 @@ export default function Dashboard({ section }: DashboardProps) {
         "coupons",
       ].includes(section) ? (
       <Rewards key={section} section={section} />
+    ) : section === "products" ? (
+      <Products />
+    ) : section.startsWith("campaigns-") ? (
+      <Campaigns key={section} section={section} />
     ) : (
       <>
         <PageHeader

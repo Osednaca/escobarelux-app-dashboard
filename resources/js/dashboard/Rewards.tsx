@@ -287,12 +287,12 @@ export default function Rewards({ section }: { section: string }) {
             <h2>Un ledger, una historia.</h2>
             <p>
               El saldo se deriva de movimientos. Los puntos por viaje se otorgan
-              únicamente cuando el Trip canónico se completa.
+              únicamente cuando el viaje se completa.
             </p>
             <ul>
-              <li>Premios idempotentes</li>
+              <li>Premios sin duplicados</li>
               <li>Reglas configurables</li>
-              <li>Canjes validados en servidor</li>
+              <li>Canjes sujetos a elegibilidad</li>
             </ul>
             <SampleNote>
               Reglas editables de ejemplo. La aplicación real está pendiente.

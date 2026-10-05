@@ -4,7 +4,7 @@ The customer dashboard lives in this separate Laravel application. Dispatch rema
 
 ## Preview boundary
 
-`GET /admin` and `GET /admin/{section}` render the Inertia page `Admin/Dashboard`. The initial runtime has a minimal page; the subsequent interface units add the complete screens and synthetic examples. The root redirects to `/admin` only when the preview gate passes.
+`GET /admin` and `GET /admin/{section}` render the Inertia page `Admin/Dashboard`. The interface supplies a separate luxury customer workspace; subsequent domain slices complete its specialized screens. The root redirects to `/admin` only when the preview gate passes.
 
 All three conditions are required:
 
@@ -46,3 +46,11 @@ Focused guarded preview/foundation suite: 24 tests, 161 assertions, all pass. It
 Public npm audit compared the original committed package lock in a separate temporary directory with the UI lock. Both report the same 20 vulnerable package names and severity totals: 11 moderate, 7 high and 2 critical. These belong to the preexisting contract development toolchain (`@redocly/cli` and its telemetry/respect/form-data/js-yaml/chokidar dependencies, plus ajv/yaml). No newly introduced UI/runtime package appears in that report. This records existing findings rather than claiming a clean dependency audit or applying unrelated `audit fix` upgrades. Follow-up remediation remains pending and must preserve the published contract/tooling validation.
 
 TDD is off for this session; ordinary functional verification remains required. RDD is disabled/unmanaged. Engram mirroring is pending and non-blocking. No deployment, database/provider execution, Dispatch/mobile/WhatsApp changes or remote publication is part of this runtime unit.
+
+## Customer interface foundation
+
+The shell uses self-hosted Cormorant Garamond and DM Sans, charcoal navigation, warm ivory content and muted gold details. All 17 section links are available in the responsive navigation. A persistent preview badge identifies synthetic data without implying a signed-in administrator.
+
+Overview has a period-controlled illustrative revenue graphic and reservation/customer context. Customers supports name/email/city search, tier and membership filters, pagination, profile dialogs and filtered sample CSV export. Trips supports reference/customer/route search, status filtering, customer/payment/loyalty detail and sample CSV export; operational driver management remains in Dispatch. Native modal dialogs provide keyboard focus containment, Escape dismissal and focus restoration. Layouts include mobile navigation, horizontally scrollable semantic tables and reduced-motion support.
+
+Strict TypeScript and the production Vite build passed for this foundation. Browser interaction and responsive proof are coordinated with the parent at the next verification boundary; no live metrics or customer records are claimed. CSV files are explicitly named as examples, use integer minor-unit amounts and neutralize spreadsheet formula prefixes.

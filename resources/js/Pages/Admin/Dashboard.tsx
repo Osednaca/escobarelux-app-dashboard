@@ -1,17 +1,15 @@
 import { Head } from '@inertiajs/react';
+import Shell from '../../dashboard/Shell';
+import Overview from '../../dashboard/Overview';
+import Customers from '../../dashboard/Customers';
+import Trips from '../../dashboard/Trips';
+import { sectionTitle } from '../../dashboard/navigation';
+import { PageHeader, SampleNote } from '../../dashboard/primitives';
+import type { Preview } from '../../dashboard/types';
 
-type DashboardProps = {
-  section: string;
-  preview: { enabled: true; synthetic: true };
-};
+type DashboardProps = { section: string; preview: Preview };
 
 export default function Dashboard({ section }: DashboardProps) {
-  return (
-    <main className="min-h-screen bg-stone-100 p-12 text-stone-900">
-      <Head title="Administración" />
-      <p className="text-sm uppercase tracking-widest">Escobare Lux</p>
-      <h1 className="mt-4 text-4xl">Administración de clientes</h1>
-      <p className="mt-6">Vista previa con datos de muestra · {section}</p>
-    </main>
-  );
+  const page = section === 'overview' ? <Overview /> : section === 'customers' ? <Customers /> : section === 'trips' ? <Trips /> : <><PageHeader eyebrow="CUSTOMER EXPERIENCE" title={sectionTitle(section)} description="Sección del panel de clientes." /><SampleNote>Esta sección se incorpora en la siguiente unidad de interfaz.</SampleNote></>;
+  return <Shell section={section}><Head title={sectionTitle(section)} />{page}</Shell>;
 }

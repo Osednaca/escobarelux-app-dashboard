@@ -1,6 +1,6 @@
 # Separate customer application with a shared Core
 
-The customer backend/admin application is a separate Laravel 12 runtime targeting the existing Core MySQL database and a reusable PHP Core package. Laravel/Core and Customer persistence are implemented, with source-only additive Customer/Trip definitions. The local Dispatch application consumes Core deletion/percentage primitives with compatible earnings and operational guards; shared Trip model/creation extraction remains planned. The stable mobile API contract is published; customer endpoints and dashboard remain planned, with no deployed schema change.
+The customer backend/admin application is a separate Laravel 12 runtime in `E:/programacion/escobarelux-app-dashboard`, sharing the existing Core database and reusable PHP Core package. Laravel/Core and Customer persistence are implemented. The three reviewed Customer/Trip definitions were explicitly applied to the existing local Dispatch MariaDB database on 2026-10-05; other environments and MySQL 8 proof remain pending. Dispatch consumes Core deletion/percentage primitives with compatible earnings and operational guards; shared Trip model/creation extraction remains planned. The stable mobile API contract is published; customer endpoints and the separate dashboard UI remain planned. See [local schema evidence](core-database.md#authorized-local-core-application-2026-10-05).
 
 ## Current delivery boundary
 

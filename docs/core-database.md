@@ -1,6 +1,30 @@
 # Core database audit and Dispatch compatibility
 
-The existing Dispatch MySQL database is the canonical ESCOBARE LUX Core database. The customer application will use its existing `users` and `trips`; it will add customer-platform structures through reviewed, backward-compatible migrations. This report is a source-code audit, not a claim that a production database was inspected or changed.
+The existing Dispatch database is the canonical ESCOBARE LUX Core database. The customer application shares its existing `users` and `trips`. The original source audit is preserved below; the separately authorized local Core migration application on 2026-10-05 is recorded here. No remote or other environment was migrated.
+
+## Authorized local Core application (2026-10-05)
+
+The user requested applying the migration. The inspected and authorized local target was Dispatch's existing `mysql` connection at `127.0.0.1:3306`, database `escobarelux-drivers`, using local environment credentials without printing them. The server is **MariaDB 10.4.32**. All 19 existing tables use InnoDB, and the 33-entry migration ledger already existed. This verifies the local MariaDB application, not MySQL 8 deployment compatibility.
+
+Actual installed Laravel/Core metadata accepted the audited unsigned BIGINT keys, required assigned-driver FK with CASCADE/RESTRICT, and safe creator/event FKs. Customers, eleven proposed Trip columns and their six new index names were absent. Installed/source SHA256 agreed for all three definitions. No driver orphans were present.
+
+Before DDL, `mysqldump` completed a consistent backup with `--single-transaction --quick --skip-add-drop-table --skip-add-locks --no-tablespaces --hex-blob --routines --events`. A private defaults file kept credentials out of command arguments and was removed afterwards. The backup directory has inheritance disabled and grants only the current Windows user, SYSTEM and Administrators. Header/footer, existing schema/data and unchanged before/after-backup snapshots were verified; dump contents were never printed or committed.
+
+- Backup: `C:/Users/Oscar Navas/AppData/Local/Temp/escobarelux-core-migration-20261005-91c8f5106ca74a0f887d65c5a47a9b94/escobarelux-drivers-before-core.sql`.
+- Size: **56,040 bytes**; SHA256: `1e96522e16ec0236c66c60880807b950805256b3e452e19a616fa5b0e01bc826`.
+- Private evidence in that directory: `before.json`, `after.json`, `backup-proof.json` and `application-proof.json`. They contain schema/count/hash evidence; the SQL backup contains private business data and must remain outside Git. Local temporary storage needs an appropriate retention location before operating-system cleanup.
+
+Only these installed Core files ran, through `Migrator::usingConnection('mysql')->run($exactThreeFiles)`, with explicit Core connection and the existing repository:
+
+1. `2026_10_02_000001_create_core_customers_table`.
+2. `2026_10_02_000002_extend_core_trips_for_customers`.
+3. `2026_10_02_000003_retain_core_trips_on_driver_deletion`.
+
+The minimal Illuminate bootstrap did not boot Dispatch providers or call Artisan's migration preparation, which can create a missing database/ledger or load a schema dump. PHP HTTP transports were disabled. No default-history migration, seeder, database creation, fresh/drop/down, provider call or bot operation ran. The unrelated `2026_10_05_000001_add_operational_accounting_to_expenses` remains unapplied by this operation.
+
+Postflight passed: exactly three ledger additions in batch **19**, all 33 original ledger rows retained, and every original table's old-column row digest/count verified. Original columns, indexes and FKs were preserved except the intended nullable driver/default and SET NULL deletion action. Users **2**, Trips **14**, status events **12**, attachments **0** and sequences **4** remain. The only new table is empty `customers`; all eleven new historical Trip fields are null. The installed retention readiness check passed on the actual database. No real account deletion, automatic Customer linking or percentage inference was used for verification.
+
+The initial postflight comparator rejected the table-name order because INFORMATION_SCHEMA collation and PHP binary sorting differ. Sorting both name sets corrected that private read-only check; DDL was not repeated. MySQL 8, concurrent assignment/deletion, load/lock and another environment's partial-failure recovery remain pending. The earlier five legacy test failures were not fixed; source PHP was unchanged and broad suites were not repeated for this schema/documentation task.
 
 ## Review path and evidence
 

@@ -1,6 +1,6 @@
 # Preserve Trips and earnings evidence when a driver account is deleted
 
-The user selected retention of every Trip and capture of the driver's current percentage before deleting its account. Core supplies the schema definition and deletion/percentage primitives; the local Dispatch application now consumes them in admin deletion and profile self-deletion. No live schema was changed. Until the reviewed retention definition is deployed, the service refuses account deletion on an unsafe schema. These primitives do not create Trips, accounts or reservations.
+The user selected retention of every Trip and capture of the driver's current percentage before deleting its account. Core supplies the schema definition and deletion/percentage primitives; Dispatch consumes them in admin deletion and profile self-deletion. On 2026-10-05 the three reviewed Core migrations were applied to the existing local Dispatch database, and installed retention readiness passed. Other environments still require an explicit schema deployment; the service refuses unsafe schemas. These primitives do not create Trips, accounts or reservations.
 
 ## Schema and deployment boundary
 
@@ -8,7 +8,17 @@ The user selected retention of every Trip and capture of the driver's current pe
 
 [DriverRetentionSchema](../packages/core/src/Trips/DriverRetentionSchema.php) checks the audited key type/nullability and single driver FK before altering it. MySQL requires unsigned BIGINT for driver/users keys and the existing cascading action. Unrecognized type/FK/nullability or preexisting capture fields reject before alteration. SQLite's integer/numeric metadata is accepted for synthetic memory fixtures; it does not establish MySQL compatibility. Readiness for deletion additionally requires nullable driver/set-null FK, nullable capture fields with the expected types, and no User cascade in known Trip/history tables.
 
-There is no automatic path, publishing, setup command or executor. Only a future explicitly authorized Dispatch deployment may opt into this definition after MySQL upgrade proof; the local host bridge is implemented and tested separately. Merely installing Core cannot change schema. `down()` rejects before SQL; reverting source must not erase Trips/captures or restore cascading deletion. MySQL DDL is not transactional: backups, drift checks, FK names, table size/locking, partial-failure recovery and deployment order remain unverified deployment work.
+There is no automatic path, publishing, setup command or application executor. The authorized local application used the installed Laravel migrator with three explicit Core files and the existing ledger, bypassing database creation and legacy history replay. Merely installing Core cannot change schema. `down()` rejects before SQL; reverting source must not erase Trips/captures or restore cascading deletion. MySQL DDL is not transactional: other deployments need their own backups, drift checks, FK/locking review and partial-failure recovery plan.
+
+## Applied local schema (2026-10-05)
+
+The authorized target was Dispatch's existing `mysql` connection at `127.0.0.1:3306`, database `escobarelux-drivers`, using its local environment credentials. The actual server is **MariaDB 10.4.32**, not MySQL 8. Installed Laravel/Core metadata guards passed before DDL and after migration; this result does not certify the requested MySQL 8 deployment target.
+
+The ordered Customer, additive Trip and retention definitions have exactly three new entries in batch **19**: the existing ledger grew from 33 to 36. Original rows across all 19 existing tables were compared using private old-column digests; rows, original fields, history and indexes were preserved apart from the intended nullable driver/FK metadata. Users remain **2**, Trips **14**, status events **12**, attachments **0** and sequences **4**. Customers are empty, and every new historical Trip field remains null. No historical linking or percentage backfill ran.
+
+The driver key is nullable BIGINT UNSIGNED with `DELETE SET NULL` and unchanged `UPDATE RESTRICT`; actual installed `DriverRetentionSchema::assertReady()` passed. No real account was deleted to test it. The unrelated pending operational-accounting migration was not executed. The first postflight comparator incorrectly compared MySQL collation order with PHP binary order; a read-only correction sorted both table-name sets and passed, without rerunning DDL.
+
+A consistent private backup was verified before DDL. Its path, size and SHA256 are recorded in [the local migration evidence](core-database.md#authorized-local-core-application-2026-10-05). HTTP transports were disabled, application providers were not booted, and no new database, destructive rollback, external integration or WhatsApp bot operation occurred.
 
 ## Percentage resolution
 
@@ -48,7 +58,7 @@ Acceptance/status notifications recheck current assignment and persisted event/a
 
 The final guarded backend suite passed **161 tests / 1,102 assertions** with zero failures/errors/skips. Dispatch's guarded full suite observed **152 tests / 6,308 assertions: 147 passed, five failures, zero errors/skips**. All new retention tests passed; the five failing names are a subset of six known baseline failures. The randomized settlement test passed in this run but was not fixed. See [the impact report](core-database.md#local-dispatch-retention-bridge-and-final-regression-boundary) for the exact boundary.
 
-MySQL upgrade, unsigned ranges, DDL locking/partial-failure recovery, concurrent assignment/creation and live schema remain pending. SQLite verifies only bounded fixture behavior. These local results do not claim deployment safety or a fully green legacy suite.
+The local MariaDB schema application and installed readiness are verified above. MySQL 8 upgrade, concurrent assignment/creation, DDL load/locking and recovery in another environment remain pending. SQLite verifies only bounded fixture behavior. The five known legacy failures remain unresolved; unchanged PHP did not warrant another full suite.
 
 ## Rollback and next step
 

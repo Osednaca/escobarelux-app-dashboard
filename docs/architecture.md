@@ -1,6 +1,6 @@
 # Separate customer application with a shared Core
 
-The customer backend/admin application is a separate Laravel 12 runtime in `E:/programacion/escobarelux-app-dashboard`, sharing the existing Core database and reusable PHP Core package. Laravel/Core and Customer persistence are implemented. The three reviewed Customer/Trip definitions were explicitly applied to the existing local Dispatch MariaDB database on 2026-10-05; other environments and MySQL 8 proof remain pending. Dispatch consumes Core deletion/percentage primitives with compatible earnings and operational guards; shared Trip model/creation extraction remains planned. The stable mobile API contract is published; customer endpoints and the separate dashboard UI remain planned. See [local schema evidence](core-database.md#authorized-local-core-application-2026-10-05).
+The customer backend/admin application is a separate Laravel 12 runtime in `E:/programacion/escobarelux-app-dashboard`, sharing the existing Core database and reusable PHP Core package. Laravel/Core and Customer persistence are implemented. The three reviewed Customer/Trip definitions were explicitly applied to the existing local Dispatch MariaDB database on 2026-10-05; other environments and MySQL 8 proof remain pending. Dispatch consumes Core deletion/percentage primitives with compatible earnings and operational guards; shared Trip model/creation extraction remains planned. The stable mobile API contract is published and customer endpoints remain planned. The separate Inertia/React/TypeScript/Tailwind dashboard supplies a synthetic local interface preview; authenticated administration and live CRUD remain pending. See [local schema evidence](core-database.md#authorized-local-core-application-2026-10-05) and [the dashboard guide](admin-dashboard.md).
 
 ## Current delivery boundary
 
@@ -8,11 +8,14 @@ The customer backend/admin application is a separate Laravel 12 runtime in `E:/p
 | --- | --- |
 | Mobile DTOs/OpenAPI/fixtures/types | Published contract 1.0.0; all endpoints remain planned. |
 | Existing Dispatch schema/consumer audit | Documented in [core-database.md](core-database.md); no production schema access or changes. |
-| Separate Laravel runtime and Core package | Bootable customer runtime; Core 0.1.0 installed in both local apps, Customer persistence and source-only Customer/Trip/retention definitions; no deployed schema. |
+| Separate Laravel runtime and Core package | Bootable customer runtime; Core 0.1.0 installed in both local apps and Customer persistence implemented. Three reviewed definitions applied to the existing local Dispatch MariaDB database only; no production schema attestation. |
 | Local Dispatch retention bridge | Both account deletion paths capture current percentage; retained earnings and stale operational notifications use verified current state. MySQL proof/deployment pending. |
 | Moovs account API | Unavailable adapter seams implemented; zero confirmed provider operations or HTTP calls. Account capabilities/authentication/endpoints/webhooks/sandbox/rate limits remain pending. |
 | Stripe/FCM/mobile auth runtime | Planned; production accounts/configuration not inspected or used. |
+| Separate customer administration interface | 17-section Inertia/React/TypeScript/Tailwind local preview, explicitly synthetic and disabled by default. Real administrative authentication/policies and live CRUD remain pending. |
 | WhatsApp booking bot | Outside this phase; separate code/database untouched. |
+
+The dashboard preview requires an explicit `DASHBOARD_PREVIEW_ENABLED=true` flag, a `local` or `testing` application environment and raw loopback request address. Forwarded headers do not grant access; production remains unavailable even with the flag enabled. Read-only preview routes expose no Core records, authenticated identity or provider settings and perform no database/provider operations. Its customer-business screens remain distinct from advanced operational/driver management in Dispatch. The gate is temporary local access control, not an administrative authentication implementation; [the dashboard guide](admin-dashboard.md) records startup, interactions, checks and limitations.
 
 ## Deployment and ownership
 

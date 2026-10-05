@@ -1,6 +1,17 @@
 # ESCOBARE LUX customer platform
 
-The customer backend and administration dashboard will be a separate Laravel 12 application sharing a Core domain package and the existing Dispatch MySQL database. This repository currently publishes the mobile API contract so the React Native team can build in parallel. All documented endpoints are **planned**, and all examples are synthetic.
+The customer backend and administration dashboard are a separate Laravel 12 application sharing a Core domain package and the existing Dispatch database. The Inertia/React/TypeScript/Tailwind dashboard provides a local interface preview; its data is explicitly synthetic. The published mobile API contract lets the React Native team build in parallel. All documented mobile endpoints remain **planned**.
+
+## Customer dashboard
+
+Start with [the dashboard guide](docs/admin-dashboard.md) for local startup, preview access and verification. The interface has 17 sections covering customer and reservation context, loyalty, referrals, promotions, coupons, memberships/packages, campaigns, reports, integrations, settings and audit logs. It remains separate from Dispatch's operational dashboard.
+
+```sh
+npm run dashboard:typecheck
+npm run build
+```
+
+Access at `/admin` requires `DASHBOARD_PREVIEW_ENABLED=true`, a `local` or `testing` application environment, and a raw loopback request address. Preview is disabled by default and unavailable in production. It performs no Core database queries, provider calls or persistent business changes. Administrative authentication, authorization and live feature CRUD remain pending; the preview gate is not a login system.
 
 ## Mobile handoff
 
@@ -26,8 +37,10 @@ After an intentional reviewed contract edit, regenerate the declarations with `n
 
 ## Architecture boundary
 
-The existing `trips` table remains the canonical reservation entity; `customers` represents business identity and `users` authentication. Dispatch `trips.user_id` continues to mean assigned driver. Shared Core extraction, additive migrations, runtime API endpoints, real integrations, and dashboard UI are follow-on implementation. Dispatch, its database, and the WhatsApp bot are unchanged by this contract milestone. Account-specific Moovs capabilities remain unverified.
+The existing `trips` table remains the canonical reservation entity; `customers` represents business identity and `users` authentication. Dispatch `trips.user_id` continues to mean assigned driver. Core Customer persistence/matching and the Dispatch retention bridge are implemented. The three reviewed additive Core definitions were applied to the existing local Dispatch MariaDB database on 2026-10-05; other environments and MySQL 8 verification remain pending. See [the architecture](docs/architecture.md) and [the Core database report](docs/core-database.md).
+
+Shared Trip creation, authenticated customer APIs and live dashboard integrations remain pending. Moovs has unavailable placeholders until account-specific documentation arrives; no provider operations are invented. The separate WhatsApp booking bot and its database remain untouched.
 
 Current implementation progress and verification evidence are tracked in [odd/tasks/customer-platform.md](odd/tasks/customer-platform.md).
 
-The separate Laravel bootstrap and customer-only Core configuration package are installed. Use [the guarded runtime guide](docs/backend-runtime.md) and [the Core package guide](packages/core/README.md) for local verification. Shared models, schema changes, customer endpoints and dashboard UI remain pending; Dispatch has not installed the package.
+The separate Laravel runtime and Core 0.1.0 package are installed, and Dispatch consumes the same package's retention/percentage primitives. Use [the guarded runtime guide](docs/backend-runtime.md) and [the Core package guide](packages/core/README.md) for local verification. Installation and application boot do not execute migrations or create a database. Dashboard preview verification is documented separately from the planned mobile APIs.

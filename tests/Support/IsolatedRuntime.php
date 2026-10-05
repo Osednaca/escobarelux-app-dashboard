@@ -23,6 +23,7 @@ final class IsolatedRuntime
             'APP_DEBUG' => 'false',
             'APP_KEY' => 'base64:'.base64_encode(str_repeat('test', 8)),
             'APP_URL' => 'http://localhost',
+            'DASHBOARD_PREVIEW_ENABLED' => 'false',
             'CACHE_STORE' => 'array',
             'SESSION_DRIVER' => 'array',
             'LOG_CHANNEL' => 'null',

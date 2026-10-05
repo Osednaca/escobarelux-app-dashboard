@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Http\Middleware\RequireDashboardPreview;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Http\Client\StrayRequestException;
 use Illuminate\Support\Facades\DB;
@@ -32,14 +33,17 @@ final class RuntimeFoundationTest extends TestCase
         $this->assertSame(0, $this->app['db']->attempts);
     }
 
-    public function test_console_route_listing_boots_only_the_liveness_route(): void
+    public function test_console_route_listing_contains_only_liveness_and_gated_preview(): void
     {
         $output = new BufferedOutput;
         $result = $this->app->make(Kernel::class)->call('route:list', ['--json' => true], $output);
         $routes = json_decode($output->fetch(), true, flags: JSON_THROW_ON_ERROR);
 
         $this->assertSame(0, $result);
-        $this->assertSame(['up'], array_column($routes, 'uri'));
+        $this->assertSame(['/', 'admin/{section?}', 'up'], array_column($routes, 'uri'));
+        $this->assertSame('GET|HEAD', $routes[0]['method']);
+        $this->assertSame('GET|HEAD', $routes[1]['method']);
+        $this->assertContains(RequireDashboardPreview::class, $routes[1]['middleware']);
         $this->assertSame(0, $this->app['db']->attempts);
     }
 

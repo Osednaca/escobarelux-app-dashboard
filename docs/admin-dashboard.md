@@ -1,0 +1,48 @@
+# Customer administration dashboard
+
+The customer dashboard lives in this separate Laravel application. Dispatch remains the operational dashboard. Both applications are designed to share Core; this interface milestone does not query Core or call integrations.
+
+## Preview boundary
+
+`GET /admin` and `GET /admin/{section}` render the Inertia page `Admin/Dashboard`. The initial runtime has a minimal page; the subsequent interface units add the complete screens and synthetic examples. The root redirects to `/admin` only when the preview gate passes.
+
+All three conditions are required:
+
+- `DASHBOARD_PREVIEW_ENABLED=true`, explicitly enabled in the server process or local environment.
+- Application environment `local` or `testing`.
+- The request's raw `REMOTE_ADDR` is exactly `127.0.0.1` or `::1`. Forwarded headers never authorize access.
+
+The flag defaults to false. Production, staging and other peer addresses receive 404 even if enabled. Routes only accept GET/HEAD; write methods are not registered. Unknown sections and nested resource paths return 404. Responses carry `no-store, private` and `noindex, nofollow`.
+
+The preview is not administrative authentication. It has no account model, login, impersonation, business API, persistence or provider operations. Production administration still requires the future real user/role/policy domain before opening access. Do not replace the gate with a mock login.
+
+Persistent web session/cookie/CSRF middleware is excluded from these read-only routes. Laravel/Inertia's internal session dependency uses a request-only array store; the configured session driver is restored after rendering. Even a database-backed session setting causes zero database attempts in the guarded test. SSR and Inertia DevTools are disabled, preventing their external service calls and additional developer routes.
+
+The only application props are `section` and `preview: { enabled: true, synthetic: true }`. No credentials, identity, Core records, integration settings or raw Eloquent models are exposed. The existing 45 planned mobile operations still return 404; `/up` remains the only liveness endpoint.
+
+## Build and local startup
+
+Use PHP 8.3+ and Node 22.12+ within the pinned project's Node 22 range. On this workstation the verified runtimes are `C:/xampp/php/php.exe` 8.4.21 and `C:/Program Files/nodejs/node.exe` 22.22.3. The bundled Node 24 does not meet the existing contract tooling engine range.
+
+From the application root:
+
+```powershell
+composer install --no-scripts --no-plugins
+npm ci --ignore-scripts
+npm run dashboard:typecheck
+npm run build
+```
+
+Enable preview in a dedicated local server process, retaining a valid application key and isolated storage/cache paths as described in [the backend runtime guide](backend-runtime.md). Bind that process to `127.0.0.1`; never expose this preview as a production admin panel. The current implementation changes no `.env` or `.env.example`, database configuration, migration ownership or installed Core schemas. Built assets are generated in ignored `public/build`; `public/hot` is also ignored.
+
+The scripts `dev`, `build` and `dashboard:typecheck` are additive. Existing `contract:check` / `contract:types` commands and their exact dependency versions remain intact. Vite development also binds to `127.0.0.1`. Fonts are available from local Fontsource packages, so later UI units need no runtime Google Fonts request.
+
+## Runtime evidence (2026-10-05)
+
+Installed Inertia Laravel 3.5.1, React adapter 3.8.0, React/React DOM 19.3.0, Vite 8.3.2 and Tailwind 4.3.3. Composer uses PHP 8.3 platform resolution, one additive adapter dependency and no upgrades/removals of existing PHP packages. Composer scripts/plugins and npm lifecycle scripts were disabled. Manual v3 client initialization is supported by [Inertia's official setup](https://github.com/inertiajs/docs/blob/main/v3/installation/client-side-setup.mdx); the server setup follows [the official adapter guide](https://github.com/inertiajs/docs/blob/main/v3/installation/server-side-setup.mdx). Tailwind uses its [official Vite integration](https://tailwindcss.com/docs/installation/using-vite).
+
+Focused guarded preview/foundation suite: 24 tests, 161 assertions, all pass. It covers flag defaults, environment/raw-peer restrictions and spoofed forwarded headers, HTML/Inertia boot, all 17 sections, unknown pages, denied mutations, database-backed session isolation, no cookies, no DB/HTTP or migration registration, disabled SSR/DevTools and unchanged mobile/liveness behavior. Strict dashboard TypeScript and production asset build pass. Full backend and contract checks are coordinated at the final interface boundary rather than repeated after each UI slice.
+
+Public npm audit compared the original committed package lock in a separate temporary directory with the UI lock. Both report the same 20 vulnerable package names and severity totals: 11 moderate, 7 high and 2 critical. These belong to the preexisting contract development toolchain (`@redocly/cli` and its telemetry/respect/form-data/js-yaml/chokidar dependencies, plus ajv/yaml). No newly introduced UI/runtime package appears in that report. This records existing findings rather than claiming a clean dependency audit or applying unrelated `audit fix` upgrades. Follow-up remediation remains pending and must preserve the published contract/tooling validation.
+
+TDD is off for this session; ordinary functional verification remains required. RDD is disabled/unmanaged. Engram mirroring is pending and non-blocking. No deployment, database/provider execution, Dispatch/mobile/WhatsApp changes or remote publication is part of this runtime unit.

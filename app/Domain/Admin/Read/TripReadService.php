@@ -9,24 +9,7 @@ final class TripReadService
 {
     public function page(ReadFilters $filters): array
     {
-        $query = $this->query();
-        if ($filters->search !== '') {
-            $query->where(function (Builder $query) use ($filters) {
-                $search = '%'.$filters->search.'%';
-                $query->where('trip_number', 'like', $search)->orWhere('client_name', 'like', $search)
-                    ->orWhere('client_email', 'like', $search)->orWhere('client_phone', 'like', $search)
-                    ->orWhere('pickup_address', 'like', $search)->orWhere('dropoff_address', 'like', $search);
-            });
-        }
-        if ($filters->from !== null) {
-            $query->whereBetween('date', [$filters->from, $filters->to]);
-        }
-        if ($filters->status !== null) {
-            $query->where('current_status', $filters->status);
-        }
-        if ($filters->source !== null) {
-            $query->where('created_via', $filters->source);
-        }
+        $query = TripReadScope::apply($this->query(), $filters);
         $page = $query->orderByDesc('date')->orderByDesc('pickup_time')->orderByDesc('id')
             ->paginate($filters->perPage, ['*'], 'page', $filters->page);
 
@@ -42,6 +25,24 @@ final class TripReadService
         $row = $this->query()->where('id', $id)->first();
 
         return $row === null ? null : TripProjection::fromRow($row);
+    }
+
+    public function recent(ReadFilters $filters): array
+    {
+        $rows = TripReadScope::apply($this->query(), $filters)
+            ->orderByDesc('date')->orderByDesc('pickup_time')->orderByDesc('id')->limit(5)->get();
+
+        return $rows->map(TripProjection::fromRow(...))->all();
+    }
+
+    public function upcoming(ReadFilters $filters, string $serviceToday): array
+    {
+        $future = ReadFilters::trips(array_replace($filters->toArray(), ['from' => null, 'to' => null]));
+        $rows = TripReadScope::apply($this->query(), $future)->where('date', '>=', $serviceToday)
+            ->whereNotIn('current_status', TripStatusLabels::FINISHED)
+            ->orderBy('date')->orderBy('pickup_time')->orderBy('id')->limit(5)->get();
+
+        return $rows->map(TripProjection::fromRow(...))->all();
     }
 
     private function query(): Builder

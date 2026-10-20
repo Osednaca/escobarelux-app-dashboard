@@ -4,6 +4,8 @@ namespace App\Domain\Admin\Read;
 
 final class TripStatusLabels
 {
+    public const FINISHED = ['trip_complete', 'document_uploaded'];
+
     public const VALUES = [
         'scheduled' => 'Programado',
         'on_my_way' => 'En camino',

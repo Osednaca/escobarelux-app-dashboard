@@ -69,6 +69,8 @@ final class IsolatedRuntime
         });
 
         $app->make(Kernel::class)->bootstrap();
+        // Test-only stores; production sessions/limiting always use host-local files.
+        $app['config']->set(['session.driver' => 'array', 'cache.limiter' => 'array']);
 
         return $app;
     }

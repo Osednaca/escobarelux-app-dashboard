@@ -1,7 +1,8 @@
 <?php
 
 return [
-    'driver' => env('SESSION_DRIVER', 'file'),
+    // Never inherit Dispatch's database session store from a copied environment.
+    'driver' => 'file',
     'lifetime' => 120,
     'expire_on_close' => false,
     'encrypt' => false,

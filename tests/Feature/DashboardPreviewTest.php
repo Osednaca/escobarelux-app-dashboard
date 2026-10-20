@@ -14,8 +14,7 @@ final class DashboardPreviewTest extends TestCase
     {
         $this->assertFalse(config('dashboard.preview_enabled'));
         $this->withServerVariables(['REMOTE_ADDR' => '127.0.0.1']);
-        $this->get('/admin')->assertNotFound();
-        $this->get('/')->assertNotFound();
+        $this->get('/preview/admin')->assertNotFound();
         $this->assertIsolated();
     }
 
@@ -36,15 +35,14 @@ final class DashboardPreviewTest extends TestCase
     {
         $this->enable($environment, $peer);
         $this->withHeaders(['X-Forwarded-For' => '127.0.0.1', 'Forwarded' => 'for="::1"']);
-        $this->get('/admin')->assertNotFound();
-        $this->get('/')->assertNotFound();
+        $this->get('/preview/admin')->assertNotFound();
         $this->assertIsolated();
     }
 
     public function test_inertia_preview_exposes_only_section_and_synthetic_context(): void
     {
         $this->enable('testing', '127.0.0.1');
-        $response = $this->withHeaders(['X-Inertia' => 'true'])->get('/admin/customers');
+        $response = $this->withHeaders(['X-Inertia' => 'true'])->get('/preview/admin/customers');
         $response->assertOk()->assertHeader('X-Inertia', 'true');
         $response->assertJsonPath('component', 'Admin/Dashboard');
         $response->assertJsonPath('props.section', 'customers');
@@ -61,12 +59,11 @@ final class DashboardPreviewTest extends TestCase
     {
         $this->enable('local', '::1');
         $this->withoutVite();
-        $this->get('/admin')->assertOk()
+        $this->get('/preview/admin')->assertOk()
             ->assertSee('<html lang="es">', false)
             ->assertSee('data-page="app"', false)
             ->assertSee('<div id="app"></div>', false)
             ->assertSee('Admin\\/Dashboard', false);
-        $this->get('/')->assertRedirect('/admin');
         $this->assertIsolated();
     }
 
@@ -75,12 +72,12 @@ final class DashboardPreviewTest extends TestCase
         $this->enable('testing', '127.0.0.1');
         $this->withHeaders(['X-Inertia' => 'true']);
         foreach (config('dashboard.sections') as $section) {
-            $this->get('/admin/'.$section)->assertOk()->assertJsonPath('props.section', $section);
+            $this->get('/preview/admin/'.$section)->assertOk()->assertJsonPath('props.section', $section);
         }
-        $this->get('/admin/not-a-section')->assertNotFound();
-        $this->get('/admin/customers/1')->assertNotFound();
+        $this->get('/preview/admin/not-a-section')->assertNotFound();
+        $this->get('/preview/admin/customers/1')->assertNotFound();
         foreach (['POST', 'PUT', 'PATCH', 'DELETE'] as $method) {
-            $this->call($method, '/admin/customers')->assertStatus(405);
+            $this->call($method, '/preview/admin/customers')->assertStatus(405);
         }
         $this->get('/_inertia/devtools/entries')->assertNotFound();
         $this->getJson('/api/v1/configuration')->assertNotFound();
@@ -93,7 +90,7 @@ final class DashboardPreviewTest extends TestCase
     {
         $this->enable('testing', '127.0.0.1');
         config(['session.driver' => 'database']);
-        $this->withHeaders(['X-Inertia' => 'true'])->get('/admin/trips')->assertOk();
+        $this->withHeaders(['X-Inertia' => 'true'])->get('/preview/admin/trips')->assertOk();
         $this->assertSame('database', config('session.driver'));
         $this->assertIsolated();
     }
@@ -103,7 +100,7 @@ final class DashboardPreviewTest extends TestCase
         config(['dashboard.preview_enabled' => true]);
         $this->app->instance('env', $environment);
         $this->withServerVariables(['REMOTE_ADDR' => $peer]);
-        $version = app(HandleInertiaRequests::class)->version(Request::create('/admin'));
+        $version = app(HandleInertiaRequests::class)->version(Request::create('/preview/admin'));
         $this->withHeaders(['X-Inertia-Version' => $version ?? '']);
     }
 

@@ -1,8 +1,11 @@
 import '../css/app.css';
-import { createInertiaApp } from '@inertiajs/react';
+import { createInertiaApp, http } from '@inertiajs/react';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import { createRoot } from 'react-dom/client';
 import type { ComponentType } from 'react';
+
+// Cookies are shared across ports: never read or overwrite Dispatch's XSRF cookie.
+http.setClient({ xsrfCookieName: 'escobarelux_dashboard_xsrf', xsrfHeaderName: 'X-XSRF-TOKEN' });
 
 void createInertiaApp({
   title: (title) => `${title} · Escobare Lux`,

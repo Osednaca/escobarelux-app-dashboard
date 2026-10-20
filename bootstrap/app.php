@@ -1,6 +1,12 @@
 <?php
 
+use App\Auth\CoreAuthenticationUnavailable;
+use App\Http\Middleware\DashboardCsrfToken;
 use Illuminate\Foundation\Application;
+use Illuminate\Foundation\Configuration\Exceptions;
+use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
+use Illuminate\Http\Request;
 
 $app = Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -10,8 +16,18 @@ $app = Application::configure(basePath: dirname(__DIR__))
         health: '/up',
         apiPrefix: 'api/v1',
     )
-    ->withMiddleware()
-    ->withExceptions()
+    ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->web(replace: [ValidateCsrfToken::class => DashboardCsrfToken::class]);
+        $middleware->redirectGuestsTo(fn () => route('dashboard.login'));
+        $middleware->redirectUsersTo(fn () => route('dashboard.home'));
+    })
+    ->withExceptions(function (Exceptions $exceptions): void {
+        $exceptions->dontReport(CoreAuthenticationUnavailable::class);
+        $exceptions->render(function (CoreAuthenticationUnavailable $exception, Request $request) {
+            return response($exception->getMessage(), 503)
+                ->header('Cache-Control', 'no-store, private');
+        });
+    })
     ->create();
 
 $app->dontMergeFrameworkConfiguration();

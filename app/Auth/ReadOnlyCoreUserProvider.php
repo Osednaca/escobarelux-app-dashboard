@@ -8,6 +8,7 @@ use Illuminate\Contracts\Hashing\Hasher;
 use Illuminate\Database\ConnectionResolverInterface;
 use Illuminate\Database\Query\Builder;
 use LogicException;
+use PDOException;
 use RuntimeException;
 use stdClass;
 
@@ -22,7 +23,11 @@ final readonly class ReadOnlyCoreUserProvider implements UserProvider
             return null;
         }
 
-        return $this->identity($this->users()->where('id', $identifier)->first());
+        try {
+            return $this->identity($this->users()->where('id', $identifier)->first());
+        } catch (PDOException) {
+            throw new CoreAuthenticationUnavailable;
+        }
     }
 
     public function retrieveByCredentials(#[\SensitiveParameter] array $credentials): ?CoreUser
@@ -34,7 +39,12 @@ final readonly class ReadOnlyCoreUserProvider implements UserProvider
         }
 
         // Whitelist selectors rather than accepting arbitrary columns or closures.
-        return $this->identity($this->users()->where('email', trim($email))->first());
+        try {
+            return $this->identity($this->users()->where('email', trim($email))->first());
+        } catch (PDOException) {
+            // No previous SQL exception: its bindings can contain account PII.
+            throw new CoreAuthenticationUnavailable;
+        }
     }
 
     public function validateCredentials(Authenticatable $user, #[\SensitiveParameter] array $credentials): bool

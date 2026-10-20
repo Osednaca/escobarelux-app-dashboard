@@ -1,9 +1,8 @@
 <?php
 
-// Account guards/providers will use the shared Core identity in a later unit.
 return [
-    'defaults' => ['guard' => null, 'passwords' => null],
-    'guards' => [],
-    'providers' => [],
+    'defaults' => ['guard' => 'dashboard', 'passwords' => null],
+    'guards' => ['dashboard' => ['driver' => 'session', 'provider' => 'core_users']],
+    'providers' => ['core_users' => ['driver' => 'core-readonly']],
     'passwords' => [],
 ];

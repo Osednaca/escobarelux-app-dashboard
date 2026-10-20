@@ -1,6 +1,9 @@
 <?php
 
+use App\Http\Controllers\AdminDashboardController;
+use App\Http\Controllers\AdminSessionController;
 use App\Http\Controllers\DashboardPreviewController;
+use App\Http\Middleware\HandleAdminInertiaRequests;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\RequireDashboardPreview;
 use Illuminate\Support\Facades\Route;
@@ -9,8 +12,20 @@ use Illuminate\Support\Facades\Route;
 Route::withoutMiddleware('web')
     ->middleware(RequireDashboardPreview::class)
     ->group(function () {
-        Route::get('/', fn () => redirect('/admin'))->name('dashboard.preview.entry');
-        Route::get('/admin/{section?}', DashboardPreviewController::class)
+        Route::get('/preview/admin/{section?}', DashboardPreviewController::class)
             ->middleware(HandleInertiaRequests::class)
             ->name('dashboard.preview');
     });
+
+Route::middleware(HandleAdminInertiaRequests::class)->group(function () {
+    Route::middleware('guest:dashboard')->group(function () {
+        Route::get('/admin/login', [AdminSessionController::class, 'create'])->name('dashboard.login');
+        Route::post('/admin/login', [AdminSessionController::class, 'store'])->name('dashboard.login.store');
+    });
+
+    Route::middleware(['auth:dashboard', 'can:access-dashboard'])->group(function () {
+        Route::get('/', fn () => redirect()->route('dashboard.home'))->name('dashboard.entry');
+        Route::post('/admin/logout', [AdminSessionController::class, 'destroy'])->name('dashboard.logout');
+        Route::get('/admin/{section?}', AdminDashboardController::class)->name('dashboard.home');
+    });
+});

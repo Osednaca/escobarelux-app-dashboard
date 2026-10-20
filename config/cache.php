@@ -2,6 +2,7 @@
 
 return [
     'default' => env('CACHE_STORE', 'file'),
+    'limiter' => 'file',
     'prefix' => 'escobarelux_customer_cache_',
     'stores' => [
         'array' => ['driver' => 'array', 'serialize' => false],

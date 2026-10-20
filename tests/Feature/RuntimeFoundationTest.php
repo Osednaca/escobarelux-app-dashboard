@@ -28,22 +28,22 @@ final class RuntimeFoundationTest extends TestCase
     {
         $this->getJson('/api/v1/configuration')->assertNotFound();
         $this->postJson('/api/v1/trips', ['quote_id' => 'synthetic'])->assertNotFound();
-        $this->get('/')->assertNotFound();
+        $this->get('/')->assertRedirect('/admin/login');
 
         $this->assertSame(0, $this->app['db']->attempts);
     }
 
-    public function test_console_route_listing_contains_only_liveness_and_gated_preview(): void
+    public function test_console_route_listing_contains_only_liveness_preview_and_protected_host_routes(): void
     {
         $output = new BufferedOutput;
         $result = $this->app->make(Kernel::class)->call('route:list', ['--json' => true], $output);
         $routes = json_decode($output->fetch(), true, flags: JSON_THROW_ON_ERROR);
 
         $this->assertSame(0, $result);
-        $this->assertSame(['/', 'admin/{section?}', 'up'], array_column($routes, 'uri'));
+        $this->assertSame(['/', 'admin/login', 'admin/login', 'admin/logout', 'admin/{section?}', 'preview/admin/{section?}', 'up'], array_column($routes, 'uri'));
         $this->assertSame('GET|HEAD', $routes[0]['method']);
         $this->assertSame('GET|HEAD', $routes[1]['method']);
-        $this->assertContains(RequireDashboardPreview::class, $routes[1]['middleware']);
+        $this->assertContains(RequireDashboardPreview::class, $routes[5]['middleware']);
         $this->assertSame(0, $this->app['db']->attempts);
     }
 
@@ -52,7 +52,7 @@ final class RuntimeFoundationTest extends TestCase
         $this->assertSame('mysql', config('database.default'));
         $this->assertSame(['mysql'], array_keys(config('database.connections')));
         $this->assertEmpty(config('database.connections.mysql.database'));
-        $this->assertSame([], config('auth.providers'));
+        $this->assertSame(['core_users' => ['driver' => 'core-readonly']], config('auth.providers'));
         $this->assertSame([], $this->app->make('migrator')->paths());
         $this->assertDirectoryDoesNotExist(base_path('database'));
         $this->assertFileDoesNotExist(base_path('app/Models/User.php'));

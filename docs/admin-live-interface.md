@@ -29,3 +29,13 @@ Customer profiles may have no authenticated account or linked trip. Empty Custom
 At this dependent boundary, the live dispatcher includes Customer and Trip screens only. Summary/reports/configuration screens and protected controller wiring are subsequent units; no browser result is inferred from static compilation.
 
 Observed Customer/Trip snapshot: strict TypeScript and Vite passed, 2,466 modules in 4.02 seconds. Indexed source tree `d007022d89df79346258060e4bcda3523bb2bea9` contains only this unit and its committed prerequisites; later summary/configuration files are absent. Receipt changes are documentation only.
+
+## Activity, reports and availability
+
+Overview uses server-projected metrics/status counts and bounded recent/upcoming lists. Its service-date range applies to trip activity and recorded amounts; Clientes persistentes is a global profile count. Próximos viajes begins today independently of that retrospective range. No trip list implies Moovs confirmation. The amount report groups saved payment states and includes pending/unpaid records; it is explicitly not collected revenue or bank reconciliation.
+
+Reports offer trips, persistent customers and recorded amounts. Each selector submits to the server; embedded list filtering and pagination retain the selector. Integrations display disabled states and actual prerequisites, with Moovs awaiting API documentation. Support settings are read-only nullable Core configuration. Other modules show their server-provided unavailability reason, with no preview fallback, sample forms or invented totals.
+
+All live React screens are present at this boundary. Their protected server wiring and final browser checks are subsequent integration work; the preview remains a separate local-only design surface.
+
+Observed complete live-screen snapshot: strict TypeScript and Vite passed, 2,470 modules in 4.20 seconds, with source tree `98a9f74643616014bc8fb3527429e76f2a96820a`. All three UI work-unit snapshots use Node 22.22.3 and preserve the running application's build. Protected HTTP wiring, browser behavior and production concurrency are separate checks and remain unclaimed here.

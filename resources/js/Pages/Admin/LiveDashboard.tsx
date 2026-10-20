@@ -5,6 +5,12 @@ import { PageHeader } from "../../dashboard/primitives";
 import { sectionTitle } from "../../dashboard/navigation";
 import Customers from "../../dashboard/live/Customers";
 import Trips from "../../dashboard/live/Trips";
+import Overview from "../../dashboard/live/Overview";
+import Reports from "../../dashboard/live/Reports";
+import {
+  LiveIntegrations,
+  LiveSettings,
+} from "../../dashboard/live/Configuration";
 import type { Administrator, LiveData } from "../../dashboard/live/types";
 
 type LiveDashboardProps = {
@@ -26,24 +32,27 @@ export default function LiveDashboard({
           <Customers data={data} />
         ) : data.kind === "trips" ? (
           <Trips data={data} />
+        ) : data.kind === "overview" ? (
+          <Overview data={data} />
+        ) : data.kind === "reports" ? (
+          <Reports data={data} />
+        ) : data.kind === "integrations" ? (
+          <LiveIntegrations data={data} />
+        ) : data.kind === "settings" ? (
+          <LiveSettings data={data} />
         ) : (
           <>
             <PageHeader
               eyebrow="CUSTOMER EXPERIENCE"
-              title={
-                data.kind === "unavailable"
-                  ? (data.title ?? sectionTitle(section))
-                  : sectionTitle(section)
-              }
+              title={data.title ?? sectionTitle(section)}
               description="Una experiencia conectada con tu negocio."
             />
             <section className="panel live-unavailable">
               <Clock3 size={30} strokeWidth={1.2} aria-hidden="true" />
               <h2>Disponible próximamente</h2>
               <p>
-                {data.kind === "unavailable" && data.reason
-                  ? data.reason
-                  : "Este módulo todavía no está conectado. Aquí aparecerá la información real cuando esté disponible."}
+                {data.reason ??
+                  "Este módulo todavía no está conectado. Aquí aparecerá la información real cuando esté disponible."}
               </p>
             </section>
           </>

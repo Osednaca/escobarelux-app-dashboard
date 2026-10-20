@@ -39,7 +39,7 @@ final class DashboardSessionTest extends CustomerSqlTestCase
         $this->login()->assertRedirect('/admin');
         $this->assertNotSame($oldSession, session()->getId());
         $this->assertAuthenticatedAs(Auth::guard('dashboard')->user(), 'dashboard');
-        $this->get('/admin')->assertOk()->assertSee('Synthetic administrator');
+        $this->get('/admin/integrations')->assertOk()->assertSee('Synthetic administrator');
         $this->get('/admin/login')->assertRedirect('/admin');
 
         $signedInSession = session()->getId();
@@ -98,7 +98,7 @@ final class DashboardSessionTest extends CustomerSqlTestCase
 
         $this->sql->table('users')->where('id', 41)->update(['role' => 'admin']);
         Auth::forgetGuards();
-        $this->get('/admin')->assertOk();
+        $this->get('/admin/integrations')->assertOk();
         $this->sql->table('users')->where('id', 41)->delete();
         Auth::forgetGuards();
         $this->get('/admin')->assertRedirect('/admin/login');

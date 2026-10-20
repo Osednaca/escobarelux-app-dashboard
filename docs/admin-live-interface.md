@@ -19,3 +19,13 @@ Server-side session/role/CSRF and projection tests are separate from these front
 The live-record screens and controller wiring are delivered in subsequent dependent work units. This initial shell boundary does not claim live business queries are already exposed.
 
 Observed shell snapshot: strict TypeScript and production build passed with Node 22.22.3, 2,461 modules in 2.06 seconds. The checked indexed source tree was `feba4e3e74c8af4b1914a09fbf78e075312543f4`; adding these receipts changes documentation only. Controller exposure and assembled browser verification remain pending.
+
+## Customer and trip records
+
+Live tables consume explicit administrator projections, never sample-data imports or raw Eloquent serialization. Search, trip source/status/service dates, page size and pagination issue GET requests to the server. Reports can reuse these tables while preserving their `report` query selector. Invalid filters display server validation errors; lookup limits and authorization remain server responsibilities.
+
+Customer profiles may have no authenticated account or linked trip. Empty Customers never reconstruct identities from old reservation contacts. Trip detail shows that reservation's contact snapshot, raw operational/payment state, recorded fare/tip/total and nullable Moovs reference. Date-only service days retain their Los Angeles calendar day. These read-only views offer no customer merges, operational edits or payment confirmation.
+
+At this dependent boundary, the live dispatcher includes Customer and Trip screens only. Summary/reports/configuration screens and protected controller wiring are subsequent units; no browser result is inferred from static compilation.
+
+Observed Customer/Trip snapshot: strict TypeScript and Vite passed, 2,466 modules in 4.02 seconds. Indexed source tree `d007022d89df79346258060e4bcda3523bb2bea9` contains only this unit and its committed prerequisites; later summary/configuration files are absent. Receipt changes are documentation only.

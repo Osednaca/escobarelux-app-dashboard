@@ -1,0 +1,143 @@
+export type { Administrator } from "./identity";
+
+export type ReadFilters = {
+  q: string;
+  from: string | null;
+  to: string | null;
+  status: string | null;
+  source: string | null;
+};
+
+export type PageMeta = {
+  page: number;
+  perPage: number;
+  total: number;
+  lastPage: number;
+};
+
+export type CustomerRecord = {
+  id: string;
+  name: string;
+  email: string | null;
+  phone: string | null;
+  preferredLanguage: string;
+  source: string | null;
+  hasAccount: boolean;
+  lastTripAt: string | null;
+  tripCount: number;
+  recordedTotalMinor: number;
+  lastServiceDate: string | null;
+};
+
+export type TripRecord = {
+  id: string;
+  tripNumber: string | null;
+  customerId: string | null;
+  clientName: string;
+  clientEmail: string | null;
+  clientPhone: string | null;
+  serviceDate: string;
+  pickupTime: string | null;
+  dropoffTime: string | null;
+  scheduledAt: string | null;
+  endedAt: string | null;
+  pickupAddress: string | null;
+  dropoffAddress: string | null;
+  service: string | null;
+  currentStatus: string;
+  statusLabel: string;
+  assignmentStatus: string;
+  source: string;
+  paymentStatus: string;
+  paymentMethod: string;
+  paymentRecipient: string | null;
+  baseFareMinor: number;
+  tipMinor: number;
+  totalMinor: number;
+  currency: "USD";
+  moovsReservationId: string | null;
+};
+
+export type CustomerPage = {
+  kind: "customers";
+  items: CustomerRecord[];
+  pagination: PageMeta;
+  filters: ReadFilters;
+};
+
+export type TripPage = {
+  kind: "trips";
+  items: TripRecord[];
+  pagination: PageMeta;
+  filters: ReadFilters;
+};
+
+export type UnavailablePage = {
+  kind: "unavailable";
+  title?: string;
+  reason?: string;
+};
+
+export type OverviewPage = {
+  kind: "overview";
+  filters: ReadFilters;
+  summary: {
+    tripCount: number;
+    customerCount: number;
+    unlinkedTripCount: number;
+    completedTripCount: number;
+    recordedTotalMinor: number;
+    currency: "USD";
+  };
+  statuses: { value: string; label: string; count: number }[];
+  recentTrips: TripRecord[];
+  upcomingTrips: TripRecord[];
+};
+
+export type AmountsPage = {
+  kind: "amounts";
+  items: {
+    paymentStatus: string;
+    tripCount: number;
+    recordedTotalMinor: number;
+  }[];
+  filters: ReadFilters;
+  currency: "USD";
+};
+
+export type ReportsPage = {
+  kind: "reports";
+  report: "trips" | "customers" | "amounts";
+  result: TripPage | CustomerPage | AmountsPage;
+};
+
+export type IntegrationsPage = {
+  kind: "integrations";
+  items: {
+    id: "moovs" | "stripe" | "firebase" | "social";
+    name: string;
+    label: string;
+    status: "documentation_pending" | "not_implemented";
+    description: string;
+    requirements: string[];
+  }[];
+};
+
+export type SettingsPage = {
+  kind: "settings";
+  configured: boolean;
+  support: {
+    phone: string | null;
+    templateEn: string | null;
+    templateEs: string | null;
+  };
+};
+
+export type LiveData =
+  | CustomerPage
+  | TripPage
+  | OverviewPage
+  | ReportsPage
+  | IntegrationsPage
+  | SettingsPage
+  | UnavailablePage;

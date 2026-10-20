@@ -126,11 +126,13 @@ export function Dialog({
   children,
   onClose,
   wide = false,
+  eyebrow = "Datos de ejemplo",
 }: {
   title: string;
   children: ReactNode;
   onClose: () => void;
   wide?: boolean;
+  eyebrow?: string;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
@@ -161,7 +163,7 @@ export function Dialog({
     >
       <div className="dialog-heading">
         <div>
-          <p className="eyebrow">Datos de ejemplo</p>
+          <p className="eyebrow">{eyebrow}</p>
           <h2 id={titleId}>{title}</h2>
         </div>
         <Button variant="ghost" onClick={onClose} aria-label="Cerrar diálogo">
@@ -254,11 +256,13 @@ export function Pagination({
 
 export function MetricStrip({
   items,
+  label = "Métricas de ejemplo",
 }: {
   items: { label: string; value: string; detail: string }[];
+  label?: string;
 }) {
   return (
-    <section className="metric-strip" aria-label="Métricas de ejemplo">
+    <section className="metric-strip" aria-label={label}>
       {items.map((item) => (
         <div className="metric" key={item.label}>
           <span className="metric-label">{item.label}</span>

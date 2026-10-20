@@ -10,12 +10,15 @@ import Operations from "../../dashboard/Operations";
 import { sectionTitle } from "../../dashboard/navigation";
 import type { Preview } from "../../dashboard/types";
 
-type DashboardProps = { section: string; preview: Preview };
+type DashboardProps = { section: string; preview: Preview; basePath?: string };
 
-export default function Dashboard({ section }: DashboardProps) {
+export default function Dashboard({
+  section,
+  basePath = "/preview/admin",
+}: DashboardProps) {
   const page =
     section === "overview" ? (
-      <Overview />
+      <Overview basePath={basePath} />
     ) : section === "customers" ? (
       <Customers />
     ) : section === "trips" ? (
@@ -37,7 +40,7 @@ export default function Dashboard({ section }: DashboardProps) {
       <Operations key={section} section={section} />
     );
   return (
-    <Shell section={section}>
+    <Shell section={section} basePath={basePath}>
       <Head title={sectionTitle(section)} />
       {page}
     </Shell>

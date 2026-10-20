@@ -64,7 +64,11 @@ export function RevenueChart({
   );
 }
 
-export default function Overview() {
+export default function Overview({
+  basePath = "/preview/admin",
+}: {
+  basePath?: string;
+}) {
   const [period, setPeriod] = useState("Últimos 30 días");
   const weekly = period === "Últimos 7 días";
   return (
@@ -153,7 +157,7 @@ export default function Overview() {
               <span>Satisfacción ilustrativa</span>
             </div>
           </div>
-          <Link href="/admin/loyalty-tiers">
+          <Link href={`${basePath}/loyalty-tiers`}>
             Explorar fidelidad <ArrowRight size={16} />
           </Link>
         </section>
@@ -165,7 +169,7 @@ export default function Overview() {
               <p className="eyebrow">EN EL HORIZONTE</p>
               <h2>Próximas reservas</h2>
             </div>
-            <Link className="text-link" href="/admin/trips">
+            <Link className="text-link" href={`${basePath}/trips`}>
               Ver todas <ArrowRight size={14} />
             </Link>
           </div>
@@ -174,7 +178,7 @@ export default function Overview() {
               .filter((trip) => trip.status !== "Completado")
               .map((trip) => (
                 <Link
-                  href="/admin/trips"
+                  href={`${basePath}/trips`}
                   className="reservation-row"
                   key={trip.id}
                 >
@@ -202,7 +206,7 @@ export default function Overview() {
               <p className="eyebrow">RELACIONES QUE IMPORTAN</p>
               <h2>Clientes destacados</h2>
             </div>
-            <Link className="text-link" href="/admin/customers">
+            <Link className="text-link" href={`${basePath}/customers`}>
               <ArrowUpRight size={17} />
               <span className="sr-only">Ver clientes</span>
             </Link>
@@ -210,7 +214,7 @@ export default function Overview() {
           <div className="customer-highlights">
             {[customers[4], customers[0], customers[6]].map((customer) => (
               <Link
-                href="/admin/customers"
+                href={`${basePath}/customers`}
                 className="highlight-row"
                 key={customer.id}
               >

@@ -1,25 +1,34 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Link } from "@inertiajs/react";
+import { Link, router } from "@inertiajs/react";
 import {
   ArrowUpRight,
   ChevronDown,
   Menu,
   PanelLeftClose,
   Sparkles,
+  LogOut,
   X,
 } from "lucide-react";
 import { navigation, sectionTitle } from "./navigation";
 import { Button } from "./primitives";
+import type { Administrator } from "./live/identity";
 
 export default function Shell({
   section,
   children,
+  mode = "preview",
+  authUser,
+  basePath = "/preview/admin",
 }: {
   section: string;
   children: ReactNode;
+  mode?: "preview" | "live";
+  authUser?: Administrator;
+  basePath?: string;
 }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobile, setMobile] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
   const navRef = useRef<HTMLElement>(null);
   const menuRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -131,7 +140,7 @@ export default function Shell({
                       {item.children.map((child) => (
                         <Link
                           key={child.section}
-                          href={`/admin/${child.section}`}
+                          href={`${basePath}/${child.section}`}
                           className={`nav-child ${section === child.section ? "active" : ""}`}
                           aria-current={
                             section === child.section ? "page" : undefined
@@ -146,7 +155,7 @@ export default function Shell({
                 </>
               ) : (
                 <Link
-                  href={`/admin/${item.section}`}
+                  href={`${basePath}/${item.section}`}
                   className={`nav-link ${section === item.section ? "active" : ""}`}
                   aria-current={section === item.section ? "page" : undefined}
                   onClick={() => setMobileOpen(false)}
@@ -162,8 +171,12 @@ export default function Shell({
         <div className="sidebar-footer">
           <Sparkles size={17} strokeWidth={1.3} />
           <div>
-            <strong>Diseño del panel</strong>
-            <span>Vista previa local</span>
+            <strong>
+              {mode === "live" ? "Experiencia del cliente" : "Diseño del panel"}
+            </strong>
+            <span>
+              {mode === "live" ? "Administración" : "Vista previa local"}
+            </span>
           </div>
           <PanelLeftClose size={16} className="footer-icon" />
         </div>
@@ -184,10 +197,37 @@ export default function Shell({
             <span className="breadcrumb-separator">/</span>
             <strong>{sectionTitle(section)}</strong>
           </div>
-          <div className="preview-badge">
-            <span /> Vista previa{" "}
-            <span className="preview-text">· Datos de ejemplo</span>
-          </div>
+          {mode === "preview" ? (
+            <div className="preview-badge">
+              <span /> Vista previa{" "}
+              <span className="preview-text">· Datos de ejemplo</span>
+            </div>
+          ) : (
+            <div className="live-account">
+              <span className="live-data-badge">Datos reales</span>
+              <span className="live-account-name" title={authUser?.name}>
+                {authUser?.name}
+              </span>
+              <Button
+                variant="ghost"
+                disabled={loggingOut}
+                aria-label="Cerrar sesión"
+                onClick={() =>
+                  router.post(
+                    "/admin/logout",
+                    {},
+                    {
+                      onStart: () => setLoggingOut(true),
+                      onFinish: () => setLoggingOut(false),
+                    },
+                  )
+                }
+              >
+                <LogOut size={16} />{" "}
+                <span className="live-logout-text">Salir</span>
+              </Button>
+            </div>
+          )}
         </div>
         <main id="main-content">{children}</main>
         <footer className="workspace-footer">

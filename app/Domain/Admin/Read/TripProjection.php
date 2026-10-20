@@ -1,0 +1,38 @@
+<?php
+
+namespace App\Domain\Admin\Read;
+
+final class TripProjection
+{
+    public static function fromRow(object $row): array
+    {
+        return [
+            'id' => (string) $row->id,
+            'tripNumber' => $row->trip_number,
+            'customerId' => $row->customer_id === null ? null : (string) $row->customer_id,
+            'clientName' => $row->client_name,
+            'clientEmail' => $row->client_email,
+            'clientPhone' => $row->client_phone,
+            'serviceDate' => $row->date,
+            'pickupTime' => $row->pickup_time === null ? null : substr($row->pickup_time, 0, 5),
+            'dropoffTime' => $row->dropoff_time === null ? null : substr($row->dropoff_time, 0, 5),
+            'scheduledAt' => CoreReadValues::utc($row->scheduled_at),
+            'endedAt' => CoreReadValues::utc($row->ended_at),
+            'pickupAddress' => $row->pickup_address,
+            'dropoffAddress' => $row->dropoff_address,
+            'service' => $row->trip_type,
+            'currentStatus' => $row->current_status,
+            'statusLabel' => TripStatusLabels::label($row->current_status),
+            'assignmentStatus' => $row->assignment_status,
+            'source' => $row->created_via,
+            'paymentStatus' => $row->payment_status,
+            'paymentMethod' => $row->payment_method,
+            'paymentRecipient' => $row->payment_recipient,
+            'baseFareMinor' => MinorMoney::fromDecimal($row->base_fare_decimal),
+            'tipMinor' => MinorMoney::fromDecimal($row->tip_decimal),
+            'totalMinor' => MinorMoney::fromDecimal($row->total_decimal),
+            'currency' => 'USD',
+            'moovsReservationId' => $row->moovs_reservation_id,
+        ];
+    }
+}

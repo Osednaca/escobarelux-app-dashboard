@@ -32,6 +32,11 @@ if (result.errors.length) {
 console.log(`Contract validation PASS: ${JSON.stringify(result.stats)}`);
 
 const mutations = [
+  ['manual request missing idempotency', /Idempotency-Key missing/, (d) => { d.paths['/trips/requests'].post.parameters = []; }],
+  ['manual request forged price', /additional properties/, (_, f) => { f.fixtures.find(item => item.operation_id === 'requestManualTrip' && item.direction === 'request').value.total = 1; }],
+  ['manual confirmation without quote', /requires administrator quotation/, (_, f) => { f.fixtures.find(item => item.variant === 'manual_confirmed').value.data.quoted_total = null; }],
+  ['manual confirmation without provenance', /requires Moovs reference/, (_, f) => { f.fixtures.find(item => item.variant === 'manual_confirmed').value.data.reservation_method = null; }],
+  ['pending manual request claiming price', /pending quote must remain unpriced/, (_, f) => { f.fixtures.find(item => item.operation_id === 'requestManualTrip' && item.direction === 'response').value.data.quoted_total = { amount_minor: 1, currency: 'USD' }; }],
   ['unresolved reference', /Unresolved reference/, (d) => { d.components.schemas.Trip.properties.status.$ref = '#/components/schemas/Missing'; }],
   ['external reference', /External\/unsupported reference/, (d) => { d.components.schemas.Trip.properties.status.$ref = 'https://invalid.example.test/schema'; }],
   ['non-planned endpoint', /delivery status/, (d) => { d.paths['/trips'].post['x-delivery-status'] = 'implemented'; }],

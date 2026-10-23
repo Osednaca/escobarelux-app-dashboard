@@ -4,7 +4,7 @@ import { isDeepStrictEqual } from 'node:util';
 
 const methods = new Set(['get', 'post', 'put', 'patch', 'delete', 'options', 'head', 'trace']);
 const pricingFields = ['subtotal', 'discounts', 'points_discount', 'membership_discount', 'fees', 'taxes', 'tip', 'total'];
-const idempotentOperations = new Set(['createPaymentPreparation', 'createTrip', 'requestTripCancellation', 'purchaseProduct', 'registerDevice', 'recordPopupImpression']);
+const idempotentOperations = new Set(['createPaymentPreparation', 'createTrip', 'requestManualTrip', 'requestTripCancellation', 'purchaseProduct', 'registerDevice', 'recordPopupImpression']);
 
 /** No remote reference resolution or provider calls. Every assertion runs on local artifacts. */
 export function validateContract(doc, manifest) {
@@ -83,8 +83,17 @@ export function validateContract(doc, manifest) {
       }
       if (node.reservation_state !== undefined && node.source !== undefined) {
         if (node.reservation_state === 'confirmed' && node.source === 'mobile_app') {
-          requireThat(typeof node.moovs_reservation_id === 'string' && node.moovs_reservation_id.length > 0, `${location}: confirmed mobile reservation requires Moovs reference.`);
+          if (node.reservation_method === 'manual_request') {
+            requireThat(Number.isSafeInteger(node.quoted_total?.amount_minor) && node.quoted_total.amount_minor > 0 && node.requested_vehicle != null, `${location}: confirmed manual reservation requires administrator quotation and requested vehicle.`);
+          } else {
+            requireThat(typeof node.moovs_reservation_id === 'string' && node.moovs_reservation_id.length > 0, `${location}: confirmed mobile reservation requires Moovs reference.`);
+          }
           requireThat(['paid', 'not_required', 'refunded', 'partially_refunded'].includes(node.payment_status), `${location}: confirmed mobile reservation cannot have pending/failed payment.`);
+        }
+        if (['pending_quote', 'pending_confirmation'].includes(node.reservation_state)) {
+          requireThat(node.reservation_method === 'manual_request' && node.status?.code === node.reservation_state && node.pricing === null && node.payment_status === 'not_required' && node.assigned_driver === null && node.assigned_vehicle === null, `${location}: manual pending request cannot claim confirmation, payment, allocation or calculated pricing.`);
+          requireThat(node.reservation_state !== 'pending_quote' || node.quoted_total === null, `${location}: pending quote must remain unpriced.`);
+          requireThat(node.reservation_state !== 'pending_confirmation' || node.quoted_total?.amount_minor > 0, `${location}: pending confirmation requires administrator quotation.`);
         }
         if (['processing', 'recovery_pending', 'failed'].includes(node.reservation_state)) {
           requireThat(!['in_progress', 'completed'].includes(node.status?.code), `${location}: unresolved/failed reservation cannot be operationally completed.`);

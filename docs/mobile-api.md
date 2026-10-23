@@ -1,10 +1,10 @@
-# ESCOBARE LUX mobile API contract v1.0.0
+# ESCOBARE LUX mobile API contract v1.1.0
 
 The React Native team can build against this contract now. The separately deployed Laravel customer API and customer administration dashboard will share a Core package with Dispatch and use the existing Core MySQL database. **Every endpoint in this release is planned, and every example is synthetic.** No backend endpoint, provider capability, production fare, capacity or membership product is claimed to exist yet.
 
 ## Start here
 
-1. Use [`../openapi.yaml`](../openapi.yaml) as the machine-readable source of truth: OpenAPI 3.1.0, contract version `1.0.0`, relative API base `/api/v1`.
+1. Use [`../openapi.yaml`](../openapi.yaml) as the machine-readable source of truth: OpenAPI 3.1.0, contract version `1.1.0`, relative API base `/api/v1`.
 2. Load [`fixtures/mobile-api.json`](fixtures/mobile-api.json) into your mock transport. Select fixtures by `operation_id`, `direction` and `variant`.
 3. Build loading, empty, error and pending flows before treating a reservation or purchase as confirmed. `getReservationOperation` has `processing`, `recovery_pending`, `confirmed`, `failed` and future-status fixtures.
 4. Use the operation/screen map below to implement screens independently. The `x-delivery-status` and `x-mobile-screens` annotations repeat this map in OpenAPI.
@@ -15,6 +15,18 @@ An origin such as `https://api.example.test` belongs in environment configuratio
 Freeze the mock clock at manifest `fixture_clock` (`2026-10-02T03:00:00Z`) when rendering relative time and quote expiry. Advance that clock intentionally for expiration/polling tests. Fixture timestamps are immutable; do not compare synthetic quote expiration against the real wall clock or substitute altered examples in the published manifest. This fixture clock is a UTC test instant, not the client's publication date.
 
 Never send fixture `client_secret` or any synthetic token to the real Stripe, Google, Apple or Firebase SDK. Mock payment SDK authorization and subsequent readiness polling together. `mock_enabled` configuration exists only inside the mock transport; production capability flags come from the real API and verified provider setup.
+
+## Manual requests pending administrator quotation (1.1)
+
+`POST /trips/requests` / `requestManualTrip` accepts `ManualTripRequest` only when `capabilities.manual_reservation_requests` is true. It requires authentication and Idempotency-Key. Body fields reuse the trip-detail subset of QuoteRequest: service_type, scheduled_at (UTC Z), timezone, pickup, dropoff, vehicle_option_id, passenger_count, carry_on_luggage, checked_luggage; optional stops, flight_number, notes (nullable, maximum 2000), and service_hours (required for hourly; forbidden for other services). Coupon, points, package, membership, customer, driver, source and payment identifiers are not accepted.
+
+HTTP 201 is a persisted canonical Trip request, never a confirmation. Initial reservation_state and status.code are pending_quote, pricing/quoted_total/assigned_driver/assigned_vehicle are null, payment_status is not_required, and reservation_method is manual_request. requested_vehicle is the catalog preference snapshot with existing nullable metadata; its available flag does not become a dispatch guarantee. This Trip is visible through normal owned list/detail operations and to administrators.
+
+An administrator supplies a positive quoted_total {amount_minor,currency}, moving to pending_confirmation, and explicitly confirms afterward. These transitions remain backend-authoritative. The quoted total is a direct operator amount; pricing remains null until a real breakdown exists. Do not invent taxes, fees, discounts or a zero fare. Manual confirmation does not assert Moovs or Stripe success. Automatic POST /trips retains its existing quote/payment/provider saga and capability flags.
+
+Retry the same account-scoped intent using the same key/body; conflicting reuse returns 409. After lost responses, replay rather than issue another request. Pending UI must explain quotation/confirmation by the administrator and show the canonical reference. Book Again starts a new intent. Unknown states on older readers use generic safe labels. Configuration may return 1.0.0 before activation and 1.1.0 after; the new client accepts both and defaults an absent capability to false. A new APK is required for older strict 1.0.0 clients.
+
+All examples remain synthetic; delivery annotations describe the published contract milestone, while docs/mobile-api-runtime.md records deployed readiness.
 
 ## Common wire rules
 
@@ -186,6 +198,7 @@ Every operation below is **planned**. Each has a `default` request and success f
 | `POST /coupons/validate` | `validateCoupon` | QuoteReview | `default` / 200 |
 | `POST /payments/preparations` | `createPaymentPreparation` | PaymentSheet | `default` / 201 |
 | `GET /payments/preparations/{preparation_id}` | `getPaymentPreparation` | PaymentSheet | `default` / 200 |
+| `POST /trips/requests` | `requestManualTrip` | Booking, VehicleSelection, BookingReview, BookingConfirmation, TripDetails | `default` / 201 |
 | `POST /trips` | `createTrip` | BookingConfirmation | `default` / 202 |
 | `GET /trips` | `listTrips` | UpcomingTrips, TripHistory | `default` / 200 |
 | `GET /trips/{trip_id}` | `getTrip` | TripDetails, Support | `default` / 200 |

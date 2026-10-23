@@ -384,6 +384,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/trips/requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Request a trip for administrator quotation
+         * @description Persists one owned canonical Trip in pending_quote without payment, allocation, automatic pricing or provider reservation. Requires manual_reservation_requests capability. Same account-scoped Idempotency-Key and payload replays original 201 response; different payload returns 409. Request success is not confirmation.
+         */
+        post: operations["requestManualTrip"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/trips": {
         parameters: {
             query?: never;
@@ -998,6 +1018,15 @@ export interface components {
             image_url: string | null;
         };
         Trip: {
+            /** @description Catalog preference snapshot, not allocation or availability guarantee. Absent or null on older trips. */
+            requested_vehicle?: components["schemas"]["VehicleOption"] | null;
+            /** @description Administrator supplied total; null until quotation. */
+            quoted_total?: components["schemas"]["ManualQuotedTotal"] | null;
+            /**
+             * @description Explicit backend provenance; null or absent on legacy trips. Never infer manual confirmation from source.
+             * @enum {string|null}
+             */
+            reservation_method?: "automatic" | "manual_request" | null;
             /** @description Opaque identifier. Never parse or coerce to a JavaScript number. */
             id: string;
             reference: string;
@@ -1438,13 +1467,18 @@ export interface components {
             };
         };
         Configuration: {
-            /** @constant */
-            contract_version: "1.0.0";
+            /** @enum {string} */
+            contract_version: "1.0.0" | "1.1.0";
             /** @constant */
             timezone: "America/Los_Angeles";
             supported_languages: ("en" | "es")[];
             supported_currencies: string[];
             capabilities: {
+                /**
+                 * @description Opt-in requests pending administrator quotation and confirmation. Absent means unavailable.
+                 * @default false
+                 */
+                manual_reservation_requests: boolean;
                 email_password_auth: boolean;
                 phone_auth: boolean;
                 google_sign_in: boolean;
@@ -1558,6 +1592,34 @@ export interface components {
             /** @description Opaque identifier. Never parse or coerce to a JavaScript number. */
             challenge_id: string;
             code: string;
+        };
+        /** @description Creates an unpriced canonical Trip pending administrator quotation and confirmation. Vehicle selection is a preference, not guaranteed availability or allocation. No payment or benefits redemption occurs. */
+        ManualTripRequest: {
+            /** @enum {string} */
+            service_type: "point_to_point" | "hourly" | "airport";
+            /**
+             * Format: date-time
+             * @description RFC3339 UTC timestamp with Z suffix.
+             */
+            scheduled_at: string;
+            /** @constant */
+            timezone: "America/Los_Angeles";
+            pickup: components["schemas"]["Location"];
+            dropoff: components["schemas"]["Location"] | null;
+            stops?: components["schemas"]["Location"][];
+            /** @description Opaque identifier. Never parse or coerce to a JavaScript number. */
+            vehicle_option_id: string;
+            passenger_count: number;
+            carry_on_luggage: number;
+            checked_luggage: number;
+            service_hours?: number;
+            flight_number?: string | null;
+            notes?: string | null;
+        } & unknown;
+        /** @description Explicit administrator quote in currency minor units, never an invented pricing breakdown. */
+        ManualQuotedTotal: {
+            amount_minor: number;
+            currency: string;
         };
         QuoteRequest: {
             /** @enum {string} */
@@ -2524,6 +2586,52 @@ export interface operations {
             401: components["responses"]["Error401"];
             403: components["responses"]["Error403"];
             404: components["responses"]["Error404"];
+            422: components["responses"]["Error422"];
+            429: components["responses"]["Error429"];
+            503: components["responses"]["Error503"];
+        };
+    };
+    requestManualTrip: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Generate a fresh UUID per user intent and retain it for retries. Same key and payload replay the original status/body. */
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ManualTripRequest"];
+            };
+        };
+        responses: {
+            /** @description Canonical request created pending administrator quotation; not confirmed. */
+            201: {
+                headers: {
+                    /** @description Request correlation identifier. */
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TripResponse"];
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            404: components["responses"]["Error404"];
+            /** @description idempotency_conflict */
+            409: {
+                headers: {
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
             422: components["responses"]["Error422"];
             429: components["responses"]["Error429"];
             503: components["responses"]["Error503"];

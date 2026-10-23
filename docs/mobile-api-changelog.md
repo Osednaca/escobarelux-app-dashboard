@@ -2,6 +2,18 @@
 
 This log controls the published mobile contract. OpenAPI is the machine-readable source; the mobile guide explains domain behavior. Keep the guide, schema, fixture manifest and generated types synchronized.
 
+## 1.1.0 — 2026-10-23
+
+Adds opt-in manual reservation requests: authenticated `POST /trips/requests` (`requestManualTrip`) returns an owned canonical `TripResponse` with HTTP 201 and `pending_quote`. Account-scoped idempotency replays the original status/body and rejects changed payloads. No payment, quote or customer identifier is accepted.
+
+Optional response additions: `Configuration.capabilities.manual_reservation_requests`; `Trip.requested_vehicle` (full VehicleOption preference snapshot), `Trip.quoted_total` (explicit administrator total in minor units), and nullable `Trip.reservation_method` (`automatic`/`manual_request`). Unknown historic metadata stays null or absent. `pending_quote` and `pending_confirmation` are normalized public status/reservation states. Only an audited administrator transition may confirm a manual request. Manual confirmation requires explicit method, positive administrator quotation and requested vehicle; automatic mobile confirmation retains provider/payment requirements.
+
+Affected screens: Booking, VehicleSelection, BookingReview, BookingConfirmation, TripDetails, UpcomingTrips and Home. Request selection is a preference even when catalog `available=false`; it never allocates a vehicle. No authoritative pricing breakdown or availability is fabricated. Hourly duration uses the existing 1–24 whole-hour rule; service dates remain UTC with America/Los_Angeles display semantics.
+
+Compatibility: existing endpoints, required request fields and historic examples are preserved. Old clients must show unknown states safely. New clients accept configuration contract_version 1.0.0 or 1.1.0 and treat an absent manual capability as false. Runtime activation reports 1.1.0; existing 1.0.0-only clients require an updated APK. A minor version does not imply existing strict-version clients can read the new configuration version. Generated declarations, metadata, synthetic fixtures and provenance are synchronized; no provider integration is enabled by these artifacts.
+
+Verification: local contract check validates 46 operations, all fixtures and manual pending/confirmation invariants, rejects forged prices/missing idempotency/provenance/quotation, regenerates declarations reproducibly and runs strict TypeScript. Runtime HTTP checks belong to API07e. Rollback removes this additive contract unit and dependent clients together; never drop shared Trip data.
+
 ## 1.0.0 — 2026-10-01
 
 Initial contract-first release prepared for the parallel React Native agent. Publication follows successful contract validation and final handoff. All first-party operations are planned; fixtures are synthetic. No endpoint, Core migration, provider integration or administration UI is implemented by this release.

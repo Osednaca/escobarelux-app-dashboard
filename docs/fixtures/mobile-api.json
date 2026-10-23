@@ -1,5 +1,5 @@
 {
-  "contract_version": "1.0.0",
+  "contract_version": "1.1.0",
   "synthetic": true,
   "base_path": "/api/v1",
   "default_timezone": "America/Los_Angeles",
@@ -4200,6 +4200,317 @@
         "read_at": null,
         "created_at": "2026-10-02T03:00:00Z",
         "expires_at": null
+      }
+    },
+    {
+      "operation_id": "requestManualTrip",
+      "direction": "request",
+      "status_code": null,
+      "schema_name": "ManualTripRequest",
+      "variant": "default",
+      "value": {
+        "service_type": "airport",
+        "scheduled_at": "2026-10-10T17:00:00Z",
+        "timezone": "America/Los_Angeles",
+        "pickup": {
+          "address": "100 Example Avenue, Los Angeles, CA",
+          "latitude": 34.0522,
+          "longitude": -118.2437,
+          "place_id": null
+        },
+        "dropoff": {
+          "address": "Los Angeles International Airport, CA",
+          "latitude": 33.9416,
+          "longitude": -118.4085,
+          "place_id": null
+        },
+        "stops": [],
+        "vehicle_option_id": "vehicle_demo_suv",
+        "passenger_count": 2,
+        "carry_on_luggage": 1,
+        "checked_luggage": 1,
+        "flight_number": null,
+        "notes": null
+      },
+      "context": {
+        "path": {},
+        "query": {},
+        "headers": {
+          "Authorization": "Bearer synthetic_sanctum_token_do_not_use",
+          "Idempotency-Key": "00000000-0000-4000-8000-000000000001"
+        }
+      }
+    },
+    {
+      "operation_id": "requestManualTrip",
+      "direction": "response",
+      "status_code": 201,
+      "schema_name": "TripResponse",
+      "variant": "default",
+      "value": {
+        "data": {
+          "id": "trip_demo_manual_01",
+          "reference": "MOB-1501",
+          "source": "mobile_app",
+          "customer_id": "cus_demo_01",
+          "client_name": "Alex Example",
+          "client_phone": null,
+          "client_email": "alex@example.test",
+          "scheduled_at": "2026-10-10T17:00:00Z",
+          "ended_at": null,
+          "timezone": "America/Los_Angeles",
+          "service_type": "airport",
+          "pickup": {
+            "address": "100 Example Avenue, Los Angeles, CA",
+            "latitude": 34.0522,
+            "longitude": -118.2437,
+            "place_id": null
+          },
+          "dropoff": {
+            "address": "Los Angeles International Airport, CA",
+            "latitude": 33.9416,
+            "longitude": -118.4085,
+            "place_id": null
+          },
+          "stops": [],
+          "passenger_count": 2,
+          "carry_on_luggage": 1,
+          "checked_luggage": 1,
+          "flight_number": null,
+          "notes": null,
+          "status": {
+            "code": "pending_quote",
+            "label": "Pending quotation",
+            "updated_at": "2026-10-02T03:00:00Z"
+          },
+          "reservation_state": "pending_quote",
+          "payment_status": "not_required",
+          "pricing": null,
+          "moovs_reservation_id": null,
+          "assigned_driver": null,
+          "assigned_vehicle": null,
+          "can_request_cancellation": false,
+          "created_at": "2026-10-02T03:00:00Z",
+          "service_hours": null,
+          "reservation_method": "manual_request",
+          "quoted_total": null,
+          "requested_vehicle": {
+            "id": "vehicle_demo_suv",
+            "name": "Executive SUV",
+            "category": "suv",
+            "description": "Synthetic catalog option for mock UI.",
+            "image_url": null,
+            "passenger_capacity": null,
+            "carry_on_capacity": null,
+            "checked_luggage_capacity": null,
+            "available": false
+          }
+        },
+        "meta": {
+          "correlation_id": "corr_demo_01"
+        }
+      }
+    },
+    {
+      "operation_id": "getTrip",
+      "direction": "response",
+      "status_code": 200,
+      "schema_name": "TripResponse",
+      "variant": "manual_pending_confirmation",
+      "value": {
+        "data": {
+          "id": "trip_demo_manual_01",
+          "reference": "MOB-1501",
+          "source": "mobile_app",
+          "customer_id": "cus_demo_01",
+          "client_name": "Alex Example",
+          "client_phone": null,
+          "client_email": "alex@example.test",
+          "scheduled_at": "2026-10-10T17:00:00Z",
+          "ended_at": null,
+          "timezone": "America/Los_Angeles",
+          "service_type": "airport",
+          "pickup": {
+            "address": "100 Example Avenue, Los Angeles, CA",
+            "latitude": 34.0522,
+            "longitude": -118.2437,
+            "place_id": null
+          },
+          "dropoff": {
+            "address": "Los Angeles International Airport, CA",
+            "latitude": 33.9416,
+            "longitude": -118.4085,
+            "place_id": null
+          },
+          "stops": [],
+          "passenger_count": 2,
+          "carry_on_luggage": 1,
+          "checked_luggage": 1,
+          "flight_number": null,
+          "notes": null,
+          "status": {
+            "code": "pending_confirmation",
+            "label": "Pending confirmation",
+            "updated_at": "2026-10-02T04:00:00Z"
+          },
+          "reservation_state": "pending_confirmation",
+          "payment_status": "not_required",
+          "pricing": null,
+          "moovs_reservation_id": null,
+          "assigned_driver": null,
+          "assigned_vehicle": null,
+          "can_request_cancellation": false,
+          "created_at": "2026-10-02T03:00:00Z",
+          "service_hours": null,
+          "reservation_method": "manual_request",
+          "quoted_total": {
+            "amount_minor": 15000,
+            "currency": "USD"
+          },
+          "requested_vehicle": {
+            "id": "vehicle_demo_suv",
+            "name": "Executive SUV",
+            "category": "suv",
+            "description": "Synthetic catalog option for mock UI.",
+            "image_url": null,
+            "passenger_capacity": null,
+            "carry_on_capacity": null,
+            "checked_luggage_capacity": null,
+            "available": false
+          }
+        },
+        "meta": {
+          "correlation_id": "corr_demo_01"
+        }
+      }
+    },
+    {
+      "operation_id": "getTrip",
+      "direction": "response",
+      "status_code": 200,
+      "schema_name": "TripResponse",
+      "variant": "manual_confirmed",
+      "value": {
+        "data": {
+          "id": "trip_demo_manual_01",
+          "reference": "MOB-1501",
+          "source": "mobile_app",
+          "customer_id": "cus_demo_01",
+          "client_name": "Alex Example",
+          "client_phone": null,
+          "client_email": "alex@example.test",
+          "scheduled_at": "2026-10-10T17:00:00Z",
+          "ended_at": null,
+          "timezone": "America/Los_Angeles",
+          "service_type": "airport",
+          "pickup": {
+            "address": "100 Example Avenue, Los Angeles, CA",
+            "latitude": 34.0522,
+            "longitude": -118.2437,
+            "place_id": null
+          },
+          "dropoff": {
+            "address": "Los Angeles International Airport, CA",
+            "latitude": 33.9416,
+            "longitude": -118.4085,
+            "place_id": null
+          },
+          "stops": [],
+          "passenger_count": 2,
+          "carry_on_luggage": 1,
+          "checked_luggage": 1,
+          "flight_number": null,
+          "notes": null,
+          "status": {
+            "code": "scheduled",
+            "label": "Scheduled",
+            "updated_at": "2026-10-02T05:00:00Z"
+          },
+          "reservation_state": "confirmed",
+          "payment_status": "not_required",
+          "pricing": null,
+          "moovs_reservation_id": null,
+          "assigned_driver": null,
+          "assigned_vehicle": null,
+          "can_request_cancellation": false,
+          "created_at": "2026-10-02T03:00:00Z",
+          "service_hours": null,
+          "reservation_method": "manual_request",
+          "quoted_total": {
+            "amount_minor": 15000,
+            "currency": "USD"
+          },
+          "requested_vehicle": {
+            "id": "vehicle_demo_suv",
+            "name": "Executive SUV",
+            "category": "suv",
+            "description": "Synthetic catalog option for mock UI.",
+            "image_url": null,
+            "passenger_capacity": null,
+            "carry_on_capacity": null,
+            "checked_luggage_capacity": null,
+            "available": false
+          }
+        },
+        "meta": {
+          "correlation_id": "corr_demo_01"
+        }
+      }
+    },
+    {
+      "operation_id": "getConfiguration",
+      "direction": "response",
+      "status_code": 200,
+      "schema_name": "ConfigurationResponse",
+      "variant": "manual_requests",
+      "value": {
+        "data": {
+          "contract_version": "1.1.0",
+          "timezone": "America/Los_Angeles",
+          "supported_languages": [
+            "en",
+            "es"
+          ],
+          "supported_currencies": [
+            "USD"
+          ],
+          "capabilities": {
+            "email_password_auth": false,
+            "phone_auth": false,
+            "google_sign_in": false,
+            "apple_sign_in": false,
+            "quotes": false,
+            "reservations": false,
+            "payments": false,
+            "saved_payment_methods": false,
+            "apple_pay": false,
+            "google_pay": false,
+            "loyalty": false,
+            "referrals": false,
+            "promotions": false,
+            "coupons": false,
+            "memberships": false,
+            "packages": false,
+            "push_notifications": false,
+            "campaign_popups": false,
+            "support_whatsapp": false,
+            "manual_reservation_requests": true
+          },
+          "support": {
+            "phone": null,
+            "templates": {
+              "en": "Hello Escobare Lux, I need assistance. Reference: {trip_reference}",
+              "es": "Hola Escobare Lux, necesito ayuda. Referencia: {trip_reference}"
+            }
+          },
+          "polling": {
+            "default_retry_after_seconds": 3,
+            "maximum_retry_after_seconds": 30
+          }
+        },
+        "meta": {
+          "correlation_id": "corr_demo_01"
+        }
       }
     }
   ]

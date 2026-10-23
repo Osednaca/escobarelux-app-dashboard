@@ -2,6 +2,10 @@
 
 Use `openapi.yaml` as the transport and DTO authority. Every operation is currently marked `x-delivery-status: planned`; synthetic fixtures permit UI work without a live backend. Read [mobile-api.md](mobile-api.md) for identity, booking recovery, security, and compatibility semantics.
 
+## Manual-request update (1.1.0)
+
+Use requestManualTrip for the administrator quotation workflow, gated by manual_reservation_requests. POST /trips/requests returns TripResponse 201 pending_quote; it never charges or confirms. The new Trip preference/quotation/provenance fields are optional for compatibility. Runtime 1.1.0 needs the updated APK; the pinned new bootstrap accepts 1.0.0 and 1.1.0. See the guide and changelog for exact request fields and pending/confirmation rules. Preserve account-scoped intent keys across transport retries.
+
 ## Quick path
 
 1. Import `components` and `operations` from a copy of `contracts/mobile-api.d.ts`; preserve this generated file and the contract version together.

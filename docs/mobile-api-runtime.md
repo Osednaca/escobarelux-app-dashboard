@@ -34,7 +34,7 @@ return 404. Public operations are configuration and password/phone/social entryp
 | POST /profile/contact-challenges | 503; verified contact delivery pending |
 | POST /profile/contact-verifications | 503; verification and safe linking pending |
 | GET /configuration | 200, actual readiness flags; readable before schema rollout |
-| GET /vehicles | 200, published vehicle options; empty until populated |
+| GET /vehicles | 200, published vehicle options; local Core now includes SUV 1 and SUV 2 |
 | POST /quotes | Validated request, then 503; authoritative fares unavailable |
 | GET /quotes/{quote_id} | 404; this runtime has issued no quotes |
 | POST /coupons/validate | Validated request, then 503; fare eligibility unavailable |
@@ -75,6 +75,46 @@ Provider-dependent writes perform no charge, reservation or compensation operati
 FCM delivery and webhook processing remain pending; device registration alone does
 not establish push delivery. Capabilities remain conservatively disabled for these
 unfinished workflows.
+
+## Real vehicle catalog publication
+
+The approved local Core contains two actual `suvs`: ID 1 named **SUV 1** and ID 2
+named **SUV 2**. Both now appear in the authenticated mobile catalog as opaque
+`suv_1` / `suv_2` options. These are the exact stored names, not invented models.
+The source has no capacities, operational status or availability fields; both
+photos are absent. Descriptions, images and all capacities therefore remain null,
+and `available` remains false. Plates and private source paths are never copied.
+
+Use the explicit local command to inspect additions before publication:
+
+```powershell
+& 'C:/xampp/php/php.exe' artisan mobile:catalog-vehicles
+& 'C:/xampp/php/php.exe' artisan mobile:catalog-vehicles --publish
+```
+
+The command refuses before connecting unless APP_ENV is local and the effective
+Core target is MySQL at `127.0.0.1:3306`, database `escobarelux-drivers`, with no
+URL, socket or read/write host overrides. The default is a dry run. Publication
+transactionally inserts only missing options. Reruns preserve publication choices,
+verified enrichment and timestamps. A conflicting existing ID/name/category stops
+the whole import for manual reconciliation. Source rows are never updated and
+missing source rows never cause catalog deletion. This command is deliberately
+limited to the authorized local target; it is not remote deployment automation.
+
+Observed acceptance on 2026-10-23: two rows inserted; second run created zero rows
+and preserved the complete catalog. Fingerprints of all 37 tables showed only the
+catalog contents changed, with original schemas preserved. An ephemeral customer
+registered with HTTP 201 and fetched both exact VehicleOption DTOs with HTTP 200;
+the enclosing SQL transaction rolled back every test account/customer/token.
+Auto-increment counters can advance and were excluded from schema fingerprints.
+The guarded focused suite passed 12 tests / 162 assertions; scoped Pint passed.
+
+The existing APK can render these cards after sign-in and journey entry. Quotes,
+reservations and payments remain unavailable; selection cannot progress to a
+price or confirmed reservation. No fare, capacity or provider availability was
+fabricated. No APK rebuild, physical Android test or real reservation was run.
+Rollback removes this command/service/test behavior; preserve canonical vehicle
+and published catalog data for an explicit subsequent editorial decision.
 
 ## Setup and activation
 

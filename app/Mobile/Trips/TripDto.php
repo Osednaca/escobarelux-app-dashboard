@@ -3,6 +3,7 @@
 namespace App\Mobile\Trips;
 
 use App\Domain\Admin\Read\CoreReadValues;
+use App\Domain\Admin\Read\MinorMoney;
 use App\Mobile\MobileApiException;
 
 final class TripDto
@@ -19,10 +20,17 @@ final class TripDto
 
     public static function status(object $row): array
     {
+        $manual = self::manual($row);
+        if ($manual !== null && in_array($row->reservation_state ?? null, ['pending_quote', 'pending_confirmation'], true)) {
+            $state = $row->reservation_state;
+
+            return ['code' => $state, 'label' => $state === 'pending_quote' ? 'Pending quotation' : 'Pending administrator confirmation',
+                'updated_at' => $state === 'pending_confirmation' ? ($manual['quoted_at'] ?? null) : CoreReadValues::utc($row->created_at)];
+        }
         [$code, $label] = self::STATUSES[$row->current_status] ?? ['unknown', 'Status unavailable'];
 
         // updated_at is a generic row modification, not evidence of a status transition.
-        return ['code' => $code, 'label' => $label, 'updated_at' => null];
+        return ['code' => $code, 'label' => $label, 'updated_at' => $manual['confirmed_at'] ?? null];
     }
 
     public static function fromRow(object $row): array
@@ -31,6 +39,7 @@ final class TripDto
             throw new MobileApiException('integration_unavailable', 'Trip information is temporarily unavailable.', 503, true);
         }
         $status = self::status($row);
+        $manual = self::manual($row);
         $stops = json_decode($row->stops ?? '[]', true);
         $locations = [];
         foreach (is_array($stops) ? $stops : [] as $stop) {
@@ -50,10 +59,10 @@ final class TripDto
             'scheduled_at' => CoreReadValues::utc($row->scheduled_at ?? null),
             'ended_at' => CoreReadValues::utc($row->ended_at ?? null),
             'timezone' => 'America/Los_Angeles',
-            'service_type' => $row->trip_type ?? 'unknown',
-            'pickup' => self::location($row->pickup_address ?? ''),
-            'dropoff' => empty($row->dropoff_address) ? null : self::location($row->dropoff_address),
-            'stops' => $locations,
+            'service_type' => $manual['service_type'] ?? $row->trip_type ?? 'unknown',
+            'pickup' => $manual['pickup'] ?? self::location($row->pickup_address ?? ''),
+            'dropoff' => $manual !== null ? $manual['dropoff'] : (empty($row->dropoff_address) ? null : self::location($row->dropoff_address)),
+            'stops' => $manual['stops'] ?? $locations,
             'passenger_count' => isset($row->passenger_count) ? (int) $row->passenger_count : null,
             'carry_on_luggage' => isset($row->carry_on_luggage) ? (int) $row->carry_on_luggage : null,
             'checked_luggage' => isset($row->checked_luggage) ? (int) $row->checked_luggage : null,
@@ -62,7 +71,11 @@ final class TripDto
             'status' => $status,
             // A dispatch status is not proof that required booking/payment/provider
             // orchestration succeeded. Legacy rows have no reservation receipt.
-            'reservation_state' => $status['code'] === 'cancelled' ? 'cancelled' : 'unknown',
+            'reservation_state' => $status['code'] === 'cancelled' ? 'cancelled' : ($manual !== null ? $row->reservation_state : 'unknown'),
+            'reservation_method' => $manual !== null ? 'manual_request' : null,
+            'requested_vehicle' => $manual['requested_vehicle'] ?? null,
+            'quoted_total' => $manual !== null && isset($manual['quoted_at'], $manual['quote_currency']) && $row->total_amount !== null
+                ? ['amount_minor' => MinorMoney::fromDecimal((string) $row->total_amount), 'currency' => $manual['quote_currency']] : null,
             'payment_status' => match (strtolower($row->payment_status ?? '')) {
                 'paid' => 'paid', 'unpaid', 'pending' => 'pending',
                 'refunded' => 'refunded', default => 'unknown',
@@ -76,8 +89,16 @@ final class TripDto
             'assigned_vehicle' => null,
             'can_request_cancellation' => false,
             'created_at' => CoreReadValues::utc($row->created_at),
-            'service_hours' => null,
+            'service_hours' => $manual['service_hours'] ?? null,
         ];
+    }
+
+    private static function manual(object $row): ?array
+    {
+        $meta = json_decode($row->metadata ?? '{}', true);
+        $manual = is_array($meta) ? ($meta['manual_reservation'] ?? null) : null;
+
+        return is_array($manual) && ($manual['method'] ?? null) === 'manual_request' ? $manual : null;
     }
 
     private static function location(string $address): array

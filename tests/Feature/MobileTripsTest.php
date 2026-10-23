@@ -61,7 +61,7 @@ final class MobileTripsTest extends MobileSqlTestCase
             ->assertJsonPath('data.assigned_driver', null)->assertJsonPath('data.can_request_cancellation', false)
             ->assertJsonPath('data.reservation_state', 'unknown')
             ->assertJsonPath('data.scheduled_at', '2099-01-01T12:00:00Z');
-        $this->assertCount(29, $response->json('data'));
+        $this->assertCount(32, $response->json('data'));
         $this->withToken($this->token)->getJson('/api/v1/trips/'.$other)->assertNotFound();
         $this->withToken($this->token)->getJson('/api/v1/trips/'.$other.'/status')->assertNotFound();
     }

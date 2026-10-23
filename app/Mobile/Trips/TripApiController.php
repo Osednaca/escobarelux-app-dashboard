@@ -30,7 +30,7 @@ final class TripApiController
     public function index(Request $request): JsonResponse
     {
         $request->validate(['scope' => 'sometimes|in:upcoming,history,all',
-            'status' => 'sometimes|in:scheduled,driver_en_route,driver_arrived,in_progress,completed,cancelled']);
+            'status' => 'sometimes|in:pending_quote,pending_confirmation,scheduled,driver_en_route,driver_arrived,in_progress,completed,cancelled']);
         $scope = $request->query('scope', 'all');
         $query = $this->owned($request);
         $terminal = ['trip_complete', 'document_uploaded', 'cancelled'];
@@ -46,8 +46,19 @@ final class TripApiController
                     ->where(fn (Builder $q) => $q->whereNull('scheduled_at')->orWhere('scheduled_at', '<', $now))));
         }
         if ($request->filled('status')) {
-            $raw = array_keys(array_filter(TripDto::STATUSES, fn (array $status) => $status[0] === $request->query('status')));
-            $query->whereIn('current_status', $raw);
+            if (in_array($request->query('status'), ['pending_quote', 'pending_confirmation'], true)) {
+                if (! ManualTripController::ready()) {
+                    $query->whereRaw('1 = 0');
+                } else {
+                    $query->where('reservation_state', $request->query('status'));
+                }
+            } else {
+                $raw = array_keys(array_filter(TripDto::STATUSES, fn (array $status) => $status[0] === $request->query('status')));
+                $query->whereIn('current_status', $raw);
+                if ($request->query('status') === 'scheduled' && ManualTripController::ready()) {
+                    $query->where(fn (Builder $q) => $q->whereNull('reservation_state')->orWhereNotIn('reservation_state', ['pending_quote', 'pending_confirmation']));
+                }
+            }
         }
 
         return MobileCursor::paginate($query, $request, TripDto::fromRow(...), [

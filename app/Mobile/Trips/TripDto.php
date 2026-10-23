@@ -25,12 +25,12 @@ final class TripDto
             $state = $row->reservation_state;
 
             return ['code' => $state, 'label' => $state === 'pending_quote' ? 'Pending quotation' : 'Pending administrator confirmation',
-                'updated_at' => $state === 'pending_confirmation' ? ($manual['quoted_at'] ?? null) : CoreReadValues::utc($row->created_at)];
+                'updated_at' => $state === 'pending_confirmation' ? CoreReadValues::utc($manual['quoted_at'] ?? null) : CoreReadValues::utc($row->created_at)];
         }
         [$code, $label] = self::STATUSES[$row->current_status] ?? ['unknown', 'Status unavailable'];
 
         // updated_at is a generic row modification, not evidence of a status transition.
-        return ['code' => $code, 'label' => $label, 'updated_at' => $manual['confirmed_at'] ?? null];
+        return ['code' => $code, 'label' => $label, 'updated_at' => CoreReadValues::utc($manual['confirmed_at'] ?? null)];
     }
 
     public static function fromRow(object $row): array

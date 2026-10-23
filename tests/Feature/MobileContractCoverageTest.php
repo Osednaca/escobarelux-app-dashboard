@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use EscobareLux\Core\Trips\ManualTripService;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Route;
@@ -18,14 +19,29 @@ final class MobileContractCoverageTest extends MobileSqlTestCase
             $table->id();
             $table->unsignedBigInteger('customer_id');
             $table->unsignedBigInteger('user_id')->nullable();
-            foreach (['trip_number', 'client_name', 'client_phone', 'client_email', 'created_via', 'trip_type', 'pickup_address', 'dropoff_address', 'current_status', 'payment_status', 'stops'] as $field) {
+            $table->unsignedBigInteger('created_by_user_id')->nullable();
+            $table->unsignedBigInteger('suv_id')->nullable();
+            foreach (['passenger_count', 'carry_on_luggage', 'checked_luggage'] as $field) {
+                $table->unsignedInteger($field)->nullable();
+            }
+            foreach (['trip_number', 'client_name', 'client_phone', 'client_email', 'created_via', 'trip_type', 'pickup_address', 'dropoff_address', 'current_status', 'payment_status', 'stops', 'metadata', 'date', 'pickup_time', 'dropoff_time', 'suv_number', 'payment_type', 'payment_method', 'flight_number', 'notes', 'assignment_status'] as $field) {
                 $table->string($field)->nullable();
             }
+            $table->decimal('base_fare', 10, 2)->default('100.00');
+            $table->decimal('total_amount', 10, 2)->default('100.00');
+            $table->decimal('tip_amount', 10, 2)->default('0.00');
             $table->dateTime('scheduled_at')->nullable();
             $table->timestamps();
         });
+        (require base_path('packages/core/database/migrations/2026_10_23_000005_enable_manual_trip_requests.php'))->up();
+        $this->sql->getSchemaBuilder()->create('trip_number_sequences', function (Blueprint $table) {
+            $table->string('sequence_key')->primary();
+            $table->unsignedBigInteger('last_number');
+            $table->timestamps();
+        });
+        $this->sql->table('mobile_vehicle_options')->insert(['id' => 'contract-vehicle', 'name' => 'Synthetic SUV', 'category' => 'suv', 'published' => true, 'available' => false]);
         preg_match_all('/\| `(GET|POST|PATCH|DELETE) (\/[^`]+)` \| `([^`]+)`/', file_get_contents(base_path('docs/mobile-api.md')), $matches, PREG_SET_ORDER);
-        $this->assertCount(45, $matches);
+        $this->assertCount(46, $matches);
         $expected = $actual = $records = [];
         $normalize = fn ($path) => preg_replace('/\{[^}]+\}/', '{}', $path);
         foreach ($matches as [, $method, $path, $operation]) {
@@ -82,8 +98,11 @@ final class MobileContractCoverageTest extends MobileSqlTestCase
             $fixture = $requestFixtures[$operation];
             $context = $fixture['context'] ?? $fixture['value'];
             $body = $fixture['schema_name'] === 'RequestContext' ? [] : $fixture['value'];
-            if ($operation === 'createQuote') {
+            if (in_array($operation, ['createQuote', 'requestManualTrip'], true)) {
                 $body['scheduled_at'] = '2099-01-01T12:00:00Z';
+            }
+            if ($operation === 'requestManualTrip') {
+                $body['vehicle_option_id'] = 'contract-vehicle';
             }
             $path = preg_replace_callback('/\{([^}]+)\}/', fn ($m) => match ($m[1]) {
                 'trip_id' => (string) $tripId, 'message_id' => 'contract-message', default => 'missing',
@@ -100,6 +119,20 @@ final class MobileContractCoverageTest extends MobileSqlTestCase
                 $this->assertSame(200, $response->status(), $operation.': '.$response->getContent());
             }
             $records[] = $this->record($operation, $response);
+            if ($operation === 'requestManualTrip') {
+                $response->assertCreated()->assertJsonPath('data.reservation_state', 'pending_quote');
+                $id = (int) $response->json('data.id');
+                $adminId = $this->sql->table('users')->insertGetId(['name' => 'Synthetic contract admin', 'role' => 'admin']);
+                $service = new ManualTripService;
+                $service->quote($this->sql, $id, $adminId, 12550);
+                $quoted = $this->getJson('/api/v1/trips/'.$id, ['Authorization' => 'Bearer '.$token])->assertOk()
+                    ->assertJsonPath('data.quoted_total.amount_minor', 12550)->assertJsonPath('data.reservation_state', 'pending_confirmation');
+                $records[] = $this->record('getTrip', $quoted, 'manual_quoted');
+                $service->confirm($this->sql, $id, $adminId);
+                $confirmed = $this->getJson('/api/v1/trips/'.$id, ['Authorization' => 'Bearer '.$token])->assertOk()
+                    ->assertJsonPath('data.reservation_state', 'confirmed')->assertJsonPath('data.reservation_method', 'manual_request');
+                $records[] = $this->record('getTrip', $confirmed, 'manual_confirmed');
+            }
         }
         $logout = $this->postJson('/api/v1/auth/logout', [], ['Authorization' => 'Bearer '.$token]);
         $logout->assertNoContent();

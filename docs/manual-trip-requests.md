@@ -50,3 +50,16 @@ not establish MySQL concurrent request behavior or real provider integration.
 Rollback means reverting the scoped service/API behavior while preserving all
 canonical Trip rows and monetary history. The migration's destructive `down`
 is deliberately disabled; schema rollback requires a reviewed forward change.
+
+## Observed integration evidence (2026-10-23)
+
+The complete guarded backend suite passed 304 tests and 2877 assertions in
+19.520 seconds. Actual HTTP/OpenAPI AJV conformance passed all 46 documented
+operations and 86 captured responses, including a manual request 201 followed
+by administrator quotation, customer GET of the quoted total, administrator
+confirmation and customer GET of the confirmed manual Trip. The latter responses
+exposed a timestamp formatting defect during development; explicit manual
+transition timestamps now normalize to contract-required UTC Z instants.
+Historical route inventory assertions were updated to the exact 46 API routes
+and two authorized administrator actions. These remain in-memory, network-blocked
+checks; local MySQL rollout/acceptance and Android device interaction are separate.

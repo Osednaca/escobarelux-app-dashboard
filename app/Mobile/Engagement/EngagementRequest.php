@@ -11,6 +11,16 @@ class EngagementRequest extends FormRequest
         return true;
     }
 
+    protected function prepareForValidation(): void
+    {
+        // Native API strings are opaque. Web middleware must not trim tokens or
+        // turn the contract's permitted empty app_version into JSON null.
+        $body = json_decode($this->getContent(), true);
+        if (is_array($body) && ! array_is_list($body)) {
+            $this->replace($body);
+        }
+    }
+
     public function rules(): array
     {
         return match ($this->route()->getName()) {

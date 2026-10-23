@@ -168,4 +168,16 @@ class MobileEngagementTest extends MobileSqlTestCase
         $this->postJson('/api/v1/campaigns/popups/missing/impressions', [], $headers)->assertStatus(422);
         $this->getJson('/api/v1/products?limit=101', $this->headers)->assertStatus(422);
     }
+
+    public function test_device_opaque_strings_and_empty_app_version_are_preserved(): void
+    {
+        $headers = $this->headers + ['Idempotency-Key' => 'arbitrary-intent-key-allowed'];
+        $data = ['token' => ' opaque-token ', 'platform' => 'android', 'installation_id' => 'phone', 'app_version' => '', 'preferred_language' => 'en'];
+        $this->postJson('/api/v1/devices', $data, $headers)->assertCreated();
+        $device = $this->sql->table('mobile_devices')->first();
+        $this->assertSame(' opaque-token ', Crypt::decryptString($device->encrypted_token));
+        $this->assertSame('', $device->app_version);
+        $data['app_version'] = null;
+        $this->postJson('/api/v1/devices', $data, $headers)->assertStatus(422);
+    }
 }

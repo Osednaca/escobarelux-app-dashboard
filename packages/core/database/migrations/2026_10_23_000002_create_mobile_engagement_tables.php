@@ -37,7 +37,8 @@ return new class extends Migration
         foreach (['mobile_loyalty_accounts', 'mobile_referral_accounts'] as $name) {
             $schema->create($name, function (Blueprint $table) {
                 $table->foreignId('customer_id')->primary()->constrained('customers')->restrictOnDelete();
-                // Authoritative configured projection; absence is unavailable, never guessed rewards.
+                // Loyalty stores policy only: balances always come from the ledger.
+                // Referral stores its configured summary; absence is unavailable.
                 $table->json('payload');
                 $table->timestamps();
             });

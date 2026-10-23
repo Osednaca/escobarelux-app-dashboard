@@ -125,5 +125,44 @@ unique syntheticaccount with no persistedtestdata or credentialoutput.
   pending; RDDdisabled/unmanaged unchanged. Next: user tests existingAPK login;
   supply verifiedproviderconfiguration/realcatalog for remaining workflows.
 
+## API06 Real vehicle catalog (2026-10-23)
+- User authorizes loading actual system vehicles into the mobile catalog to test
+  booking. Delegated mapping/preparation examined4+files plus guardedlocalCore.
+- Existing suvs has exactly2rows: ids1/2 named SUV1/SUV2, photosnull. Onlyname,
+  plate and photo_path metadata exist; no capacities/category/status/availability.
+  Mobilecatalog currentlyempty. Never publish plates or infer capacity/pricing.
+- [x] API06 Delegatedwriter: idempotent transactional import from canonical suvs
+  with deterministic opaqueIDs, exactnames, SUVcategory, nullableunknownfields,
+  publishedtrue and availablefalse absent authoritativeavailability. Preserve
+  operator-enriched existingrows; no destructive source/catalog synchronization.
+  Add explicitlocalguardedcommand with dryrun/publication modes, focused memory
+  tests and docs; run authorizedpublication on existinglocalCore thenverify
+  authenticated API responses without persistenttestaccounts.
+- This is catalogpublication only. Existing quotes/reservations capabilities stay
+  disabled; no pricing/providerclaims, newdatabase/schema or APKrebuild. App can
+  render catalogcards but full booking remains provider-dependent. No unresolved
+  productdecision blocks publishing knownmetadata honestly.
+- TDDoff/RDDoff. Existing guardedPHPUnit runner; Pint and scopedconformance.
+  Forecast150-350authoredlines advisory; cached stacked-to-main localcommitpolicy.
+  Engramtools absent/fullmirror pending. Parentowns tracking, writerowns source.
+- Observed outcome: commit6e1b836005e4a0991ac0de4ae8c84b5735a39e70,4files
+  225additions1deletion. Guarded12tests162assertions/Pint/whitespacepassed.
+  One initial test expected the wrong ordering; corrected assertion, finalpass.
+  Actual localdryrun found2pending; publication created2; repeat created0 and
+  preserved catalogexactly. AuthenticatedLaravelHTTP GETvehicles200 returns
+  suv_1/SUV1 andsuv_2/SUV2 with realnames, SUVcategory, nullunknowns, availablefalse.
+  Ephemeralregister201 then outerrollback left no authrows. All37tabledata/schema
+  fingerprints unchanged except intended catalog rows and normalauto_increment
+  counteradvancement; no newtables/DB/provider/APIconfiguration/APKchanges.
+  quotes/reservations stillfalse. Parentreadsanitizedproof independently:
+  C:/Users/Oscar Navas/AppData/Local/Temp/escobarelux-vehicle-catalog-acceptance/evidence.json.
+  SourceSHA256 be5fcbdf249e3228f4b8cd9867edee9daca8c462c13b63b9508e22ae90c6532c;
+  catalogSHA256 944d6b01f9413b06277bca69f780b6740aab99fa1423604eda1d4a6d19a264ed.
+  Full290suite not repeated for boundedimport; focused12tests cover import and
+  TripAPI. Physicalphone not tested. No formalreview/push/PR; Engrammirrorpending.
+  Next user refreshescatalog inexistingAPK; fullbooking stillprovider-dependent.
+  Rollback only this importer,
+  command/tests/docs; preserve actualsourcevehicles and catalogrows/data.
+
 Rollback each unit via its work-unit commit; additive data migrations cannot be
 rolled back by dropping shared production data. RDDdisabled; Engrammirrorpending.

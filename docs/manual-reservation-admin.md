@@ -7,8 +7,8 @@ entra a `/admin/login` con una cuenta existente de rol exacto `admin`. Abre
 1. **Pendiente de cotización:** revisa la ruta, la fecha y la preferencia de
    vehículo. El vehículo solicitado es una preferencia; todavía no está asignado.
    La tarifa se muestra como pendiente, sin inventar un importe cero.
-2. Introduce el total final en centavos USD, incluyendo todos los cargos. Por
-   ejemplo, `16500` representa **$165.00**. Guarda la cotización. El mismo Trip
+2. Introduce el total final en USD, incluyendo todos los cargos. Por
+   ejemplo, `165.00` representa **$165.00**. Guarda la cotización. El mismo Trip
    pasa a **Pendiente de confirmación**. Puedes reemplazar esta cotización antes
    de confirmar.
 3. Revisa el importe guardado y pulsa **Confirmar reserva**. El Trip pasa a
@@ -37,3 +37,9 @@ auditoría, ausencia de cobro y asignación, validación, rechazo de roles
 cliente/conductor, CSRF real y exclusión de pendientes de los totales.
 No usa MySQL ni proveedores. La prueba física del APK y el despliegue de la
 migración tienen evidencias separadas en el documento de trabajo API07.
+
+El formulario convierte la entrada USD a la unidad entera que valida Core
+mediante cadenas decimales exactas, sin redondear. Rechaza más de dos decimales,
+importes no positivos y valores fuera del límite del servidor. Sus pruebas
+se ejecutan con Node 22:
+`node --experimental-strip-types --test scripts/manual-money.test.mjs`.

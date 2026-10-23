@@ -4,6 +4,7 @@ import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { Button, Dialog, Empty, PageHeader, Pill } from "../primitives";
 import { ReadControls, ServerPagination } from "./ReadControls";
 import { money, serviceDate, sourceLabel } from "./format";
+import { minorToUsdInput, usdInputToMinor } from "./manual-money";
 import type { TripPage, TripRecord } from "./types";
 
 export default function LiveTrips({
@@ -144,7 +145,8 @@ function TripDetails({
   trip: TripRecord;
   onClose: () => void;
 }) {
-  const quote = useForm({ amount_minor: trip.totalMinor?.toString() ?? "", currency: "USD" });
+  const [totalUsd, setTotalUsd] = useState(minorToUsdInput(trip.totalMinor));
+  const quote = useForm({ amount_minor: trip.totalMinor ?? 0, currency: "USD" });
   const confirmation = useForm({});
   const pending = trip.reservationState === "pending_quote" || trip.reservationState === "pending_confirmation";
   return (
@@ -222,13 +224,21 @@ function TripDetails({
           <p>El importe incluye todos los cargos del viaje. Confirmar no realiza ningún cobro.</p>
           <form onSubmit={(event) => {
             event.preventDefault();
+            const minor = usdInputToMinor(totalUsd);
+            if (minor === null) {
+              quote.setError("amount_minor", "Ingresa un total positivo en USD con hasta dos decimales.");
+              return;
+            }
+            quote.transform((data) => ({ ...data, amount_minor: minor }));
             quote.post(`/admin/trips/${trip.id}/quote`, { onSuccess: onClose });
           }} className="flex flex-wrap items-end gap-4">
             <label htmlFor={`quote-${trip.id}`}>
-              Total en centavos USD (16500 = $165.00)
-              <input id={`quote-${trip.id}`} type="number" min="1" max="9999999999" step="1" required
-                value={quote.data.amount_minor} onChange={(event) => quote.setData("amount_minor", event.target.value)}
+              Total USD
+              <input id={`quote-${trip.id}`} type="text" inputMode="decimal" required maxLength={11}
+                aria-describedby={`quote-help-${trip.id}`} aria-invalid={Boolean(quote.errors.amount_minor)}
+                value={totalUsd} onChange={(event) => { setTotalUsd(event.target.value); quote.clearErrors("amount_minor"); }}
                 className="block border p-3" />
+              <small id={`quote-help-${trip.id}`}>Por ejemplo: 165.00</small>
             </label>
             <Button type="submit" disabled={quote.processing}>Guardar cotización</Button>
             {Object.values(quote.errors).map((error) => <p role="alert" key={String(error)}>{String(error)}</p>)}

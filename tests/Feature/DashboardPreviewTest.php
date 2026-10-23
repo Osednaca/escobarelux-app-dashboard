@@ -67,7 +67,7 @@ final class DashboardPreviewTest extends TestCase
         $this->assertIsolated();
     }
 
-    public function test_only_allowlisted_read_pages_exist_and_mobile_operations_stay_planned(): void
+    public function test_only_allowlisted_preview_read_pages_exist_and_mobile_auth_is_independent(): void
     {
         $this->enable('testing', '127.0.0.1');
         $this->withHeaders(['X-Inertia' => 'true']);
@@ -80,10 +80,11 @@ final class DashboardPreviewTest extends TestCase
             $this->call($method, '/preview/admin/customers')->assertStatus(405);
         }
         $this->get('/_inertia/devtools/entries')->assertNotFound();
-        $this->getJson('/api/v1/configuration')->assertNotFound();
-        $this->postJson('/api/v1/trips', ['quote_id' => 'sample'])->assertNotFound();
         $this->get('/up')->assertOk();
         $this->assertIsolated();
+        $this->getJson('/api/v1/configuration')->assertOk()->assertJsonPath('data.capabilities.email_password_auth', false);
+        $this->postJson('/api/v1/trips', ['quote_id' => 'sample'])->assertUnauthorized();
+        $this->assertSame(1, $this->app['db']->attempts);
     }
 
     public function test_preview_never_resolves_a_database_backed_session(): void

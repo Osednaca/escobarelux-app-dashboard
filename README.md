@@ -1,6 +1,6 @@
 # ESCOBARE LUX customer platform
 
-The customer backend and administration dashboard are a separate Laravel 12 application sharing a Core domain package and the existing Dispatch database. The Inertia/React/TypeScript/Tailwind dashboard authenticates existing Core administrators and reads real Customers and canonical Trips. A separate, explicitly synthetic local preview remains available for design work. The published mobile API contract lets the React Native team build in parallel. All documented mobile endpoints remain **planned**.
+The customer backend and administration dashboard are a separate Laravel 12 application sharing a Core domain package and the existing Dispatch database. The Inertia/React/TypeScript/Tailwind dashboard authenticates existing Core administrators and reads real Customers and canonical Trips. A separate, explicitly synthetic local preview remains available for design work. All 45 mobile API routes now have handlers; shared customer authentication and data reads are implemented, while provider-dependent operations remain gated. See the [runtime readiness matrix](docs/mobile-api-runtime.md) for exact behavior and setup.
 
 ## Customer dashboard
 

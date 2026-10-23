@@ -1,5 +1,11 @@
 # Boot the separate customer Laravel runtime safely
 
+**Current mobile API:** [runtime readiness and activation](mobile-api-runtime.md)
+supersede this guide's historical foundation statements that all 45 routes were
+planned/404. The guarded runner and existing Core database boundary below remain
+applicable. Mobile authentication now uses Sanctum and additive Core tables;
+provider integrations retain their documented availability gates.
+
 This separate Laravel 12 / PHP 8.3+ application serves the real administrative dashboard at `/admin`, login at `/admin/login`, the guarded synthetic preview at `/preview/admin` and process liveness at `/up`. All 45 published mobile operations remain planned/404. Existing Core administrators authenticate through a read-only adapter, and live services read the same canonical Core database. Installation and boot create no database and execute no migrations. See [the dashboard guide](admin-dashboard.md) and [authentication/isolation](dashboard-authentication.md).
 
 ## Install dependencies

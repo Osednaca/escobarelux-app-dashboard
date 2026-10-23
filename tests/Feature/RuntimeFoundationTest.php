@@ -26,11 +26,11 @@ final class RuntimeFoundationTest extends TestCase
 
     public function test_published_mobile_operations_are_not_mock_runtime_endpoints(): void
     {
-        $this->getJson('/api/v1/configuration')->assertNotFound();
-        $this->postJson('/api/v1/trips', ['quote_id' => 'synthetic'])->assertNotFound();
+        $this->getJson('/api/v1/configuration')->assertOk()->assertJsonPath('data.capabilities.email_password_auth', false);
+        $this->postJson('/api/v1/trips', ['quote_id' => 'synthetic'])->assertUnauthorized();
         $this->get('/')->assertRedirect('/admin/login');
 
-        $this->assertSame(0, $this->app['db']->attempts);
+        $this->assertSame(1, $this->app['db']->attempts); // Readiness is refused before PDO.
     }
 
     public function test_console_route_listing_contains_only_liveness_preview_and_protected_host_routes(): void
@@ -40,10 +40,12 @@ final class RuntimeFoundationTest extends TestCase
         $routes = json_decode($output->fetch(), true, flags: JSON_THROW_ON_ERROR);
 
         $this->assertSame(0, $result);
-        $this->assertSame(['/', 'admin/login', 'admin/login', 'admin/logout', 'admin/{section?}', 'preview/admin/{section?}', 'up'], array_column($routes, 'uri'));
-        $this->assertSame('GET|HEAD', $routes[0]['method']);
-        $this->assertSame('GET|HEAD', $routes[1]['method']);
-        $this->assertContains(RequireDashboardPreview::class, $routes[5]['middleware']);
+        $host = array_values(array_filter($routes, fn ($route) => ! str_starts_with($route['uri'], 'api/v1/')));
+        $this->assertSame(['/', 'admin/login', 'admin/login', 'admin/logout', 'admin/{section?}', 'preview/admin/{section?}', 'up'], array_column($host, 'uri'));
+        $this->assertCount(45, array_filter($routes, fn ($route) => str_starts_with($route['uri'], 'api/v1/')));
+        $this->assertSame('GET|HEAD', $host[0]['method']);
+        $this->assertSame('GET|HEAD', $host[1]['method']);
+        $this->assertContains(RequireDashboardPreview::class, $host[5]['middleware']);
         $this->assertSame(0, $this->app['db']->attempts);
     }
 
@@ -54,7 +56,7 @@ final class RuntimeFoundationTest extends TestCase
         $this->assertEmpty(config('database.connections.mysql.database'));
         $this->assertSame(['core_users' => ['driver' => 'core-readonly']], config('auth.providers'));
         $this->assertSame([], $this->app->make('migrator')->paths());
-        $this->assertDirectoryDoesNotExist(base_path('database'));
+        $this->assertSame([], glob(database_path('migrations/*.php')));
         $this->assertFileDoesNotExist(base_path('app/Models/User.php'));
         $this->assertFalse($this->app->configurationIsCached());
     }

@@ -51,6 +51,9 @@ final class CorePackageTest extends TestCase
             CustomerSqlTestCase::MIGRATION,
             TripSqlTestCase::TRIP_MIGRATION,
             RetentionSqlTestCase::RETENTION_MIGRATION,
+            'database/migrations/2026_10_23_000002_create_mobile_engagement_tables.php',
+            'database/migrations/2026_10_23_000003_create_mobile_vehicle_options.php',
+            'database/migrations/2026_10_23_000004_create_mobile_auth_tables.php',
             'src/Trips/DriverPercentage.php', 'src/Trips/DriverPercentageResolver.php',
             'src/Trips/DriverRetentionSchema.php', 'src/Trips/DeleteAccountRetainingTrips.php',
         ] as $file) {
@@ -108,7 +111,7 @@ final class CorePackageTest extends TestCase
 
         $this->assertSame([], $migrator->paths());
         // Host preview routes are registered but gated; Core must add none.
-        $this->assertSame(['up', 'preview/admin/{section?}', 'admin/login', 'admin/login', '/', 'admin/logout', 'admin/{section?}'], array_map(fn ($route) => $route->uri(), $routes));
+        $this->assertSame(['up', 'preview/admin/{section?}', 'admin/login', 'admin/login', '/', 'admin/logout', 'admin/{section?}'], array_values(array_filter(array_map(fn ($route) => $route->uri(), $routes), fn ($uri) => ! str_starts_with($uri, 'api/v1/'))));
         $this->app->register(CoreServiceProvider::class, true);
 
         foreach ($hostConfiguration as $key => $value) {

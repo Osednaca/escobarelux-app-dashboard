@@ -27,7 +27,7 @@ final class CoreAuthenticationBootTest extends TestCase
         $provider->rehashPasswordIfRequired($identity, ['password' => 'not-persisted'], true);
 
         $this->assertSame(0, $this->app['db']->attempts);
-        $this->assertSame(['dashboard' => ['driver' => 'session', 'provider' => 'core_users']], config('auth.guards'));
+        $this->assertSame(['dashboard' => ['driver' => 'session', 'provider' => 'core_users'], 'sanctum' => ['driver' => 'sanctum', 'provider' => null]], config('auth.guards'));
         $this->assertSame(['core_users' => ['driver' => 'core-readonly']], config('auth.providers'));
     }
 }

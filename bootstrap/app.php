@@ -2,6 +2,8 @@
 
 use App\Auth\CoreAuthenticationUnavailable;
 use App\Http\Middleware\DashboardCsrfToken;
+use App\Mobile\MobileApiException;
+use App\Mobile\MobileErrors;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -22,6 +24,15 @@ $app = Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectUsersTo(fn () => route('dashboard.home'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        $exceptions->dontReport(MobileApiException::class);
+        $exceptions->dontReportWhen(fn (Throwable $exception) => request()->is('api/v1/*'));
+        $exceptions->render(function (Throwable $exception, Request $request) {
+            if (! $request->is('api/v1/*')) {
+                return null;
+            }
+
+            return MobileErrors::render($exception);
+        });
         $exceptions->dontReport(CoreAuthenticationUnavailable::class);
         $exceptions->render(function (CoreAuthenticationUnavailable $exception, Request $request) {
             return response($exception->getMessage(), 503)

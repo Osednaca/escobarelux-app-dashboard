@@ -1,3 +1,13 @@
 <?php
 
-// Published /api/v1 operations remain planned; no mock endpoint is exposed here.
+use App\Mobile\MobileMiddleware;
+use Illuminate\Support\Facades\Route;
+
+Route::middleware(MobileMiddleware::class)->group(function () {
+    require __DIR__.'/mobile-auth.php';
+    foreach (['mobile-engagement.php', 'mobile-trips.php'] as $file) {
+        if (is_file(__DIR__.'/'.$file)) {
+            require __DIR__.'/'.$file;
+        }
+    }
+});

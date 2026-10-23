@@ -1,0 +1,669 @@
+{
+  "Product": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128
+      },
+      "type": {
+        "type": "string"
+      },
+      "name": {
+        "type": "string"
+      },
+      "description": {
+        "type": "string"
+      },
+      "active": {
+        "type": "boolean"
+      },
+      "prices": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/ProductPrice"
+        }
+      },
+      "entitlements": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/Entitlement"
+        }
+      }
+    },
+    "required": [
+      "id",
+      "type",
+      "name",
+      "description",
+      "active",
+      "prices",
+      "entitlements"
+    ]
+  },
+  "ProductPrice": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128
+      },
+      "amount": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 9007199254740991
+      },
+      "currency": {
+        "type": "string",
+        "pattern": "^[A-Z]{3}$"
+      },
+      "interval": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "id",
+      "amount",
+      "currency",
+      "interval"
+    ]
+  },
+  "Entitlement": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "code": {
+        "type": "string"
+      },
+      "description": {
+        "type": "string"
+      },
+      "unit": {
+        "type": "string"
+      },
+      "total": {
+        "type": [
+          "number",
+          "null"
+        ],
+        "minimum": 0
+      },
+      "remaining": {
+        "type": [
+          "number",
+          "null"
+        ],
+        "minimum": 0
+      }
+    },
+    "required": [
+      "code",
+      "description",
+      "unit",
+      "total",
+      "remaining"
+    ]
+  },
+  "Promotion": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128
+      },
+      "title": {
+        "type": "string"
+      },
+      "body": {
+        "type": "string"
+      },
+      "image_url": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "format": "uri"
+      },
+      "starts_at": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "format": "date-time",
+        "pattern": "Z$"
+      },
+      "ends_at": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "format": "date-time",
+        "pattern": "Z$"
+      },
+      "coupon_code": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "cta_label": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "deep_link": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/PushDeepLink"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "eligible": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "id",
+      "title",
+      "body",
+      "image_url",
+      "starts_at",
+      "ends_at",
+      "coupon_code",
+      "cta_label",
+      "deep_link",
+      "eligible"
+    ]
+  },
+  "PushDeepLink": {
+    "oneOf": [
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "version": {
+            "type": "integer",
+            "const": 1
+          },
+          "screen": {
+            "type": "string",
+            "enum": [
+              "trip_details",
+              "membership_details",
+              "package_details",
+              "inbox_message"
+            ]
+          },
+          "resource_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "version",
+          "screen",
+          "resource_id"
+        ]
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "version": {
+            "type": "integer",
+            "const": 1
+          },
+          "screen": {
+            "type": "string",
+            "enum": [
+              "home",
+              "booking",
+              "loyalty",
+              "referrals",
+              "promotions",
+              "inbox",
+              "support"
+            ]
+          },
+          "resource_id": {
+            "type": "null"
+          }
+        },
+        "required": [
+          "version",
+          "screen",
+          "resource_id"
+        ]
+      }
+    ]
+  },
+  "Membership": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128
+      },
+      "product": {
+        "$ref": "#/components/schemas/Product"
+      },
+      "status": {
+        "type": "string"
+      },
+      "current_period_start": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "format": "date-time",
+        "pattern": "Z$"
+      },
+      "current_period_end": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "format": "date-time",
+        "pattern": "Z$"
+      },
+      "cancel_at_period_end": {
+        "type": "boolean"
+      },
+      "entitlements": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/Entitlement"
+        }
+      },
+      "updated_at": {
+        "type": "string",
+        "format": "date-time",
+        "pattern": "Z$"
+      }
+    },
+    "required": [
+      "id",
+      "product",
+      "status",
+      "current_period_start",
+      "current_period_end",
+      "cancel_at_period_end",
+      "entitlements",
+      "updated_at"
+    ]
+  },
+  "Package": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128
+      },
+      "product": {
+        "$ref": "#/components/schemas/Product"
+      },
+      "status": {
+        "type": "string"
+      },
+      "purchased_at": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "format": "date-time",
+        "pattern": "Z$"
+      },
+      "expires_at": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "format": "date-time",
+        "pattern": "Z$"
+      },
+      "entitlements": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/Entitlement"
+        }
+      }
+    },
+    "required": [
+      "id",
+      "product",
+      "status",
+      "purchased_at",
+      "expires_at",
+      "entitlements"
+    ]
+  },
+  "LoyaltyBalance": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "available_points": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "pending_points": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "held_points": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "lifetime_earned_points": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "tier": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "tier_name": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "redemption": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "points_required": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "discount_amount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "enabled": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "points_required",
+          "discount_amount",
+          "currency",
+          "enabled"
+        ]
+      },
+      "as_of": {
+        "type": "string",
+        "format": "date-time",
+        "pattern": "Z$"
+      }
+    },
+    "required": [
+      "available_points",
+      "pending_points",
+      "held_points",
+      "lifetime_earned_points",
+      "tier",
+      "tier_name",
+      "redemption",
+      "as_of"
+    ]
+  },
+  "LoyaltyTransaction": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128
+      },
+      "kind": {
+        "type": "string"
+      },
+      "points": {
+        "type": "integer"
+      },
+      "status": {
+        "type": "string"
+      },
+      "description": {
+        "type": "string"
+      },
+      "trip_id": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "created_at": {
+        "type": "string",
+        "format": "date-time",
+        "pattern": "Z$"
+      }
+    },
+    "required": [
+      "id",
+      "kind",
+      "points",
+      "status",
+      "description",
+      "trip_id",
+      "created_at"
+    ]
+  },
+  "ReferralSummary": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "code": {
+        "type": "string"
+      },
+      "share_url": {
+        "type": "string",
+        "format": "uri"
+      },
+      "registered_count": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "qualified_count": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "reward": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "points": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "qualifying_event": {
+            "type": "string",
+            "const": "first_qualifying_completed_trip"
+          },
+          "enabled": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "points",
+          "qualifying_event",
+          "enabled"
+        ]
+      }
+    },
+    "required": [
+      "code",
+      "share_url",
+      "registered_count",
+      "qualified_count",
+      "reward"
+    ]
+  },
+  "AppInboxMessage": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128
+      },
+      "title": {
+        "type": "string"
+      },
+      "body": {
+        "type": "string"
+      },
+      "image_url": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "format": "uri"
+      },
+      "cta_label": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "deep_link": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/PushDeepLink"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "read_at": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "format": "date-time",
+        "pattern": "Z$"
+      },
+      "created_at": {
+        "type": "string",
+        "format": "date-time",
+        "pattern": "Z$"
+      },
+      "expires_at": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "format": "date-time",
+        "pattern": "Z$"
+      }
+    },
+    "required": [
+      "id",
+      "title",
+      "body",
+      "image_url",
+      "cta_label",
+      "deep_link",
+      "read_at",
+      "created_at",
+      "expires_at"
+    ]
+  },
+  "Popup": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128
+      },
+      "title": {
+        "type": "string"
+      },
+      "body": {
+        "type": "string"
+      },
+      "image_url": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "format": "uri"
+      },
+      "cta_label": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "deep_link": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/PushDeepLink"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "starts_at": {
+        "type": "string",
+        "format": "date-time",
+        "pattern": "Z$"
+      },
+      "ends_at": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "format": "date-time",
+        "pattern": "Z$"
+      },
+      "maximum_impressions": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "impressions_remaining": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "required": [
+      "id",
+      "title",
+      "body",
+      "image_url",
+      "cta_label",
+      "deep_link",
+      "starts_at",
+      "ends_at",
+      "maximum_impressions",
+      "impressions_remaining"
+    ]
+  }
+}

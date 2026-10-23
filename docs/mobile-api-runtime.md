@@ -1,14 +1,14 @@
 # Mobile API runtime
 
-All 45 published `/api/v1` method/path pairs now have Laravel handlers. Email/password
+All 46 published `/api/v1` method/path pairs now have Laravel handlers. Email/password
 registration and login use shared Core users with the exact `customer` role and
 canonical Customers. Registration never links an existing identity using unverified
 text: collisions return `409 identity_link_required`. Dispatch staff credentials
 cannot become mobile customer sessions, and customer credentials cannot access Dispatch.
 
 **A registered route does not mean its provider integration is enabled.** The table
-below is the runtime readiness authority. OpenAPI 1.0.0, generated types and synthetic
-fixtures retain their original published bytes and historical `planned` annotations.
+below is the runtime readiness authority. OpenAPI 1.1.0 adds manual requests;
+historical examples and `planned` annotations do not establish provider readiness.
 This implementation does not create a second database, booking domain, Moovs client,
 price list or simulated production reservation.
 
@@ -35,6 +35,7 @@ return 404. Public operations are configuration and password/phone/social entryp
 | POST /profile/contact-verifications | 503; verification and safe linking pending |
 | GET /configuration | 200, actual readiness flags; readable before schema rollout |
 | GET /vehicles | 200, published vehicle options; local Core now includes SUV 1 and SUV 2 |
+| POST /trips/requests | 201, canonical Trip pending administrator quotation and confirmation; no charge |
 | POST /quotes | Validated request, then 503; authoritative fares unavailable |
 | GET /quotes/{quote_id} | 404; this runtime has issued no quotes |
 | POST /coupons/validate | Validated request, then 503; fare eligibility unavailable |
@@ -72,6 +73,11 @@ the synthetic fixture manifest. No admin publishing UI or completion-driven ledg
 award job is delivered by these HTTP adapters. Existing legacy totals do not prove
 a detailed fare breakdown, and legacy reservation confirmation is not fabricated.
 Provider-dependent writes perform no charge, reservation or compensation operation.
+Manual requests use the real canonical Trip, with an unknown fare until an
+administrator quotes it. See [the administrator workflow](manual-reservation-admin.md).
+Configuration advertises `manual_reservation_requests=true` and contract 1.1.0
+after the reviewed forward migration; automatic booking and payment flags remain
+disabled. Install the updated mobile APK to use this workflow.
 FCM delivery and webhook processing remain pending; device registration alone does
 not establish push delivery. Capabilities remain conservatively disabled for these
 unfinished workflows.

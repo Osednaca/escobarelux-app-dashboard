@@ -164,5 +164,103 @@ unique syntheticaccount with no persistedtestdata or credentialoutput.
   Rollback only this importer,
   command/tests/docs; preserve actualsourcevehicles and catalogrows/data.
 
+## API07 Manual canonical reservation requests (2026-10-23)
+User explicitly selected requests pending administrator quotation/confirmation.
+Authorized localimplementation spans customerAPI/Core, adminUI, necessaryDispatch
+compatibility and mobileclient. No payment/providercharge or fakeconfirmation.
+Read-only mapping confirms nullable driver afterretention, but numbering still
+requiresdriver, money nonnullable, and oldfinancial/dispatchpaths need guards.
+
+- [x] API07a Contract/types delegatedwriter: versioned additive manualrequest
+  endpoint POST/trips/requests, configurationmanualcapability, pendingstates,
+  requestedvehicle preference and quotedtotal fields, fixtures/typereproducibility.
+- [x] API07b Core/API delegatedwriter: additiveforwarddefinition nullableunpriced
+  base/total and reservation_state/requestedvehicle metadata, sharedMOB numbering,
+  idempotentownedcanonicalTriprequest; quote/confirm sharedtransitionauthority.
+  publishedvehicle is preference, never a provenallocation/availability.
+- [x] API07c Admin/Dispatch delegatedwriter: real adminquote/confirm interface,
+  nullablemoneyreadsafe; exclude explicitpending from financial/driveroperations
+  and block forgedsend/payment/assignment actions untilconfirmed. PreservelegacyNULL.
+- [ ] API07d Mobile delegatedwriter: requestselection/review/submission/pending
+  receipt and Tripdetail/status, no StripeorconfirmedTrip beforeadminconfirmation.
+  Preserve alreadyverifiedpointsfix; no dummy amounts or vehicleavailability.
+- [x] API07e Integration/rollout: guardedCore+Dispatch+HTTPcontractchecks, reviewed
+  localforwardmigration solelyDispatchexecutor withprivatebackup/datafingerprints;
+  realMySQLtransactionrollbackacceptance, currenttunnelproof, incrementalAPK.
+
+ODDdelegateddirect mapping4+files/writers2+files. TDDoff/RDDoff; existingguarded
+PHPUnit/npmchecks. Engramunavailable/fullmirrorpending. Forecast1000-2500authored
+lines advisory; acceptedstacked-to-main localcommits, no push/PR/remoteexecution.
+Parentowns tracking; workers readthissection. Scope is manualrequestworkflow,
+not finishing unverifiedMoovs/Stripe. Schema/data rollback never drops shareddata.
+Progress: API07a committed e075171119f9d13b50b6af18812e00945b2c334c,8files
+949additions9deletions (425generatedfixture/type). Contract1.1 has46operations,
+88schemas160fixtures32negativecases; typegeneration3488lines strict/reproducible,
+mobilemetadata/provenance/verbatimchecksPASS. Optionalmanualprovenance prevents
+confusing providerlessmanualconfirmation withautomaticMoovsconfirmation.
+API07b committed281ac32,12files574additions13deletions, focused18tests283assertions
+andPint/whitespacepassed onfrozenCoremirror. Actualread-onlylocalSQLpreflight
+confirmednullableuser_id andexactmoneydecimal10,2 nonnullnodefault; remaining
+requiredtripfieldsVARCHAR255, assignmentdefaultpending. No enumguessingneeded.
+API07c adminpart committedb931b1f,13files286additions10deletions;43tests595assertions,
+Pint/strictTS/Vite2470modulesPASS. RealadminHTTPauthorization/CSRF/transitions,
+nullfare and financialpendingexclusion covered. Dispatchguards separateworker
+inprogress. API07d mobile source implemented, generatedcontractconsumed; types,
+focused26screens/service and21booking/service tests passed. Pointsfixpreserved.
+Integrationcommitf9c53f3 (5files55additions9deletions) passed304tests2877assertions,
+19.520s zeroerrors/skips; AJV46ops86actualHTTPresponses inclmanualrequest→quote→
+confirm reads. Found/fixedUTCZserialization and updatedexacthistoricalinventory.
+Dispatchguards committed56b043018fa7f6855edff87be7a6b7a9b8cf518f (24files470additions
+38deletions), focused25tests164assertions/Pint/whitespacePASS. Pendingfilter covers
+financial/operational queries, controllerdirectwrites, services/queuedjobs and
+signedwebhook; legacyNULL/confirmed/oldschemas preserved. FulllegacyDispatchsuite
+notrun (unsafehistoricalbootstrap); focusedisolatedrunnerusesconstantmemoryDB.
+Localforwardmigration applied onlyafterparentreadentireboundedrunner, privatebackup
+andfinalchecks. Dispatchrolloutcommit0d05dc1,4files472additions (includesCorecopies).
+37tablesremain37, ledger43to44 batch25; alloriginalrows/otherschemasunchanged,
+exact2newcolumns/index and2moneyNullabilitychanges only; legacynewstatesNULL.
+Backup86096bytes SHA256
+23a89414f099138535a98a8b6846421ec6699189a9f232a50bceb58f95bc8a14.
+Privateevidence C:/Users/Oscar Navas/AppData/Local/EscobareLux/migration-evidence/
+manual-trips-20261023-8cef35c0d1bd4c99acbd2c23ac61b967. Parentreadpostflight,
+backuphash andcredentialfileabsenceindependently. No destructiveDDL/remoteactivity.
+ActualMySQLouterrollbackacceptancePASScustomerHTTPregister/request/replay201,
+getpending/upcoming/getquoted/getconfirmed200, postconfirmationreplayoriginal201.
+Syntheticadmin(Core service, notliveadminHTTPimpersonation) quotes test USD125.50
+thenconfirmssameTripunpaid/unassigned/noMoovs, repeatconfirmpreservesaudit.
+All37tables data/schemadigests restored inclsequences/auth/customers/Trips/idempotency;
+onlynormalautoincrementgapspossible. Parentreadacceptance/evidence.json sanitized
+proof independently. Publictunnelconfiguration200/contract1.1/manualtrue while
+automaticquotes/paymentsfalse. Mobilewholeinitial13of14suites302of303PASS; sole
+obsolete45operationassertionupdated46+explicitnewpath, affected167of167PASS;
+all303coveredpassingwithoutclaimingfreshentire-suite rerun.
+Final admin USD input polish committed fbdc093242c0c78c42cf9db37ec5f80141887d87,
+4 files 59 additions/6 deletions. Three exact-money Node tests, strict TypeScript,
+whitespace and Vite (2471 modules, 1m45s) passed. Public admin/login GET returned
+200 HTML referencing built assets. Actual administrator browser interaction was
+not repeated; isolated HTTP tests cover authorization/CSRF and transitions.
+
+API07d source/artifact outcome is complete; checkbox retains only the mobile
+work-unit commit dependency (unborn mobile repository, original chain choice
+pending). No unrelated foundation commit was fabricated. Mobile uses documented
+contract1.1, secure account/origin-scoped idempotent retries, real pending Trip
+receipt and explicit preference/quotation wording. Corrupt persisted retry bodies
+fail closed; final service tests 11/11 passed. Points errors are contextual EN/ES.
+
+Incremental APK completed: artifacts/android-manual-requests-preview/
+escobare-lux-manual-requests-preview.apk in sibling escoabarelux-app,
+102800373 bytes; SHA256
+CD3085A77F18559D2A9CE49F03846E5426488F596E7B70FA672E3B25AABC072F.
+Parent independently hashed delivery copy and read build-evidence.json. Gradle
+BUILD SUCCESSFUL 10m10s, 425 tasks (404 reused/21 executed), resetCache=false;
+five Metro sentinels unchanged. Signature matches prior certificate, four ABIs
+including ARM64, SDK24/36, embedded current Hermes/API/manual route/points copy/
+branding and ZIP16KB checks passed. Previous APK preserved. Physical Redmi/ARM
+and16KB runtime not tested this turn; iOS native compilation unavailable on Windows.
+No automatic Moovs/Stripe integration or charge is enabled. All owned workers
+completed and build processes exited. Engram full mirror remains unavailable;
+RDD disabled/unmanaged, no push/PR. Next step: install new APK, sign in, send a
+manual request, quote in admin Trips/Reservas, then confirm the same Trip.
+
 Rollback each unit via its work-unit commit; additive data migrations cannot be
 rolled back by dropping shared production data. RDDdisabled; Engrammirrorpending.

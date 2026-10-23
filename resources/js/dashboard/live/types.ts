@@ -46,14 +46,16 @@ export type TripRecord = {
   service: string | null;
   currentStatus: string;
   statusLabel: string;
+  reservationState: "pending_quote" | "pending_confirmation" | "confirmed" | null;
+  requestedVehicleOptionId: string | null;
   assignmentStatus: string;
   source: string;
   paymentStatus: string;
   paymentMethod: string;
   paymentRecipient: string | null;
-  baseFareMinor: number;
+  baseFareMinor: number | null;
   tipMinor: number;
-  totalMinor: number;
+  totalMinor: number | null;
   currency: "USD";
   moovsReservationId: string | null;
 };

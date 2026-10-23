@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AdminDashboardController;
+use App\Http\Controllers\AdminManualTripController;
 use App\Http\Controllers\AdminSessionController;
 use App\Http\Controllers\DashboardPreviewController;
 use App\Http\Middleware\HandleAdminInertiaRequests;
@@ -26,6 +27,8 @@ Route::middleware(HandleAdminInertiaRequests::class)->group(function () {
     Route::middleware(['auth:dashboard', 'can:access-dashboard'])->group(function () {
         Route::get('/', fn () => redirect()->route('dashboard.home'))->name('dashboard.entry');
         Route::post('/admin/logout', [AdminSessionController::class, 'destroy'])->name('dashboard.logout');
+        Route::post('/admin/trips/{trip}/quote', [AdminManualTripController::class, 'quote'])->whereNumber('trip')->name('dashboard.trips.quote');
+        Route::post('/admin/trips/{trip}/confirm', [AdminManualTripController::class, 'confirm'])->whereNumber('trip')->name('dashboard.trips.confirm');
         Route::get('/admin/{section?}', AdminDashboardController::class)->name('dashboard.home');
     });
 });

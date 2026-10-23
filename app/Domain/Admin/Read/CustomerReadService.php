@@ -37,11 +37,13 @@ final class CustomerReadService
     {
         $connection = CoreReadValues::connection();
         $linkedTrips = fn () => DB::connection($connection)->table('trips')->whereColumn('trips.customer_id', 'customers.id');
+        $manual = DB::connection($connection)->getSchemaBuilder()->hasColumn('trips', 'reservation_state');
+        $recordedTrips = $linkedTrips()->when($manual, fn ($query) => $query->where(fn ($query) => $query->whereNull('reservation_state')->orWhereNotIn('reservation_state', ['pending_quote', 'pending_confirmation'])));
 
         return Customer::on($connection)->select([
             'id', 'user_id', 'name', 'email', 'phone', 'preferred_language', 'source', 'last_trip_at',
         ])->selectSub($linkedTrips()->selectRaw('COUNT(*)'), 'linked_trip_count')
-            ->selectSub($linkedTrips()->selectRaw('CAST(COALESCE(ROUND(SUM(total_amount), 2), 0) AS CHAR)'), 'linked_trip_total')
+            ->selectSub($recordedTrips->selectRaw('CAST(COALESCE(ROUND(SUM(total_amount), 2), 0) AS CHAR)'), 'linked_trip_total')
             ->selectSub($linkedTrips()->selectRaw('MAX(date)'), 'latest_service_date');
     }
 

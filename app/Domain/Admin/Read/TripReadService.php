@@ -48,12 +48,16 @@ final class TripReadService
     private function query(): Builder
     {
         // Query the canonical table without Dispatch's model events, numbering or provider hooks.
-        return DB::connection(CoreReadValues::connection())->table('trips')->select([
+        $db = DB::connection(CoreReadValues::connection());
+        $manual = $db->getSchemaBuilder()->hasColumn('trips', 'reservation_state');
+
+        return $db->table('trips')->select([
             'id', 'trip_number', 'customer_id', 'client_name', 'client_email', 'client_phone',
             'date', 'pickup_time', 'dropoff_time', 'scheduled_at', 'ended_at',
             'pickup_address', 'dropoff_address', 'trip_type', 'current_status', 'assignment_status',
             'created_via', 'payment_status', 'payment_method', 'payment_recipient', 'moovs_reservation_id',
-        ])->selectRaw('CAST(base_fare AS CHAR) AS base_fare_decimal')
+        ])->when($manual, fn ($query) => $query->addSelect('reservation_state', 'requested_vehicle_option_id'))
+            ->selectRaw('CAST(base_fare AS CHAR) AS base_fare_decimal')
             ->selectRaw('CAST(tip_amount AS CHAR) AS tip_decimal')
             ->selectRaw('CAST(total_amount AS CHAR) AS total_decimal');
     }

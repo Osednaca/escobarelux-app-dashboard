@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useForm } from "@inertiajs/react";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { Button, Dialog, Empty, PageHeader, Pill } from "../primitives";
 import { ReadControls, ServerPagination } from "./ReadControls";
@@ -143,6 +144,9 @@ function TripDetails({
   trip: TripRecord;
   onClose: () => void;
 }) {
+  const quote = useForm({ amount_minor: trip.totalMinor?.toString() ?? "", currency: "USD" });
+  const confirmation = useForm({});
+  const pending = trip.reservationState === "pending_quote" || trip.reservationState === "pending_confirmation";
   return (
     <Dialog
       title={
@@ -211,6 +215,35 @@ function TripDetails({
           </dl>
         </section>
       </div>
+      {pending && (
+        <section className="panel p-5 space-y-4" aria-label="Cotización manual">
+          <h3 className="detail-subtitle">Solicitud pendiente de administración</h3>
+          <p>Preferencia de vehículo: {trip.requestedVehicleOptionId ?? "Sin preferencia"}. La asignación se realiza después de confirmar.</p>
+          <p>El importe incluye todos los cargos del viaje. Confirmar no realiza ningún cobro.</p>
+          <form onSubmit={(event) => {
+            event.preventDefault();
+            quote.post(`/admin/trips/${trip.id}/quote`, { onSuccess: onClose });
+          }} className="flex flex-wrap items-end gap-4">
+            <label htmlFor={`quote-${trip.id}`}>
+              Total en centavos USD (16500 = $165.00)
+              <input id={`quote-${trip.id}`} type="number" min="1" max="9999999999" step="1" required
+                value={quote.data.amount_minor} onChange={(event) => quote.setData("amount_minor", event.target.value)}
+                className="block border p-3" />
+            </label>
+            <Button type="submit" disabled={quote.processing}>Guardar cotización</Button>
+            {Object.values(quote.errors).map((error) => <p role="alert" key={String(error)}>{String(error)}</p>)}
+          </form>
+          {trip.reservationState === "pending_confirmation" && (
+            <form onSubmit={(event) => {
+              event.preventDefault();
+              confirmation.post(`/admin/trips/${trip.id}/confirm`, { onSuccess: onClose });
+            }}>
+              <Button type="submit" disabled={confirmation.processing}>Confirmar reserva por {money(trip.totalMinor)}</Button>
+              {Object.values(confirmation.errors).map((error) => <p role="alert" key={String(error)}>{String(error)}</p>)}
+            </form>
+          )}
+        </section>
+      )}
       <p className="live-data-note">
         Los datos de contacto corresponden a esta reserva. El pago registrado no
         implica conciliación bancaria.

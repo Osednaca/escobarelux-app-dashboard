@@ -33,7 +33,9 @@ final class ReportsReadService
 
     private function amounts(ReadFilters $filters): array
     {
+        $manual = DB::connection(CoreReadValues::connection())->getSchemaBuilder()->hasColumn('trips', 'reservation_state');
         $rows = TripReadScope::apply(DB::connection(CoreReadValues::connection())->table('trips'), $filters)
+            ->when($manual, fn ($query) => $query->where(fn ($query) => $query->whereNull('reservation_state')->orWhereNotIn('reservation_state', ['pending_quote', 'pending_confirmation'])))
             ->select('payment_status')->selectRaw('COUNT(*) AS trip_count')
             ->selectRaw('CAST(COALESCE(ROUND(SUM(total_amount), 2), 0) AS CHAR) AS recorded_total')
             ->groupBy('payment_status')->orderBy('payment_status')->get();

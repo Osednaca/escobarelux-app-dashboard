@@ -4,7 +4,8 @@ const amount = new Intl.NumberFormat("es-US", {
   minimumFractionDigits: 2,
 });
 
-export function money(minor: number): string {
+export function money(minor: number | null): string {
+  if (minor === null) return "Pendiente de cotización";
   return amount.format(minor / 100);
 }
 

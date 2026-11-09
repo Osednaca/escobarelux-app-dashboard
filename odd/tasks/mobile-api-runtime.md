@@ -276,8 +276,7 @@ rate limit, safe failures and Google attribution dependency. One work unit:
 - [x] API08a Implement and document autocomplete contract and endpoint, with
   provider-free tests and minimal live configuration verification. Keep key
   out of responses, logs and commits. Coordinate client schema with parent.
-  Forecast 150–300 authored lines; no push or PR. Verification evidence and
-  commit identity pending.
+  Forecast 150–300 authored lines; no push or PR. Work-unit commit a6a2286.
 
 Implemented authenticated GET /places/autocomplete with input/language validation,
 30 requests per customer/minute, five-result maximum, server-only configuration,

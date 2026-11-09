@@ -1,11 +1,13 @@
 <?php
 
 use App\Mobile\MobileCustomerMiddleware;
+use App\Mobile\PlacesAutocompleteController;
 use App\Mobile\Trips\ManualTripController;
 use App\Mobile\Trips\TripApiController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(MobileCustomerMiddleware::class)->group(function () {
+    Route::get('places/autocomplete', PlacesAutocompleteController::class)->name('mobile.places.autocomplete');
     Route::get('vehicles', [TripApiController::class, 'vehicles'])->name('mobile.vehicles');
     Route::get('trips', [TripApiController::class, 'index'])->name('mobile.trips');
     Route::post('trips/requests', ManualTripController::class)->name('mobile.trips.requests');

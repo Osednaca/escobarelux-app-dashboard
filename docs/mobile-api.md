@@ -192,6 +192,7 @@ Every operation below is **planned**. Each has a `default` request and success f
 | `POST /profile/contact-challenges` | `createContactChallenge` | Profile | `default` / 202 |
 | `POST /profile/contact-verifications` | `verifyContact` | Profile | `default` / 200 |
 | `GET /configuration` | `getConfiguration` | AppBootstrap, Support | `default` / 200 |
+| `GET /places/autocomplete` | `autocompletePlaces` | Booking | `default` / 200 |
 | `GET /vehicles` | `listVehicleOptions` | VehicleSelection | `default` / 200 |
 | `POST /quotes` | `createQuote` | Booking, QuoteReview | `default` / 201 |
 | `GET /quotes/{quote_id}` | `getQuote` | QuoteReview | `default` / 200 |

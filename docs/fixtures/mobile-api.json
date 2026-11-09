@@ -639,6 +639,29 @@
       }
     },
     {
+      "operation_id": "autocompletePlaces",
+      "direction": "request",
+      "status_code": null,
+      "schema_name": "RequestContext",
+      "variant": "default",
+      "value": {
+        "path": {},
+        "query": {"input": "Los Angeles", "language": "en"},
+        "headers": {}
+      }
+    },
+    {
+      "operation_id": "autocompletePlaces",
+      "direction": "response",
+      "status_code": 200,
+      "schema_name": "PlacesAutocompleteResponse",
+      "variant": "default",
+      "value": {
+        "data": [{"place_id": "synthetic-place", "address": "Los Angeles, CA, USA"}],
+        "meta": {"correlation_id": "corr_demo_01"}
+      }
+    },
+    {
       "operation_id": "listVehicleOptions",
       "direction": "request",
       "status_code": null,

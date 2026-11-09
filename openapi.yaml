@@ -751,6 +751,66 @@ paths:
           $ref: '#/components/responses/Error429'
         '503':
           $ref: '#/components/responses/Error503'
+  /places/autocomplete:
+    get:
+      operationId: autocompletePlaces
+      tags:
+      - Booking
+      summary: Autocomplete customer addresses
+      description: Returns Google Places predictions. Display Google attribution whenever suggestions are shown.
+      x-delivery-status: planned
+      x-mobile-screens:
+      - Booking
+      security:
+      - sanctum: []
+      x-request-example:
+        path: {}
+        query:
+          input: Los Angeles
+          language: en
+        headers: {}
+      parameters:
+      - name: input
+        in: query
+        required: true
+        schema:
+          type: string
+          minLength: 2
+          maxLength: 200
+      - name: language
+        in: query
+        required: true
+        schema:
+          type: string
+          enum: [en, es]
+      responses:
+        '200':
+          description: Up to five address suggestions.
+          headers:
+            X-Correlation-ID:
+              description: Request correlation identifier.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlacesAutocompleteResponse'
+              examples:
+                default:
+                  value:
+                    data:
+                    - place_id: synthetic-place
+                      address: Los Angeles, CA, USA
+                    meta:
+                      correlation_id: corr_demo_01
+        '401':
+          $ref: '#/components/responses/Error401'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '503':
+          $ref: '#/components/responses/Error503'
   /vehicles:
     get:
       operationId: listVehicleOptions
@@ -6064,6 +6124,32 @@ components:
           created_at: '2026-10-02T03:00:00Z'
         meta:
           correlation_id: corr_demo_01
+    PlacesAutocompleteResponse:
+      type: object
+      additionalProperties: false
+      required: [data, meta]
+      properties:
+        data:
+          type: array
+          maxItems: 5
+          items:
+            type: object
+            additionalProperties: false
+            required: [place_id, address]
+            properties:
+              place_id:
+                type: string
+                minLength: 1
+              address:
+                type: string
+                minLength: 1
+        meta:
+          type: object
+          additionalProperties: false
+          required: [correlation_id]
+          properties:
+            correlation_id:
+              type: string
     ConfigurationResponse:
       type: object
       additionalProperties: false

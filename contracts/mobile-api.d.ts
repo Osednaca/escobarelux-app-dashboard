@@ -264,6 +264,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/places/autocomplete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Autocomplete customer addresses
+         * @description Returns Google Places predictions. Display Google attribution whenever suggestions are shown.
+         */
+        get: operations["autocompletePlaces"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/vehicles": {
         parameters: {
             query?: never;
@@ -1720,6 +1740,15 @@ export interface components {
                 correlation_id: string;
             };
         };
+        PlacesAutocompleteResponse: {
+            data: {
+                place_id: string;
+                address: string;
+            }[];
+            meta: {
+                correlation_id: string;
+            };
+        };
         ConfigurationResponse: {
             data: components["schemas"]["Configuration"];
             meta: {
@@ -2385,6 +2414,35 @@ export interface operations {
                 };
             };
             400: components["responses"]["Error400"];
+            422: components["responses"]["Error422"];
+            429: components["responses"]["Error429"];
+            503: components["responses"]["Error503"];
+        };
+    };
+    autocompletePlaces: {
+        parameters: {
+            query: {
+                input: string;
+                language: "en" | "es";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Up to five address suggestions. */
+            200: {
+                headers: {
+                    /** @description Request correlation identifier. */
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlacesAutocompleteResponse"];
+                };
+            };
+            401: components["responses"]["Error401"];
             422: components["responses"]["Error422"];
             429: components["responses"]["Error429"];
             503: components["responses"]["Error503"];

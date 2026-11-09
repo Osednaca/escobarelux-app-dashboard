@@ -1,6 +1,6 @@
 # Mobile API runtime
 
-All 46 published `/api/v1` method/path pairs now have Laravel handlers. Email/password
+All 47 published `/api/v1` method/path pairs now have Laravel handlers. Email/password
 registration and login use shared Core users with the exact `customer` role and
 canonical Customers. Registration never links an existing identity using unverified
 text: collisions return `409 identity_link_required`. Dispatch staff credentials
@@ -172,3 +172,11 @@ Published contract verification passed 45 operations, 86 schemas, 155 fixtures,
 27 rejected negative mutations, reproducible generated types and strict TypeScript
 checking. Targeted Pint and whitespace checks passed. Core package mirrors include
 the three additive definitions; installation and tests did not apply them to MySQL.
+
+`GET /api/v1/places/autocomplete` accepts authenticated customer queries (`input`,
+2–200 characters; `language`, `en` or `es`). It returns up to five Google Places
+predictions and uses `GOOGLE_API_KEY` only on the server. The endpoint is limited
+to 30 requests per customer per minute. Clients must display Google attribution
+when showing predictions. Missing configuration or provider failure returns a safe
+503; users may enter an address manually. Billing, Places API enablement and key
+restrictions remain Google Cloud configuration responsibilities.

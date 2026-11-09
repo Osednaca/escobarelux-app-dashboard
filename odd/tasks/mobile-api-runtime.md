@@ -264,3 +264,30 @@ manual request, quote in admin Trips/Reservas, then confirm the same Trip.
 
 Rollback each unit via its work-unit commit; additive data migrations cannot be
 rolled back by dropping shared production data. RDDdisabled; Engrammirrorpending.
+
+## API08 Google Places autocomplete (2026-11-09)
+User authorizes Google address suggestions and identifies GOOGLE_API_KEY in the
+dashboard environment. Serve suggestions through Laravel without exposing the
+server key. Avoid new storage, booking-domain changes or provider credentials.
+Route delegated direct: backend exploration and multi-file writer. TDD off;
+focused PHPUnit with mocked HTTP and existing OpenAPI checks. RDD disabled;
+Engram mirror unavailable/pending. Authenticated endpoint, bounded input and
+rate limit, safe failures and Google attribution dependency. One work unit:
+- [x] API08a Implement and document autocomplete contract and endpoint, with
+  provider-free tests and minimal live configuration verification. Keep key
+  out of responses, logs and commits. Coordinate client schema with parent.
+  Forecast 150–300 authored lines; no push or PR. Verification evidence and
+  commit identity pending.
+
+Implemented authenticated GET /places/autocomplete with input/language validation,
+30 requests per customer/minute, five-result maximum, server-only configuration,
+safe provider failure and retry metadata, and Google attribution requirement.
+Isolated PHPUnit 4 tests/70 assertions pass including auth, failure and rate limit;
+Pint and whitespace pass. Google real request using synthetic Los Angeles query
+returned success and suggestions without displaying key or result content. Tunnel
+GET without token returned 401. Live authenticated kernel/provider integration was
+not run: automatic command review rejected the isolated smoke command as blocked
+by policy, with no more specific reason. OpenAPI 47 operations/89 schemas/162
+fixtures, 32 negative cases and generated strict TypeScript passed. Runtime
+contract coverage passed 1 test/160 assertions. No .env or pre-existing
+.env.example changes staged. Engram unavailable/pending, RDD disabled/unmanaged.

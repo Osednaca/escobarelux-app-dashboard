@@ -908,6 +908,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/assistant/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send a message to the AI concierge assistant
+         * @description Forwards one customer message to the server-side assistant workflow and returns its reply. Available only when capabilities.ai_assistant is true; otherwise returns 503 integration_unavailable. Clients generate one UUID per conversation and resend it with every message. Limited to 20 messages per customer per minute. Replies are plain text up to 4000 characters and are not persisted by the API.
+         */
+        post: operations["sendAssistantMessage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1518,6 +1538,11 @@ export interface components {
                 push_notifications: boolean;
                 campaign_popups: boolean;
                 support_whatsapp: boolean;
+                /**
+                 * @description True when the server-side assistant workflow is configured. Absent means unavailable.
+                 * @default false
+                 */
+                ai_assistant: boolean;
             };
             support: components["schemas"]["SupportConfiguration"];
             polling: {
@@ -1745,6 +1770,27 @@ export interface components {
                 place_id: string;
                 address: string;
             }[];
+            meta: {
+                correlation_id: string;
+            };
+        };
+        AssistantMessageRequest: {
+            /** @description Customer message; surrounding whitespace is trimmed and must not be empty. */
+            message: string;
+            /**
+             * Format: uuid
+             * @description Client-generated UUID identifying one conversation; reuse it for follow-up messages.
+             */
+            conversation_id: string;
+            /** @enum {string} */
+            locale: "en" | "es";
+        };
+        AssistantMessageResponse: {
+            data: {
+                reply: string;
+                /** Format: uuid */
+                conversation_id: string;
+            };
             meta: {
                 correlation_id: string;
             };
@@ -3537,6 +3583,36 @@ export interface operations {
             403: components["responses"]["Error403"];
             404: components["responses"]["Error404"];
             409: components["responses"]["Error409"];
+            422: components["responses"]["Error422"];
+            429: components["responses"]["Error429"];
+            503: components["responses"]["Error503"];
+        };
+    };
+    sendAssistantMessage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssistantMessageRequest"];
+            };
+        };
+        responses: {
+            /** @description Assistant reply. */
+            200: {
+                headers: {
+                    /** @description Request correlation identifier. */
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssistantMessageResponse"];
+                };
+            };
+            401: components["responses"]["Error401"];
             422: components["responses"]["Error422"];
             429: components["responses"]["Error429"];
             503: components["responses"]["Error503"];

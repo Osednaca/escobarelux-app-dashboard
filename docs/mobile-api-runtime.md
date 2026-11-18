@@ -1,6 +1,6 @@
 # Mobile API runtime
 
-All 47 published `/api/v1` method/path pairs now have Laravel handlers. Email/password
+All 48 published `/api/v1` method/path pairs now have Laravel handlers. Email/password
 registration and login use shared Core users with the exact `customer` role and
 canonical Customers. Registration never links an existing identity using unverified
 text: collisions return `409 identity_link_required`. Dispatch staff credentials
@@ -180,3 +180,13 @@ to 30 requests per customer per minute. Clients must display Google attribution
 when showing predictions. Missing configuration or provider failure returns a safe
 503; users may enter an address manually. Billing, Places API enablement and key
 restrictions remain Google Cloud configuration responsibilities.
+
+`POST /api/v1/assistant/messages` forwards authenticated customer messages to the
+n8n workflow configured by `N8N_ASSISTANT_WEBHOOK_URL` (HTTPS outside local/testing),
+sending the optional `N8N_ASSISTANT_SECRET` in the `N8N_ASSISTANT_AUTH_HEADER`
+header (default `X-Escobarelux-Assistant-Key`) with an `N8N_ASSISTANT_TIMEOUT` second
+timeout (default 25). `capabilities.ai_assistant` is true only when the URL is valid.
+It is limited to 20 requests per customer per minute. Missing configuration, non-2xx,
+timeouts and empty or unrecognized replies return a safe 503; the URL, secret and
+provider body are never returned or logged. The runtime `contract_version` is
+unchanged. Setup: [ai-assistant.md](ai-assistant.md).

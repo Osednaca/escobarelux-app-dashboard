@@ -662,6 +662,37 @@
       }
     },
     {
+      "operation_id": "sendAssistantMessage",
+      "direction": "request",
+      "status_code": null,
+      "schema_name": "AssistantMessageRequest",
+      "variant": "default",
+      "value": {
+        "message": "Can you help me plan an airport pickup?",
+        "conversation_id": "00000000-0000-4000-8000-0000000000a1",
+        "locale": "en"
+      },
+      "context": {
+        "path": {},
+        "query": {},
+        "headers": {"Authorization": "Bearer synthetic_sanctum_token_do_not_use"}
+      }
+    },
+    {
+      "operation_id": "sendAssistantMessage",
+      "direction": "response",
+      "status_code": 200,
+      "schema_name": "AssistantMessageResponse",
+      "variant": "default",
+      "value": {
+        "data": {
+          "reply": "Of course. Tell me your flight number and pickup time and I will guide you.",
+          "conversation_id": "00000000-0000-4000-8000-0000000000a1"
+        },
+        "meta": {"correlation_id": "corr_demo_01"}
+      }
+    },
+    {
       "operation_id": "listVehicleOptions",
       "direction": "request",
       "status_code": null,

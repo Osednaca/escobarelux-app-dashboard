@@ -170,6 +170,7 @@ Products are configurable dashboard catalog entries. `Product` exposes current p
 | `PaymentPreparation` | Native payment sheet/readiness | Client secret is ephemeral; not a reservation confirmation. |
 | `ReservationOperation`, `CancellationRequest`, `PurchaseOperation` | Asynchronous progress | Recovery pending is neither success nor permission to duplicate. |
 | `Configuration`, `DeviceToken`, `Popup`, `ReferralSummary` | Bootstrap, marketing, referral | Feature flags gate actual integrations; rewards and limits are server data. |
+| `AssistantMessageRequest`, `AssistantMessageResponse` | Assistant chat | Plain-text reply; conversation memory is server-side; gate on `ai_assistant`. |
 | `ApiError`, `CursorMeta` | All screens/lists | Error code and retry hint, opaque cursor and immutable snapshot. |
 
 ### Operation, screen and fixture lookup
@@ -225,6 +226,7 @@ Every operation below is **planned**. Each has a `default` request and success f
 | `DELETE /devices/{device_id}` | `deleteDevice` | NotificationSettings | `default` / 204 |
 | `GET /campaigns/popups` | `listEligiblePopups` | Home | `default` / 200 |
 | `POST /campaigns/popups/{popup_id}/impressions` | `recordPopupImpression` | Home | `default` / 201 |
+| `POST /assistant/messages` | `sendAssistantMessage` | Assistant, Home | `default` / 200 |
 
 ## Errors and retry behavior
 
@@ -274,6 +276,12 @@ Treat the notification preview as potentially visible on a locked device: no ful
 Campaign popups come only from eligible active campaigns; local display intent generates one idempotency key, and a recorded impression is not a payment or booking. Respect maximum impressions and campaign dates; do not decrement authoritative counters locally. Inbox storage is `app_inbox_messages`; `/messages` is the public mobile inbox namespace, unrelated to future WhatsApp chat storage.
 
 Support configuration exposes nullable phone plus English/Spanish templates. Phone is E.164 when configured. The app forms `https://wa.me/<digits>?text=<URL-encoded-template>` from a trusted configured phone, uses the current language and replaces `{trip_reference}` with the displayed canonical reference when opening from a trip, or removes the reference clause otherwise. Encode message text once. If phone is null or `support_whatsapp=false`, show unavailable. This opens customer support only; there is no WhatsApp bot, bot API call, database change or message synchronization in this phase.
+
+## AI concierge assistant (additive 1.1.x)
+
+`POST /assistant/messages` / `sendAssistantMessage` is usable only when `capabilities.ai_assistant` is true; an absent flag means unavailable. The authenticated customer sends `AssistantMessageRequest` `{message, conversation_id, locale}`: `message` is 1–1000 characters after trimming, `conversation_id` is a client-generated UUID reused for follow-ups in the same conversation, and `locale` is `en` or `es`. Unknown fields return `422 validation_failed`. Success returns `{data: {reply, conversation_id}}` with a plain-text reply of at most 4000 characters; render it as text, never HTML or executable links.
+
+The server forwards the message to a private workflow; its URL and credentials never reach the app. Conversation memory is isolated per customer and conversation on the server and is not readable through this API, so the app keeps the visible transcript locally. Limits: 20 messages per customer per minute (`429 rate_limited` with `Retry-After`). `503 integration_unavailable` is returned when the assistant is not configured (`retryable=false`) or when the workflow fails, times out or returns no usable reply (`retryable=true`, retry hint 30 seconds); show a calm unavailable message and keep the typed text. See [ai-assistant.md](ai-assistant.md) for the server-side setup.
 
 ## Integration readiness and remaining backend decisions
 

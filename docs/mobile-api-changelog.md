@@ -2,6 +2,12 @@
 
 This log controls the published mobile contract. OpenAPI is the machine-readable source; the mobile guide explains domain behavior. Keep the guide, schema, fixture manifest and generated types synchronized.
 
+## Unreleased 1.1.x additive operations
+
+Adds `POST /assistant/messages` (`sendAssistantMessage`, tag Assistant) with `AssistantMessageRequest` `{message, conversation_id, locale}` and `AssistantMessageResponse` `{data: {reply, conversation_id}}`, plus optional `Configuration.capabilities.ai_assistant`. Errors: 401, 422 `validation_failed`, 429 `rate_limited`, 503 `integration_unavailable`. Affected screens: Assistant and Home. `GET /places/autocomplete` (`autocompletePlaces`) was likewise an additive operation in this line.
+
+Compatibility: both operations are opt-in and additive; existing operations and DTOs are unchanged. The runtime configuration still reports `contract_version` 1.0.0/1.1.0, so installed APKs keep working; older clients ignore the extra capability and new clients treat its absence as false. `info.version` stays 1.1.0. Verification: contract check validates 48 operations; declarations regenerated.
+
 ## 1.1.0 — 2026-10-23
 
 Adds opt-in manual reservation requests: authenticated `POST /trips/requests` (`requestManualTrip`) returns an owned canonical `TripResponse` with HTTP 201 and `pending_quote`. Account-scoped idempotency replays the original status/body and rejects changed payloads. No payment, quote or customer identifier is accepted.

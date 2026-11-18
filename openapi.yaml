@@ -39,6 +39,8 @@ tags:
   description: Planned first-party devices operations for the authenticated customer platform.
 - name: Campaigns
   description: Planned first-party campaigns operations for the authenticated customer platform.
+- name: Assistant
+  description: Planned first-party AI concierge assistant operations for the authenticated customer platform.
 paths:
   /auth/register:
     post:
@@ -2914,6 +2916,67 @@ paths:
             examples:
               default:
                 $ref: '#/components/examples/recordPopupImpression_request'
+  /assistant/messages:
+    post:
+      operationId: sendAssistantMessage
+      tags:
+      - Assistant
+      summary: Send a message to the AI concierge assistant
+      description: Forwards one customer message to the server-side assistant workflow and returns its reply.
+        Available only when capabilities.ai_assistant is true; otherwise returns 503 integration_unavailable.
+        Clients generate one UUID per conversation and resend it with every message. Limited to 20 messages
+        per customer per minute. Replies are plain text up to 4000 characters and are not persisted by the API.
+      x-delivery-status: planned
+      x-mobile-screens:
+      - Assistant
+      - Home
+      security:
+      - sanctum: []
+      x-request-example:
+        path: {}
+        query: {}
+        headers:
+          Authorization: Bearer synthetic_sanctum_token_do_not_use
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssistantMessageRequest'
+            examples:
+              default:
+                value:
+                  message: Can you help me plan an airport pickup?
+                  conversation_id: 00000000-0000-4000-8000-0000000000a1
+                  locale: en
+      responses:
+        '200':
+          description: Assistant reply.
+          headers:
+            X-Correlation-ID:
+              description: Request correlation identifier.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssistantMessageResponse'
+              examples:
+                default:
+                  value:
+                    data:
+                      reply: Of course. Tell me your flight number and pickup time and I will guide you.
+                      conversation_id: 00000000-0000-4000-8000-0000000000a1
+                    meta:
+                      correlation_id: corr_demo_01
+        '401':
+          $ref: '#/components/responses/Error401'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '503':
+          $ref: '#/components/responses/Error503'
 components:
   securitySchemes:
     sanctum:
@@ -5185,6 +5248,10 @@ components:
               type: boolean
             support_whatsapp:
               type: boolean
+            ai_assistant:
+              type: boolean
+              default: false
+              description: True when the server-side assistant workflow is configured. Absent means unavailable.
           required:
           - email_password_auth
           - phone_auth
@@ -6143,6 +6210,47 @@ components:
               address:
                 type: string
                 minLength: 1
+        meta:
+          type: object
+          additionalProperties: false
+          required: [correlation_id]
+          properties:
+            correlation_id:
+              type: string
+    AssistantMessageRequest:
+      type: object
+      additionalProperties: false
+      required: [message, conversation_id, locale]
+      properties:
+        message:
+          type: string
+          minLength: 1
+          maxLength: 1000
+          description: Customer message; surrounding whitespace is trimmed and must not be empty.
+        conversation_id:
+          type: string
+          format: uuid
+          description: Client-generated UUID identifying one conversation; reuse it for follow-up messages.
+        locale:
+          type: string
+          enum: [en, es]
+    AssistantMessageResponse:
+      type: object
+      additionalProperties: false
+      required: [data, meta]
+      properties:
+        data:
+          type: object
+          additionalProperties: false
+          required: [reply, conversation_id]
+          properties:
+            reply:
+              type: string
+              minLength: 1
+              maxLength: 4000
+            conversation_id:
+              type: string
+              format: uuid
         meta:
           type: object
           additionalProperties: false

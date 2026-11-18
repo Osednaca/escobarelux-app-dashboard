@@ -41,7 +41,7 @@ final class MobileContractCoverageTest extends MobileSqlTestCase
         });
         $this->sql->table('mobile_vehicle_options')->insert(['id' => 'contract-vehicle', 'name' => 'Synthetic SUV', 'category' => 'suv', 'published' => true, 'available' => false]);
         preg_match_all('/\| `(GET|POST|PATCH|DELETE) (\/[^`]+)` \| `([^`]+)`/', file_get_contents(base_path('docs/mobile-api.md')), $matches, PREG_SET_ORDER);
-        $this->assertCount(47, $matches);
+        $this->assertCount(48, $matches);
         $expected = $actual = $records = [];
         $normalize = fn ($path) => preg_replace('/\{[^}]+\}/', '{}', $path);
         foreach ($matches as [, $method, $path, $operation]) {

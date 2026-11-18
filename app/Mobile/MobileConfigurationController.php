@@ -28,6 +28,7 @@ final class MobileConfigurationController
             $flags['push_notifications'] = $schema->hasTable('mobile_devices') && app(FcmSender::class)->appEnabled();
         }
         $flags['support_whatsapp'] = $phone !== null;
+        $flags['ai_assistant'] = AssistantController::webhookUrl() !== null;
 
         return MobileResponse::data(['contract_version' => $flags['manual_reservation_requests'] ? '1.1.0' : '1.0.0', 'timezone' => 'America/Los_Angeles', 'supported_languages' => ['en', 'es'], 'supported_currencies' => config('mobile.currencies'), 'capabilities' => $flags, 'support' => ['phone' => $phone, 'templates' => ['en' => 'Hello Escobare Lux, I need assistance. Reference: {trip_reference}', 'es' => 'Hola Escobare Lux, necesito ayuda. Referencia: {trip_reference}']], 'polling' => ['default_retry_after_seconds' => 3, 'maximum_retry_after_seconds' => 30]]);
     }

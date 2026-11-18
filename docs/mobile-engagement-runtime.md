@@ -58,9 +58,13 @@ preserve the first timestamp. It never queries WhatsApp messages.
 Device registration encrypts FCM tokens using this application's key and binds
 each installation to its current customer, user and Sanctum session. Tokens are
 write-only. Rotation/account switch replaces ownership and prevents a token from
-remaining assigned to two installations. Logout removes the session's devices;
-a future sender must also exclude expired/revoked sessions. Registration does not
-prove FCM/APNs delivery is configured. Delivery workers are a separate dependency.
+remaining assigned to two installations. Logout removes the session's devices.
+The administrative push sender targets only devices whose session still exists
+and has not expired, prunes tokens FCM reports as invalid, and records each send
+in `mobile_push_campaigns` (migration `2026_11_18_000006`). Registration does not
+prove FCM/APNs delivery is configured: `capabilities.push_notifications` is true
+only with FCM configured and `MOBILE_PUSH_ENABLED=true`. See
+[push-notifications.md](push-notifications.md).
 
 Popup listing enforces active window, explicit audience and remaining per-customer
 quota. Impression writes lock the campaign row before rechecking eligibility;

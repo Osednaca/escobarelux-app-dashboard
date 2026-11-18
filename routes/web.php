@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\AdminManualTripController;
+use App\Http\Controllers\AdminPushCampaignController;
 use App\Http\Controllers\AdminSessionController;
 use App\Http\Controllers\DashboardPreviewController;
 use App\Http\Middleware\HandleAdminInertiaRequests;
@@ -30,6 +31,9 @@ Route::middleware(HandleAdminInertiaRequests::class)->group(function () {
         Route::post('/admin/trips/{trip}/quote', [AdminManualTripController::class, 'quote'])->whereNumber('trip')->name('dashboard.trips.quote');
         Route::post('/admin/trips/{trip}/confirm', [AdminManualTripController::class, 'confirm'])->whereNumber('trip')->name('dashboard.trips.confirm');
         Route::post('/admin/trips/{trip}/calendar-sync', [AdminManualTripController::class, 'calendarSync'])->whereNumber('trip')->name('dashboard.trips.calendar');
+        Route::post('/admin/campaigns/push', [AdminPushCampaignController::class, 'send'])->name('dashboard.push.send');
+        Route::post('/admin/campaigns/push/audience', [AdminPushCampaignController::class, 'preview'])->name('dashboard.push.audience');
+        Route::get('/admin/campaigns/push/customers', [AdminPushCampaignController::class, 'customers'])->name('dashboard.push.customers');
         Route::get('/admin/{section?}', AdminDashboardController::class)->name('dashboard.home');
     });
 });

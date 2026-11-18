@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Domain\Admin\Read\AvailabilityReadService;
 use App\Domain\Admin\Read\CustomerReadService;
 use App\Domain\Admin\Read\OverviewReadService;
+use App\Domain\Admin\Read\PushCampaignReadService;
 use App\Domain\Admin\Read\ReadFilters;
 use App\Domain\Admin\Read\ReportsReadService;
 use App\Domain\Admin\Read\TripReadService;
@@ -26,6 +27,7 @@ final class AdminDashboardController
         private readonly TripReadService $trips,
         private readonly ReportsReadService $reports,
         private readonly AvailabilityReadService $availability,
+        private readonly PushCampaignReadService $push,
     ) {}
 
     public function __invoke(Request $request, string $section = 'overview'): Response|HttpResponse
@@ -56,6 +58,7 @@ final class AdminDashboardController
             'reports' => $this->report($request),
             'integrations' => $this->availability->integrations(),
             'settings' => $this->availability->settings(),
+            'campaigns-push' => $this->push->read(),
             default => $this->availability->unavailable($section),
         };
     }

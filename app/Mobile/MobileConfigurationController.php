@@ -3,6 +3,7 @@
 namespace App\Mobile;
 
 use App\Mobile\Trips\ManualTripController;
+use App\Services\Push\FcmSender;
 use Illuminate\Support\Facades\Schema;
 
 final class MobileConfigurationController
@@ -24,6 +25,7 @@ final class MobileConfigurationController
         if ($ready) {
             $flags['promotions'] = $schema->hasTable('mobile_promotions');
             $flags['campaign_popups'] = $schema->hasTable('mobile_popups') && $schema->hasTable('mobile_popup_impressions');
+            $flags['push_notifications'] = $schema->hasTable('mobile_devices') && app(FcmSender::class)->appEnabled();
         }
         $flags['support_whatsapp'] = $phone !== null;
 

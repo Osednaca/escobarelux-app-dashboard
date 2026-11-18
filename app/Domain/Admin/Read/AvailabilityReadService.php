@@ -3,6 +3,7 @@
 namespace App\Domain\Admin\Read;
 
 use App\Services\Calendar\TripCalendarScheduler;
+use App\Services\Push\FcmSender;
 use Illuminate\Support\Facades\DB;
 
 final class AvailabilityReadService
@@ -13,11 +14,12 @@ final class AvailabilityReadService
         'customer_app.support_template_es',
     ];
 
-    public function __construct(private readonly TripCalendarScheduler $calendar) {}
+    public function __construct(private readonly TripCalendarScheduler $calendar, private readonly FcmSender $fcm) {}
 
     public function integrations(): array
     {
         $calendar = $this->calendar->configured();
+        $fcm = $this->fcm->configured();
 
         return ['kind' => 'integrations', 'items' => [
             [
@@ -33,10 +35,15 @@ final class AvailabilityReadService
                 'requirements' => ['Dominio de pagos', 'Autorizaciones y captura', 'Webhooks verificados e idempotentes'],
             ],
             [
-                'id' => 'firebase', 'name' => 'Firebase Cloud Messaging', 'label' => 'Implementación pendiente',
-                'status' => 'not_implemented',
-                'description' => 'El envío de notificaciones y el registro de dispositivos todavía no están conectados.',
-                'requirements' => ['Registro de dispositivos', 'Credenciales del servidor', 'Colas y limpieza de tokens inválidos'],
+                'id' => 'firebase', 'name' => 'Firebase Cloud Messaging',
+                'label' => $fcm ? 'Configurado' : 'Configuración pendiente',
+                'status' => $fcm ? 'configured' : 'not_configured',
+                'description' => match (true) {
+                    ! $fcm => 'Falta el ID del proyecto de Firebase o el archivo de credenciales de la cuenta de servicio. Las campañas push no se pueden enviar.',
+                    $this->fcm->appEnabled() => 'Las campañas push se envían mediante FCM HTTP v1 y la app móvil tiene habilitado el registro de notificaciones.',
+                    default => 'FCM está configurado, pero la app móvil aún no recibe la capacidad de notificaciones (MOBILE_PUSH_ENABLED desactivado).',
+                },
+                'requirements' => ['Proyecto de Firebase con apps Android e iOS', 'Cuenta de servicio con permiso de Firebase Cloud Messaging', 'FIREBASE_PROJECT_ID, archivo de credenciales y MOBILE_PUSH_ENABLED'],
             ],
             [
                 'id' => 'social', 'name' => 'Google / Apple', 'label' => 'Implementación pendiente',
@@ -82,7 +89,6 @@ final class AvailabilityReadService
             'promotions' => ['Promociones', 'El catálogo y la elegibilidad de promociones todavía no están conectados.'],
             'coupons' => ['Cupones', 'La validación y el registro de canjes todavía no están conectados.'],
             'products' => ['Membresías y paquetes', 'Los productos, derechos y consumos todavía no están conectados a Core.'],
-            'campaigns-push' => ['Campañas push', 'La segmentación y entrega de notificaciones todavía no están conectadas.'],
             'campaigns-popups' => ['Popups', 'Las campañas y el límite de impresiones todavía no están conectados.'],
             'campaigns-inbox' => ['App inbox', 'Los mensajes de la aplicación y su entrega todavía no están conectados.'],
             'audit-logs' => ['Auditoría', 'Este dashboard aún no dispone de un registro de auditoría conectado.'],

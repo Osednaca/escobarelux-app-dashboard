@@ -141,8 +141,44 @@ export type SettingsPage = {
   };
 };
 
+export type PushAudienceSpec = {
+  type: "all" | "upcoming_trip" | "inactive" | "specific";
+  days: number | null;
+  customer_ids: string[] | null;
+  language: "en" | "es" | null;
+  platform: "ios" | "android" | null;
+};
+
+export type PushCampaignRecord = {
+  id: string;
+  title: string;
+  body: string;
+  destination: { screen: string; resourceId: string | null };
+  audience: PushAudienceSpec;
+  status: "sending" | "sent" | "partial" | "failed";
+  targetDevices: number;
+  sentCount: number;
+  failedCount: number;
+  prunedCount: number;
+  createdAt: string | null;
+  sentAt: string | null;
+};
+
+export type PushCampaignsPage = {
+  kind: "push_campaigns";
+  configured: boolean;
+  pushEnabledForApp: boolean;
+  ready: boolean;
+  campaigns: PushCampaignRecord[];
+  destinations: { value: string; label: string; requiresResource: boolean }[];
+  languages: { value: "en" | "es"; label: string }[];
+  platforms: { value: "ios" | "android"; label: string }[];
+  limits: { title: number; body: number; devices: number; customers: number };
+};
+
 export type LiveData =
   | CustomerPage
+  | PushCampaignsPage
   | TripPage
   | OverviewPage
   | ReportsPage

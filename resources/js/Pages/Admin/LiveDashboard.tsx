@@ -7,6 +7,7 @@ import Customers from "../../dashboard/live/Customers";
 import Trips from "../../dashboard/live/Trips";
 import Overview from "../../dashboard/live/Overview";
 import Reports from "../../dashboard/live/Reports";
+import PushCampaigns from "../../dashboard/live/PushCampaigns";
 import {
   LiveIntegrations,
   LiveSettings,
@@ -40,6 +41,8 @@ export default function LiveDashboard({
           <LiveIntegrations data={data} />
         ) : data.kind === "settings" ? (
           <LiveSettings data={data} />
+        ) : data.kind === "push_campaigns" ? (
+          <PushCampaigns data={data} />
         ) : (
           <>
             <PageHeader

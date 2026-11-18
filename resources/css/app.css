@@ -2451,3 +2451,138 @@ progress {
     max-width: 100%;
   }
 }
+.push-section-label {
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: #69725b;
+  margin: 26px 0 10px;
+}
+.push-audience-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.push-audience-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid #dcded0;
+  border-radius: 4px;
+  background: #fbfaf6;
+  color: #3d4833;
+  font-size: 11px;
+  cursor: pointer;
+}
+.push-audience-option.selected {
+  border-color: var(--gold);
+  background: #f3efe2;
+}
+.push-audience-option strong {
+  font-weight: 500;
+}
+.push-audience-option small {
+  display: block;
+  margin-top: 4px;
+  font-size: 10px;
+  line-height: 1.5;
+  color: #949982;
+}
+.push-audience-option input {
+  margin-top: 2px;
+  accent-color: var(--gold);
+}
+.push-audience-option:focus-within {
+  outline: 2px solid #a18a57;
+  outline-offset: 2px;
+}
+.push-audience-detail {
+  margin-top: 16px;
+}
+.push-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 22px;
+  margin-top: 22px;
+}
+.push-filter-row > div > span {
+  display: block;
+  margin-bottom: 7px;
+  font-size: 10px;
+  color: #69725b;
+}
+.push-customer-results {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  max-height: 220px;
+  overflow: auto;
+  border: 1px solid var(--rule);
+  background: #fbfaf6;
+}
+.push-customer-results:empty {
+  display: none;
+}
+.push-customer-results li + li {
+  border-top: 1px solid var(--rule);
+}
+.push-customer-results button {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 12px;
+  border: 0;
+  background: transparent;
+  color: #3d4833;
+  font-size: 11px;
+  text-align: left;
+  cursor: pointer;
+}
+.push-customer-results button:hover,
+.push-customer-results button:focus-visible {
+  background: #f0eee2;
+}
+.push-customer-results button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+.push-customer-results small {
+  color: #949982;
+  font-size: 10px;
+}
+.push-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+.push-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 6px 4px 10px;
+  border: 1px solid #d5dcc5;
+  border-radius: 999px;
+  background: #e9eddc;
+  color: #4d5a3a;
+  font-size: 10px;
+}
+.push-chip button {
+  display: inline-flex;
+  padding: 2px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.audience-summary span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+@media (max-width: 640px) {
+  .push-audience-grid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -2,6 +2,7 @@
 
 namespace App\Domain\Admin\Read;
 
+use App\Services\Calendar\TripCalendarScheduler;
 use Illuminate\Support\Facades\DB;
 
 final class AvailabilityReadService
@@ -12,8 +13,12 @@ final class AvailabilityReadService
         'customer_app.support_template_es',
     ];
 
+    public function __construct(private readonly TripCalendarScheduler $calendar) {}
+
     public function integrations(): array
     {
+        $calendar = $this->calendar->configured();
+
         return ['kind' => 'integrations', 'items' => [
             [
                 'id' => 'moovs', 'name' => 'Moovs', 'label' => 'Documentación pendiente',
@@ -38,6 +43,15 @@ final class AvailabilityReadService
                 'status' => 'not_implemented',
                 'description' => 'El inicio de sesión social de clientes aún no está conectado. El acceso administrativo usa la identidad Core existente.',
                 'requirements' => ['Verificación de identidad del proveedor', 'Vinculación segura con Customer', 'Configuración de las aplicaciones móviles'],
+            ],
+            [
+                'id' => 'google_calendar', 'name' => 'Google Calendar',
+                'label' => $calendar ? 'Configurado' : 'Configuración pendiente',
+                'status' => $calendar ? 'configured' : 'not_configured',
+                'description' => $calendar
+                    ? 'Las reservas confirmadas se agendan en el calendario del negocio mediante una cuenta de servicio, sin invitar a clientes.'
+                    : 'Falta el ID del calendario o el archivo de credenciales de la cuenta de servicio. Las confirmaciones no crean eventos.',
+                'requirements' => ['Cuenta de servicio con la API de Calendar habilitada', 'Calendario compartido con permiso para modificar eventos', 'GOOGLE_CALENDAR_ID y archivo de credenciales'],
             ],
         ]];
     }

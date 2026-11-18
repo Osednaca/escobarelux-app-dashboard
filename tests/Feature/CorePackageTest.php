@@ -113,7 +113,7 @@ final class CorePackageTest extends TestCase
 
         $this->assertSame([], $migrator->paths());
         // Host preview routes are registered but gated; Core must add none.
-        $this->assertSame(['up', 'preview/admin/{section?}', 'admin/login', 'admin/login', '/', 'admin/logout', 'admin/trips/{trip}/quote', 'admin/trips/{trip}/confirm', 'admin/{section?}'], array_values(array_filter(array_map(fn ($route) => $route->uri(), $routes), fn ($uri) => ! str_starts_with($uri, 'api/v1/'))));
+        $this->assertSame(['up', 'preview/admin/{section?}', 'admin/login', 'admin/login', '/', 'admin/logout', 'admin/trips/{trip}/quote', 'admin/trips/{trip}/confirm', 'admin/trips/{trip}/calendar-sync', 'admin/{section?}'], array_values(array_filter(array_map(fn ($route) => $route->uri(), $routes), fn ($uri) => ! str_starts_with($uri, 'api/v1/'))));
         $this->app->register(CoreServiceProvider::class, true);
 
         foreach ($hostConfiguration as $key => $value) {

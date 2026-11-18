@@ -48,6 +48,12 @@ export type TripRecord = {
   statusLabel: string;
   reservationState: "pending_quote" | "pending_confirmation" | "confirmed" | null;
   requestedVehicleOptionId: string | null;
+  calendar?: {
+    status: "scheduled" | "failed" | "not_configured";
+    errorCode: string | null;
+    syncedAt: string | null;
+    htmlLink: string | null;
+  } | null;
   assignmentStatus: string;
   source: string;
   paymentStatus: string;
@@ -116,10 +122,10 @@ export type ReportsPage = {
 export type IntegrationsPage = {
   kind: "integrations";
   items: {
-    id: "moovs" | "stripe" | "firebase" | "social";
+    id: "moovs" | "stripe" | "firebase" | "social" | "google_calendar";
     name: string;
     label: string;
-    status: "documentation_pending" | "not_implemented";
+    status: "documentation_pending" | "not_implemented" | "configured" | "not_configured";
     description: string;
     requirements: string[];
   }[];

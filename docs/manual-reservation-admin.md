@@ -14,6 +14,9 @@ entra a `/admin/login` con una cuenta existente de rol exacto `admin`. Abre
 3. Revisa el importe guardado y pulsa **Confirmar reserva**. El Trip pasa a
    **Confirmada** y conserva el pago **Unpaid**. Este paso no cobra al cliente,
    no asigna conductor y no llama a Moovs, Stripe ni WhatsApp.
+   Si Google Calendar está configurado, la reserva confirmada se agenda en el
+   calendario del negocio; un fallo de Calendar no revierte la confirmación y
+   se puede reintentar desde la ficha. Consulta [google-calendar.md](google-calendar.md).
 
 La confirmación requiere una cotización positiva en USD y una fecha futura.
 Un Trip histórico o una solicitud ya confirmada no admite otra cotización.

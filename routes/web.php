@@ -29,6 +29,7 @@ Route::middleware(HandleAdminInertiaRequests::class)->group(function () {
         Route::post('/admin/logout', [AdminSessionController::class, 'destroy'])->name('dashboard.logout');
         Route::post('/admin/trips/{trip}/quote', [AdminManualTripController::class, 'quote'])->whereNumber('trip')->name('dashboard.trips.quote');
         Route::post('/admin/trips/{trip}/confirm', [AdminManualTripController::class, 'confirm'])->whereNumber('trip')->name('dashboard.trips.confirm');
+        Route::post('/admin/trips/{trip}/calendar-sync', [AdminManualTripController::class, 'calendarSync'])->whereNumber('trip')->name('dashboard.trips.calendar');
         Route::get('/admin/{section?}', AdminDashboardController::class)->name('dashboard.home');
     });
 });

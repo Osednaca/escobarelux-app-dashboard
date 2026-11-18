@@ -73,9 +73,10 @@ final class AdminAvailabilityReadTest extends CustomerSqlTestCase
         $data = $service->integrations();
 
         $this->assertSame('integrations', $data['kind']);
-        $this->assertSame(['moovs', 'stripe', 'firebase', 'social'], array_column($data['items'], 'id'));
+        $this->assertSame(['moovs', 'stripe', 'firebase', 'social', 'google_calendar'], array_column($data['items'], 'id'));
         $this->assertSame('documentation_pending', $data['items'][0]['status']);
-        $this->assertSame(['not_implemented'], array_unique(array_column(array_slice($data['items'], 1), 'status')));
+        $this->assertSame(['not_implemented'], array_unique(array_column(array_slice($data['items'], 1, 3), 'status')));
+        $this->assertSame('not_configured', $data['items'][4]['status']);
         foreach (config('dashboard.sections') as $section) {
             if (in_array($section, ['overview', 'customers', 'trips', 'reports', 'integrations', 'settings'], true)) {
                 continue;

@@ -30,6 +30,7 @@ final class TripProjection
             },
             'reservationState' => $row->reservation_state ?? null,
             'requestedVehicleOptionId' => $row->requested_vehicle_option_id ?? null,
+            'calendar' => self::calendar($row),
             'assignmentStatus' => $row->assignment_status,
             'source' => $row->created_via,
             'paymentStatus' => $row->payment_status,
@@ -41,5 +42,18 @@ final class TripProjection
             'currency' => 'USD',
             'moovsReservationId' => $row->moovs_reservation_id,
         ];
+    }
+
+    private static function calendar(object $row): ?array
+    {
+        $calendar = (json_decode($row->metadata ?? '{}', true) ?: [])['calendar'] ?? null;
+        if (! is_array($calendar) || ! in_array($calendar['status'] ?? null, ['scheduled', 'failed', 'not_configured'], true)) {
+            return null;
+        }
+        $link = $calendar['html_link'] ?? null;
+
+        return ['status' => $calendar['status'], 'errorCode' => is_string($calendar['error_code'] ?? null) ? $calendar['error_code'] : null,
+            'syncedAt' => is_string($calendar['synced_at'] ?? null) ? $calendar['synced_at'] : null,
+            'htmlLink' => is_string($link) && str_starts_with($link, 'https://') ? $link : null];
     }
 }

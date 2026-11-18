@@ -56,7 +56,7 @@ final class TripReadService
             'date', 'pickup_time', 'dropoff_time', 'scheduled_at', 'ended_at',
             'pickup_address', 'dropoff_address', 'trip_type', 'current_status', 'assignment_status',
             'created_via', 'payment_status', 'payment_method', 'payment_recipient', 'moovs_reservation_id',
-        ])->when($manual, fn ($query) => $query->addSelect('reservation_state', 'requested_vehicle_option_id'))
+        ])->when($manual, fn ($query) => $query->addSelect('reservation_state', 'requested_vehicle_option_id', 'metadata'))
             ->selectRaw('CAST(base_fare AS CHAR) AS base_fare_decimal')
             ->selectRaw('CAST(tip_amount AS CHAR) AS tip_decimal')
             ->selectRaw('CAST(total_amount AS CHAR) AS total_decimal');

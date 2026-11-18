@@ -21,10 +21,22 @@ export function LiveIntegrations({ data }: { data: IntegrationsPage }) {
             <p className="eyebrow">{item.label}</p>
             <h2>{item.name}</h2>
             <p>{item.description}</p>
-            <Pill tone={item.id === "moovs" ? "gold" : "neutral"}>
+            <Pill
+              tone={
+                item.status === "configured"
+                  ? "green"
+                  : item.id === "moovs"
+                    ? "gold"
+                    : "neutral"
+              }
+            >
               {item.status === "documentation_pending"
                 ? "Documentación pendiente"
-                : "Por conectar"}
+                : item.status === "configured"
+                  ? "Conectado"
+                  : item.status === "not_configured"
+                    ? "Sin configurar"
+                    : "Por conectar"}
             </Pill>
             <Button variant="secondary" onClick={() => setSelected(item)}>
               Ver requisitos
@@ -47,7 +59,9 @@ export function LiveIntegrations({ data }: { data: IntegrationsPage }) {
             ))}
           </ul>
           <p className="live-data-note">
-            Esta integración permanece deshabilitada.
+            {selected.status === "configured"
+              ? "Esta integración está habilitada para este entorno."
+              : "Esta integración permanece deshabilitada."}
           </p>
         </Dialog>
       )}

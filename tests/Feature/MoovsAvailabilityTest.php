@@ -83,7 +83,7 @@ final class MoovsAvailabilityTest extends TestCase
         $this->getJson('/api/v1/configuration')->assertOk()->assertJsonPath('data.capabilities.reservations', false);
         $this->postJson('/api/v1/trips', ['quote_id' => 'synthetic'])->assertUnauthorized();
         // The host has gated preview routes; Moovs still adds no API routes.
-        $this->assertSame(['up', 'preview/admin/{section?}', 'admin/login', 'admin/login', '/', 'admin/logout', 'admin/trips/{trip}/quote', 'admin/trips/{trip}/confirm', 'admin/{section?}'], collect($this->app['router']->getRoutes())->map->uri()->reject(fn ($uri) => str_starts_with($uri, 'api/v1/'))->values()->all());
+        $this->assertSame(['up', 'preview/admin/{section?}', 'admin/login', 'admin/login', '/', 'admin/logout', 'admin/trips/{trip}/quote', 'admin/trips/{trip}/confirm', 'admin/trips/{trip}/calendar-sync', 'admin/{section?}'], collect($this->app['router']->getRoutes())->map->uri()->reject(fn ($uri) => str_starts_with($uri, 'api/v1/'))->values()->all());
         $this->assertSame([], $this->app->make('migrator')->paths());
         $this->assertSame(1, $this->app['db']->attempts); // Configuration readiness only; PDO remains blocked.
         Http::assertNothingSent();

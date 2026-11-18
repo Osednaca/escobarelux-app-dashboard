@@ -1404,6 +1404,11 @@ th {
   margin-top: 24px;
   line-height: 1.6;
 }
+.draft-notice-warning {
+  background: #f4e6d8;
+  border-color: #e5cdb4;
+  color: #8a5a34;
+}
 .rules-layout {
   display: grid;
   grid-template-columns: 1.8fr 1fr;

@@ -18,7 +18,10 @@ final class HandleAdminInertiaRequests extends Middleware
             $user = $request->user('dashboard');
 
             return ['user' => $user instanceof CoreUser ? $user->jsonSerialize() : null];
-        }];
+        }, 'flash' => fn (): array => [
+            'success' => $request->hasSession() ? $request->session()->get('success') : null,
+            'warning' => $request->hasSession() ? $request->session()->get('warning') : null,
+        ]];
     }
 
     public function handle(Request $request, Closure $next): Response

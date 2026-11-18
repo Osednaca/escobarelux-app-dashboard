@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { useForm } from "@inertiajs/react";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { useForm, usePage } from "@inertiajs/react";
+import { ArrowRight, ArrowUpRight, CalendarCheck } from "lucide-react";
 import { Button, Dialog, Empty, PageHeader, Pill } from "../primitives";
 import { ReadControls, ServerPagination } from "./ReadControls";
 import { money, serviceDate, sourceLabel } from "./format";
@@ -19,6 +19,9 @@ export default function LiveTrips({
   extraQuery?: Record<string, string>;
 }) {
   const [selected, setSelected] = useState<TripRecord | null>(null);
+  const { flash } = usePage<{
+    flash?: { success?: string | null; warning?: string | null };
+  }>().props;
   return (
     <>
       {!embedded && (
@@ -32,6 +35,16 @@ export default function LiveTrips({
             </Pill>
           }
         />
+      )}
+      {flash?.success && (
+        <p className="draft-notice" role="status">
+          {flash.success}
+        </p>
+      )}
+      {flash?.warning && (
+        <p className="draft-notice draft-notice-warning" role="alert">
+          {flash.warning}
+        </p>
       )}
       <section className="panel">
         <ReadControls
@@ -254,10 +267,84 @@ function TripDetails({
           )}
         </section>
       )}
+      {trip.reservationState === "confirmed" && (
+        <CalendarStatus trip={trip} onClose={onClose} />
+      )}
       <p className="live-data-note">
         Los datos de contacto corresponden a esta reserva. El pago registrado no
         implica conciliación bancaria.
       </p>
     </Dialog>
+  );
+}
+
+const calendarLabels = {
+  scheduled: ["Agendado", "green"],
+  failed: ["Error al agendar", "amber"],
+  not_configured: ["Calendario no configurado", "neutral"],
+} as const;
+
+function CalendarStatus({
+  trip,
+  onClose,
+}: {
+  trip: TripRecord;
+  onClose: () => void;
+}) {
+  const sync = useForm({});
+  const calendar = trip.calendar;
+  const [label, tone] = calendar
+    ? calendarLabels[calendar.status]
+    : (["Sin agendar", "neutral"] as const);
+  return (
+    <section className="panel p-5 space-y-4" aria-label="Google Calendar">
+      <h3 className="detail-subtitle">
+        <CalendarCheck size={14} /> Google Calendar
+      </h3>
+      <div className="dialog-status">
+        <Pill tone={tone}>{label}</Pill>
+        {calendar?.syncedAt && (
+          <span>
+            Última sincronización:{" "}
+            {new Date(calendar.syncedAt).toLocaleString("es-US", {
+              timeZone: "America/Los_Angeles",
+            })}
+          </span>
+        )}
+      </div>
+      {calendar?.status === "failed" && calendar.errorCode && (
+        <p className="live-data-note">Código: {calendar.errorCode}</p>
+      )}
+      <div className="flex flex-wrap items-center gap-4">
+        {calendar?.htmlLink && (
+          <a
+            className="button button-secondary"
+            href={calendar.htmlLink}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Ver en Google Calendar <ArrowUpRight size={14} />
+          </a>
+        )}
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            sync.post(`/admin/trips/${trip.id}/calendar-sync`, {
+              preserveScroll: true,
+              onSuccess: onClose,
+            });
+          }}
+        >
+          <Button type="submit" variant="secondary" disabled={sync.processing}>
+            {calendar?.status === "scheduled" ? "Actualizar agenda" : "Reintentar agenda"}
+          </Button>
+        </form>
+      </div>
+      {Object.values(sync.errors).map((error) => (
+        <p role="alert" key={String(error)}>
+          {String(error)}
+        </p>
+      ))}
+    </section>
   );
 }

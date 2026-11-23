@@ -45,7 +45,7 @@ this does not duplicate Dispatch trips or implement two driver assignments.
   repository/validation. Delegated direct: mapping >4 files, writer >2 non-trivial
   files. Reuse category codes, constraints/serialization for active ZIP uniqueness,
   canonical bidirectional zone pairs, tiers, audit and revision. No live DDL.
-- [ ] P02 Deterministic integer pricing engine and adversarial tests. Delegated
+- [x] P02 Deterministic integer pricing engine and adversarial tests. Delegated
   direct: engine/value objects/tests. Zone > tier > standard > minimum; hourly
   minimum rejection; independent round-trip legs; precise metre/mile rounding.
 - [x] P03 Verified Google Places/Routes adapter. Delegated direct: named external
@@ -92,3 +92,17 @@ Guarded PricingGoogleMapsTest|PlacesAutocompleteTest PASS 28 tests/111 assertion
 fixture type mismatch was corrected in the test. Rollback only these adapter,
 autocomplete extraction, test and guide paths; existing autocomplete stays working.
 No native RDD; TDD OFF; Engram mirror pending. Next P05 integrates owned quotes.
+
+### P02 observed boundary
+
+P03 commit 945f17d1c51d647c1426074fddd07a150b82e4ca (471 authored lines including
+its evidence). Pure engine delegated writer: exact integer millimetre/mile ratio,
+half-up cents per leg, zone/tier/standard/minimum precedence, minimum-hour rejection
+and independent return legs. Internal decimal metre strings permit exact boundary
+tests; Google input remains integer metres. No DB/HTTP boundary exists (N/A).
+Guarded PricingEngineTest PASS 37 tests/159 assertions, 3.690s/34MB; PHP lint/Pint
+PASS four paths. Full matrix includes airport without automatic surcharge,
+ambiguous configuration, inactive/wrong-category rules, missing ZIP and overflow.
+Source 576 additions; cohesive algorithm and adversarial tests kept together above
+the advisory estimate, without minification. Rollback only engine/value/error/test
+paths. Service/category activation is the caller's responsibility. P05 follows.

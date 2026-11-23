@@ -46,8 +46,22 @@ export type TripRecord = {
   service: string | null;
   currentStatus: string;
   statusLabel: string;
-  reservationState: "pending_quote" | "pending_confirmation" | "confirmed" | null;
+  reservationState:
+    | "pending_quote"
+    | "pending_confirmation"
+    | "confirmed"
+    | null;
   requestedVehicleOptionId: string | null;
+  acceptedQuote?: {
+    id: string;
+    totalMinor: number;
+    currency: "USD";
+    returnLeg: {
+      pickupAddress: string;
+      dropoffAddress: string;
+      scheduledAt: string;
+    } | null;
+  } | null;
   calendar?: {
     status: "scheduled" | "failed" | "not_configured";
     errorCode: string | null;

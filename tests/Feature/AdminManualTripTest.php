@@ -62,6 +62,45 @@ final class AdminManualTripTest extends AdminReadSqlTestCase
         Http::assertNothingSent();
     }
 
+    public function test_accepted_quote_review_exposes_fixed_price_and_return_leg_without_internal_rules(): void
+    {
+        $quoteId = '12345678-1234-4123-8123-123456789abc';
+        $metadata = ['manual_reservation' => ['method' => 'manual_request'], 'pricing_quote' => [
+            'id' => $quoteId, 'accepted_by' => 999, 'snapshot' => ['secret' => 'internal-pricing-secret'],
+            'pricing' => ['total' => 25000, 'currency' => 'USD', 'internal' => 'never-expose'],
+            'return_leg' => ['pickup' => ['address' => 'Synthetic return pickup', 'place_id' => 'private-place-a'],
+                'dropoff' => ['address' => 'Synthetic return destination', 'place_id' => 'private-place-b'],
+                'scheduled_at' => '2030-11-02T02:00:00Z'],
+        ]];
+        $this->sql->table('trips')->where('id', $this->requestId)->update([
+            'trip_type' => 'Round Trip', 'reservation_state' => 'pending_confirmation',
+            'base_fare' => '250.00', 'total_amount' => '250.00', 'metadata' => json_encode($metadata, JSON_THROW_ON_ERROR),
+        ]);
+        $before = (array) $this->sql->table('trips')->find($this->requestId);
+        $this->sql->enableQueryLog();
+        $trip = (new TripReadService)->find((string) $this->requestId);
+
+        $this->assertSame(['id' => $quoteId, 'totalMinor' => 25000, 'currency' => 'USD',
+            'returnLeg' => ['pickupAddress' => 'Synthetic return pickup', 'dropoffAddress' => 'Synthetic return destination',
+                'scheduledAt' => '2030-11-02T02:00:00Z']], $trip['acceptedQuote']);
+        $this->assertNull((new TripReadService)->find('1')['acceptedQuote']);
+        $serialized = json_encode($trip, JSON_THROW_ON_ERROR);
+        foreach (['internal-pricing-secret', 'never-expose', 'private-place-a', 'private-place-b', 'accepted_by'] as $secret) {
+            $this->assertStringNotContainsString($secret, $serialized);
+        }
+        $this->assertSame('Pendiente de confirmación', $trip['statusLabel']);
+        $this->assertOnlySelects();
+        $this->assertSame($before, (array) $this->sql->table('trips')->find($this->requestId));
+        Http::assertNothingSent();
+
+        $metadata['pricing_quote']['return_leg']['scheduled_at'] = '2030-99-99T02:00:00Z';
+        $this->sql->table('trips')->where('id', $this->requestId)->update(['metadata' => json_encode($metadata, JSON_THROW_ON_ERROR)]);
+        $this->assertNull((new TripReadService)->find((string) $this->requestId)['acceptedQuote']['returnLeg']);
+        $metadata['pricing_quote']['pricing']['total'] = 250.00;
+        $this->sql->table('trips')->where('id', $this->requestId)->update(['metadata' => json_encode($metadata, JSON_THROW_ON_ERROR | JSON_PRESERVE_ZERO_FRACTION)]);
+        $this->assertNull((new TripReadService)->find((string) $this->requestId)['acceptedQuote']);
+    }
+
     public function test_quote_validation_and_role_authorization_prevent_forged_mutations(): void
     {
         $before = (array) $this->sql->table('trips')->find($this->requestId);

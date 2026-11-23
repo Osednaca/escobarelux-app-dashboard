@@ -267,3 +267,19 @@ route inventory explicitly adds the new routes, without weakening lazy boot chec
 Rollback new pricing routes/controller/request/tests/guide and related route-list
 delta; existing admin/manual/Dispatch functionality stays separate. P09 browser
 and final assembled checks remain pending; no live provider or schema execution.
+
+### P06 administrative review context
+
+Administration HTTP commit bf13dd5cbfd07f00b6bd9579a3d7086bbedffbb9 (509 authored
+lines). Later focused address/admin/Core/manual regression PASS 37/667,
+10.875s/54MB after the quote_id test intentionally ceased treating that new field
+as unknown. Delegated return-context writer exposes only accepted quote ID/amount/
+currency and return itinerary in the internal admin projection. Legacy/malformed
+metadata remains null; rule, actor and private provider details are excluded.
+The detail view labels held price, removes manual repricing for accepted offers,
+and shows return route/Los Angeles schedule before the existing confirm action.
+One canonical reservation still carries two requested legs, not two driver jobs.
+Focused admin/manual/read/HTTP tests PASS 30/423, 5.561s/50MB; lint/Pint PASS two
+PHP; strict TS/Vite PASS 2,478 modules/7.28s; whitespace PASS. Four-path source
+unit is 242 authored lines. Rollback admin projection/view/test delta only; the
+server-side immutable-price guard remains the authority. P06 domain closure next.

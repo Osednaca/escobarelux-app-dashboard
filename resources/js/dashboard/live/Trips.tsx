@@ -159,9 +159,14 @@ function TripDetails({
   onClose: () => void;
 }) {
   const [totalUsd, setTotalUsd] = useState(minorToUsdInput(trip.totalMinor));
-  const quote = useForm({ amount_minor: trip.totalMinor ?? 0, currency: "USD" });
+  const quote = useForm({
+    amount_minor: trip.totalMinor ?? 0,
+    currency: "USD",
+  });
   const confirmation = useForm({});
-  const pending = trip.reservationState === "pending_quote" || trip.reservationState === "pending_confirmation";
+  const pending =
+    trip.reservationState === "pending_quote" ||
+    trip.reservationState === "pending_confirmation";
   return (
     <Dialog
       title={
@@ -175,6 +180,11 @@ function TripDetails({
     >
       <div className="dialog-status">
         <Pill>{trip.statusLabel}</Pill>
+        {trip.acceptedQuote && (
+          <Pill tone="gold">
+            Precio aceptado · {money(trip.acceptedQuote.totalMinor)}
+          </Pill>
+        )}
         <span>{sourceLabel(trip.source)}</span>
       </div>
       <h3 className="customer-title">
@@ -192,6 +202,34 @@ function TripDetails({
         </span>
         <span>{trip.service ?? "Sin tipo de servicio"}</span>
       </div>
+      {trip.acceptedQuote?.returnLeg && (
+        <section
+          aria-label="Trayecto de regreso"
+          className="panel p-5 space-y-4"
+        >
+          <h3 className="detail-subtitle">Trayecto de regreso</h3>
+          <div className="live-trip-route">
+            <span>{trip.acceptedQuote.returnLeg.pickupAddress}</span>
+            <ArrowRight size={18} />
+            <strong>{trip.acceptedQuote.returnLeg.dropoffAddress}</strong>
+          </div>
+          <p>
+            {new Date(trip.acceptedQuote.returnLeg.scheduledAt).toLocaleString(
+              "es-US",
+              {
+                timeZone: "America/Los_Angeles",
+                dateStyle: "medium",
+                timeStyle: "short",
+              },
+            )}{" "}
+            · Los Ángeles
+          </p>
+          <p className="live-data-note">
+            La misma reserva incluye ambos trayectos. Revisa la disponibilidad
+            de ida y regreso antes de confirmar.
+          </p>
+        </section>
+      )}
       <div className="live-detail-grid">
         <section>
           <h3 className="detail-subtitle">Cliente de esta reserva</h3>
@@ -232,37 +270,90 @@ function TripDetails({
       </div>
       {pending && (
         <section className="panel p-5 space-y-4" aria-label="Cotización manual">
-          <h3 className="detail-subtitle">Solicitud pendiente de administración</h3>
-          <p>Preferencia de vehículo: {trip.requestedVehicleOptionId ?? "Sin preferencia"}. La asignación se realiza después de confirmar.</p>
-          <p>El importe incluye todos los cargos del viaje. Confirmar no realiza ningún cobro.</p>
-          <form onSubmit={(event) => {
-            event.preventDefault();
-            const minor = usdInputToMinor(totalUsd);
-            if (minor === null) {
-              quote.setError("amount_minor", "Ingresa un total positivo en USD con hasta dos decimales.");
-              return;
-            }
-            quote.transform((data) => ({ ...data, amount_minor: minor }));
-            quote.post(`/admin/trips/${trip.id}/quote`, { onSuccess: onClose });
-          }} className="flex flex-wrap items-end gap-4">
-            <label htmlFor={`quote-${trip.id}`}>
-              Total USD
-              <input id={`quote-${trip.id}`} type="text" inputMode="decimal" required maxLength={11}
-                aria-describedby={`quote-help-${trip.id}`} aria-invalid={Boolean(quote.errors.amount_minor)}
-                value={totalUsd} onChange={(event) => { setTotalUsd(event.target.value); quote.clearErrors("amount_minor"); }}
-                className="block border p-3" />
-              <small id={`quote-help-${trip.id}`}>Por ejemplo: 165.00</small>
-            </label>
-            <Button type="submit" disabled={quote.processing}>Guardar cotización</Button>
-            {Object.values(quote.errors).map((error) => <p role="alert" key={String(error)}>{String(error)}</p>)}
-          </form>
+          <h3 className="detail-subtitle">
+            Solicitud pendiente de administración
+          </h3>
+          <p>
+            Preferencia de vehículo:{" "}
+            {trip.requestedVehicleOptionId ?? "Sin preferencia"}. La asignación
+            se realiza después de confirmar.
+          </p>
+          <p>
+            El importe incluye todos los cargos del viaje. Confirmar no realiza
+            ningún cobro.
+          </p>
+          {trip.acceptedQuote ? (
+            <p role="status">
+              El cliente aceptó un precio total de{" "}
+              {money(trip.acceptedQuote.totalMinor)} USD. Este importe se
+              conserva; un cambio requiere una nueva cotización y aceptación del
+              cliente.
+            </p>
+          ) : (
+            <form
+              onSubmit={(event) => {
+                event.preventDefault();
+                const minor = usdInputToMinor(totalUsd);
+                if (minor === null) {
+                  quote.setError(
+                    "amount_minor",
+                    "Ingresa un total positivo en USD con hasta dos decimales.",
+                  );
+                  return;
+                }
+                quote.transform((data) => ({ ...data, amount_minor: minor }));
+                quote.post(`/admin/trips/${trip.id}/quote`, {
+                  onSuccess: onClose,
+                });
+              }}
+              className="flex flex-wrap items-end gap-4"
+            >
+              <label htmlFor={`quote-${trip.id}`}>
+                Total USD
+                <input
+                  id={`quote-${trip.id}`}
+                  type="text"
+                  inputMode="decimal"
+                  required
+                  maxLength={11}
+                  aria-describedby={`quote-help-${trip.id}`}
+                  aria-invalid={Boolean(quote.errors.amount_minor)}
+                  value={totalUsd}
+                  onChange={(event) => {
+                    setTotalUsd(event.target.value);
+                    quote.clearErrors("amount_minor");
+                  }}
+                  className="block border p-3"
+                />
+                <small id={`quote-help-${trip.id}`}>Por ejemplo: 165.00</small>
+              </label>
+              <Button type="submit" disabled={quote.processing}>
+                Guardar cotización
+              </Button>
+              {Object.values(quote.errors).map((error) => (
+                <p role="alert" key={String(error)}>
+                  {String(error)}
+                </p>
+              ))}
+            </form>
+          )}
           {trip.reservationState === "pending_confirmation" && (
-            <form onSubmit={(event) => {
-              event.preventDefault();
-              confirmation.post(`/admin/trips/${trip.id}/confirm`, { onSuccess: onClose });
-            }}>
-              <Button type="submit" disabled={confirmation.processing}>Confirmar reserva por {money(trip.totalMinor)}</Button>
-              {Object.values(confirmation.errors).map((error) => <p role="alert" key={String(error)}>{String(error)}</p>)}
+            <form
+              onSubmit={(event) => {
+                event.preventDefault();
+                confirmation.post(`/admin/trips/${trip.id}/confirm`, {
+                  onSuccess: onClose,
+                });
+              }}
+            >
+              <Button type="submit" disabled={confirmation.processing}>
+                Confirmar reserva por {money(trip.totalMinor)}
+              </Button>
+              {Object.values(confirmation.errors).map((error) => (
+                <p role="alert" key={String(error)}>
+                  {String(error)}
+                </p>
+              ))}
             </form>
           )}
         </section>
@@ -336,7 +427,9 @@ function CalendarStatus({
           }}
         >
           <Button type="submit" variant="secondary" disabled={sync.processing}>
-            {calendar?.status === "scheduled" ? "Actualizar agenda" : "Reintentar agenda"}
+            {calendar?.status === "scheduled"
+              ? "Actualizar agenda"
+              : "Reintentar agenda"}
           </Button>
         </form>
       </div>

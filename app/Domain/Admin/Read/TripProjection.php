@@ -30,6 +30,7 @@ final class TripProjection
             },
             'reservationState' => $row->reservation_state ?? null,
             'requestedVehicleOptionId' => $row->requested_vehicle_option_id ?? null,
+            'acceptedQuote' => self::acceptedQuote($row),
             'calendar' => self::calendar($row),
             'assignmentStatus' => $row->assignment_status,
             'source' => $row->created_via,
@@ -42,6 +43,33 @@ final class TripProjection
             'currency' => 'USD',
             'moovsReservationId' => $row->moovs_reservation_id,
         ];
+    }
+
+    private static function acceptedQuote(object $row): ?array
+    {
+        $metadata = json_decode($row->metadata ?? '{}', true);
+        $quote = is_array($metadata) ? ($metadata['pricing_quote'] ?? null) : null;
+        if (! is_array($quote) || ! is_string($quote['id'] ?? null) || trim($quote['id']) === ''
+            || strlen($quote['id']) > 128 || ! is_int($quote['pricing']['total'] ?? null)
+            || $quote['pricing']['total'] < 1 || $quote['pricing']['total'] > 9999999999
+            || ($quote['pricing']['currency'] ?? null) !== 'USD') {
+            return null;
+        }
+        $return = $quote['return_leg'] ?? null;
+        $returnLeg = null;
+        if (is_array($return) && is_string($return['pickup']['address'] ?? null) && trim($return['pickup']['address']) !== ''
+            && is_string($return['dropoff']['address'] ?? null) && trim($return['dropoff']['address']) !== '' && is_string($return['scheduled_at'] ?? null)
+            && preg_match('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/D', $return['scheduled_at'])) {
+            $date = \DateTimeImmutable::createFromFormat('!Y-m-d\TH:i:s\Z', $return['scheduled_at'], new \DateTimeZone('UTC'));
+            if ($date !== false && $date->format('Y-m-d\TH:i:s\Z') === $return['scheduled_at']) {
+                $returnLeg = ['pickupAddress' => $return['pickup']['address'],
+                    'dropoffAddress' => $return['dropoff']['address'], 'scheduledAt' => $return['scheduled_at']];
+            }
+        }
+
+        // Commercial facts only: never expose internal rules, provider data or actors.
+        return ['id' => $quote['id'], 'totalMinor' => $quote['pricing']['total'],
+            'currency' => 'USD', 'returnLeg' => $returnLeg];
     }
 
     private static function calendar(object $row): ?array

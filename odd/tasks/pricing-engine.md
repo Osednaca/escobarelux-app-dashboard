@@ -123,3 +123,20 @@ diff noise. Cohesive contract/fixtures/validators/types/docs exceed the advisory
 estimate; no broken schema-only intermediate commit or code compression. Actual
 endpoint conformance follows P05/P06. Rollback this 1.2 extension only, retaining
 1.1 runtime behavior; no mobile application edits or remote publication.
+
+### P01 additive schema boundary
+
+P04 commit 07f4735fedce52467d98ca552cf2de2d84f709a7 (1,781 changed lines including
+generated declarations/evidence). The delegated mapper inspected 57 Dispatch and
+eight existing Core migration definitions/usages. Impact report was written and
+read back before the new ninth definition. Nine additive pricing tables preserve
+all existing Trip/user/customer structures. Only four service slugs and the revision
+singleton initialize; no fares. Unique active ZIP and accepted Trip links enforce
+exclusivity/consumption. Destructive down rejects before SQL. Exact source migration
+remains unregistered and unexecuted on live Core; Dispatch owns reviewed rollout.
+Offline targeted Core reinstall mirrored the new definition with scripts/plugins/
+network disabled and no dependency/lock changes. Source-installed hash equality,
+guarded PricingSchemaTest|PricingCatalogTest|CorePackageTest PASS 20/226,
+2.571s/44MB, scoped six-file lint/Pint and whitespace PASS. This first slice is the
+definition/impact/memory fixture/schema tests; configuration follows separately.
+Rollback source only, never drop shared data. All DDL tests use constant memory.

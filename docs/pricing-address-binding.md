@@ -52,5 +52,8 @@ This is source and fixture evidence, not live Google or database deployment proo
 Observed guarded `PricingQuoteApiTest|PricingAdminTest|CorePackageTest` passed
 31 tests / 573 assertions (PHP 8.4.21, PHPUnit 11.5.56, 5.979 seconds, 54 MB).
 The only initial resolver assertion failure was JSON object key order in a test;
-correcting its expected ordering left the public fields unchanged. Broader manual
-acceptance compatibility is recorded at final integration.
+correcting its expected ordering left the public fields unchanged. Final combined
+selection additionally including `ManualTripRequestTest` passed 37 tests / 667
+assertions (10.875 seconds, 54 MB). Its old forbidden-field case was updated from
+the now-supported quote_id to the still-forbidden amount_minor; all no-side-effect
+assertions remain. Broader acceptance/deployment evidence is recorded separately.

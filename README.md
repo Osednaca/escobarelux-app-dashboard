@@ -1,6 +1,6 @@
 # ESCOBARE LUX customer platform
 
-The customer backend and administration dashboard are a separate Laravel 12 application sharing a Core domain package and the existing Dispatch database. The Inertia/React/TypeScript/Tailwind dashboard authenticates existing Core administrators and reads real Customers and canonical Trips. A separate, explicitly synthetic local preview remains available for design work. All 45 mobile API routes now have handlers; shared customer authentication and data reads are implemented, while provider-dependent operations remain gated. See the [runtime readiness matrix](docs/mobile-api-runtime.md) for exact behavior and setup.
+The customer backend and administration dashboard are a separate Laravel 12 application sharing a Core domain package and the existing Dispatch database. The Inertia/React/TypeScript/Tailwind dashboard authenticates existing Core administrators and reads real Customers and canonical Trips. A separate, explicitly synthetic local preview remains available for design work. The mobile contract now publishes 51 operations; shared customer authentication, owned data and own pricing/administrator-review requests are implemented, with deployment/provider-dependent readiness gated. See the [runtime readiness matrix](docs/mobile-api-runtime.md) and [pricing guide](docs/PRICING_ENGINE.md) for exact behavior and setup.
 
 ## Customer dashboard
 
@@ -11,9 +11,16 @@ npm run dashboard:typecheck
 npm run build
 ```
 
-Live `/admin` routes require the dashboard session and exact-admin authorization. Sessions, rate limiting, encryption key and both session/CSRF cookie names are isolated from Dispatch; account hashes, remember tokens and timestamps are never updated. No business CRUD is enabled. The optional `/preview/admin` requires `DASHBOARD_PREVIEW_ENABLED=true`, a `local` or `testing` environment and a raw loopback peer. That preview is disabled by default, unavailable in production and performs no Core or provider requests.
+Live `/admin` routes require the dashboard session and exact-admin authorization. Sessions, rate limiting, encryption key and both session/CSRF cookie names are isolated from Dispatch; account hashes, remember tokens and timestamps are never updated. Pricing configuration writes use separate authorized and audited routes; operational driver management remains in Dispatch. The optional `/preview/admin` requires `DASHBOARD_PREVIEW_ENABLED=true`, a `local` or `testing` environment and a raw loopback peer. That preview is disabled by default, unavailable in production and performs no Core or provider requests.
 
 ## Mobile handoff
+
+Own server pricing is documented in [PRICING_ENGINE.md](docs/PRICING_ENGINE.md), with
+[the mobile implementation prompt](docs/mobile-pricing-handoff.md). It preserves
+Core/Dispatch and fixes an accepted quote's price in one Trip pending administrator
+confirmation. Real tariffs and Google APIs must be configured; no charge or Moovs
+reservation is performed. Apply only the reviewed additive Core definition through
+the Dispatch-owned procedure before enabling pricing.
 
 Start with [the mobile API guide](docs/mobile-api.md), [the OpenAPI contract](openapi.yaml) and [the handoff instructions](docs/mobile-api-handoff.md). Generated types are in [contracts/mobile-api.d.ts](contracts/mobile-api.d.ts), and mock payloads are in [docs/fixtures/mobile-api.json](docs/fixtures/mobile-api.json). Contract changes are recorded in [the changelog](docs/mobile-api-changelog.md).
 

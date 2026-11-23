@@ -67,10 +67,10 @@ this does not duplicate Dispatch trips or implement two driver assignments.
 - [x] P07 Administrative pricing CRUD and simulator backend. Delegated direct:
   protected controllers/FormRequests/services/tests, existing exact-admin session,
   audit and transactional validation. No prices hardcoded or provider calls in locks.
-- [ ] P08 Native admin Pricing screens. Delegated direct: multiple React pages/
+- [x] P08 Native admin Pricing screens. Delegated direct: multiple React pages/
   navigation/styles. Service types, category rates, distance tiers, ZIP zones,
   bidirectional rates and same-engine simulator, accessible validation/empty states.
-- [ ] P09 Full integration checks, deployment/config documentation and mobile
+- [x] P09 Full integration checks, deployment/config documentation and mobile
   implementation prompt. Delegated direct verification/docs, parent readback.
   Full guarded backend/contract/TS/build; focused browser if available; no live
   schema/provider test claims. Document real tariffs/Google enablement and pending
@@ -78,8 +78,10 @@ this does not duplicate Dispatch trips or implement two driver assignments.
 
 ## Progress
 
-Exploration complete; user decision resolved. P01–P04 implemented and committed.
-P05–P08 integration is underway with explicit interfaces and serialized commits.
+All P01–P09 and the scoped P05b security correction are implemented and verified.
+Source delivery is complete. Operational rollout requires the reviewed additive
+migration, real operator-entered fares, enabled Google APIs and compatible mobile
+integration; none is replaced with synthetic production data or claimed deployed.
 Rollback new host pricing features by work-unit commit; never drop shared data or
 undo existing Dispatch/mobile identity/manual booking behavior.
 
@@ -338,3 +340,50 @@ The initial mobile geometry sample (514/390) has not reproduced without any sour
 change; a settled rerun measured 390/390 with no overflow elements. Verify fonts
 ready/two frames at 390 and 360 before closure; do not invent a CSS fix or hide
 content. Source remains unchanged while the verifier finishes those measurements.
+
+### P09 final delivery — 2026-11-23
+
+Verification correction commit 34588cbfd4cb97890b630e1d83e61f5b8f42865b (50 authored
+lines). Final full guarded backend suite PASS 441 tests/4,441 assertions,
+43.588s/70MB, zero failures/errors/skips. Actual HTTP contract conformance PASS
+51 operations/96 captured responses. Final contract PASS 51 operations/97 schemas/
+181 fixtures, 39 rejected negative cases, reproducible 3,827-line declarations and
+strict consumers. Final dashboard TS/Vite PASS 2,478 modules/7.28s. No redundant
+broad rerun after documentation-only receipts.
+
+Isolated normal-admin browser passed all six Pricing sections, create/update/
+deactivate flows, overlap errors, ZIP normalization/exclusivity, bidirectional zone
+pricing, hourly and independent round-trip simulation, canonical selection, stale
+result reset, held-price/return review and logout/access revocation. Synthetic
+amounts are tests only. The initial immediate-resize 514-wide sample did not recur:
+fonts-ready/two-frame computed round-trip layouts passed 390/390 and 360/360 with
+no overflowing elements and no CSS/source change. Parent inspected desktop,
+360-wide simulator and held-price/return dialog screenshots; visual checks PASS.
+Browser journal: 106 requests (94x200, 11 redirects, one intentional overlap422),
+46 explicitly mocked Google calls, zero other DB connections/external browser
+requests. All SQL used anonymous SQLite memory/private synthetic state. QA server
+23852/PID4732 stopped and contexts closed; user server 8912 untouched.
+
+Dispatch remains 17/127 focused PASS; its broad suite was not executed for the
+isolation reasons above. No actual Core schema/DML, real Google credentials/API
+operation, production concurrency/load/MySQL, physical mobile build or remote
+deployment is claimed. Moovs and Stripe operations remain absent. Existing user
+.env.example hash remains A19498D2A432A6E29CE80A9AE08AA4A81EEE1A0EA21A3220D153EB51435DEEE0;
+Dispatch workspace is clean after its exact two-path commit. No dependency/lock
+changes, mobile/WhatsApp edits, push, PR or merge. Engram tools still unavailable;
+full mirror odd/pricing-engine/tasks remains pending/non-blocking. TDD OFF/session
+and RDD OFF/global unchanged.
+
+README/module guide/address-binding receipts complete the source delivery. Guide
+includes architecture, configuration, exact operator-only migration preconditions/
+commands, real-fare setup, API examples, environment keys, rollout limits and a
+complete file inventory (71 authored customer paths, generated declarations aside,
+two Dispatch paths). All 26 relative links, physical inventory, text readback,
+control-character and whitespace checks PASS. Full mobile implementation prompt
+is docs/mobile-pricing-handoff.md; app integration is intentionally left to its agent.
+Before this documentation unit, 16 customer work units total 8,598 authored lines
+plus 229 generated type changes; Dispatch adds 188. Cached stacked-to-main local
+delivery remains active beyond forecast, with readable cohesive slices and future
+PR-size policy retained. Documentation closure identity is reported on completion.
+Next: apply the reviewed exact Core migration through Dispatch, configure real
+tariffs/Google APIs, then implement the mobile prompt and verify in its build.

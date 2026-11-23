@@ -25,12 +25,14 @@ Omitting `quote_id` preserves the original manual path below: `pending_quote`, n
 | --- | --- |
 | 410 `quote_expired` | Request and visibly accept a new quote. |
 | 409 `quote_already_used` | Recover the original idempotent intent; do not create a second request. |
-| 409 `quote_unavailable` | Refresh current configuration/selection; do not reuse the quote. |
+| 409/422 `quote_unavailable` | Refresh current configuration/selection; do not reuse the quote. |
 | 404 `not_found` | Treat unknown and foreign IDs identically. |
 | 422 `validation_failed` | Show field errors, including minimum hours and changed intent. |
 | 503 `pricing_unavailable` / `integration_unavailable` | Show unavailable/retry support; no speculative fare or booking. |
 
 Keep the same acceptance key/body through lost-response retries. Changing the quote means a new visibly accepted intent, not a silent retry. Mobile must invalidate stale/out-of-order quotes on input or account changes. Its current VehicleSelection prioritizes the manual capability before quotes; update that branch so pricing can actually be requested while retaining the old unpriced fallback. Configuration readers must support 1.2.0 alongside 1.0.0/1.1.0; strict older clients need an updated APK before a 1.2.0 configuration rollout. Consult the changelog and resynchronize metadata/provenance as well as declarations.
+
+Quote creation also accepts an **optional** Idempotency-Key header for safe retries. When supplied, keep it with the exact quote input; conflicting reuse returns 409. Omitting it preserves earlier clients and creates a fresh quote. This quote-request key is separate from the **required** Trip acceptance key. Live pricing requires a selected nonblank Place ID for each location; nullable Location fields remain in the legacy wire schema, but cannot substitute arbitrary addresses/coordinates for verified pricing geography and produce controlled 422 when insufficient.
 
 ## Start here
 

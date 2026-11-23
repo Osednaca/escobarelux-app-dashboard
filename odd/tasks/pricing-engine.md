@@ -154,3 +154,14 @@ vehicle fields; unknown physical availability never promises automatic booking.
 Combined focused 20/226 and lint/Pint evidence above covers this second unit.
 Rollback catalogue/test only; preserve storage and prior manual domain. Next P07
 exposes authenticated forms; P05 uses frozen revision/configuration snapshots.
+
+### P04 retry-header refinement
+
+P01 catalogue commit b4a2289ece529114af9efc4b81d8ea052a2444e5 (542 authored lines).
+P05 identified that optional Idempotency-Key preserves old quote clients while
+allowing completed retries before billable Google calls. Contract-only follow-up
+documents this header and 409 response, adds retry/invalid-header examples and
+regenerates declarations. Node 22 checks PASS 50 operations/96 schemas/178
+fixtures, 38 negative cases, reproducible 3,764-line declarations and strict TS.
+No runtime/source changes in this refinement. Rollback optional-header examples/
+metadata only; requests without a key still create fresh owned quotes.

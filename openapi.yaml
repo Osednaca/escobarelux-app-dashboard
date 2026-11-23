@@ -1003,6 +1003,8 @@ paths:
           $ref: "#/components/responses/Error403"
         "404":
           $ref: "#/components/responses/Error404"
+        "409":
+          $ref: "#/components/responses/Error409"
         "422":
           $ref: "#/components/responses/Error422"
         "429":
@@ -1022,6 +1024,17 @@ paths:
                 $ref: "#/components/examples/createQuote_hourly_request"
               round_trip:
                 $ref: "#/components/examples/createQuote_round_trip_request"
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: false
+        schema:
+          type: string
+          minLength: 16
+          maxLength: 128
+        description: Optional safe quote retry key. Same authenticated account, key and exact request replay the
+          original quote; changed input conflicts. Without a key each request creates a new quote. Acceptance
+          always requires its own intent key.
   /quotes/{quote_id}:
     get:
       operationId: getQuote

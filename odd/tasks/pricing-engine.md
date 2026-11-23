@@ -41,7 +41,7 @@ this does not duplicate Dispatch trips or implement two driver assignments.
 
 ## Tasks and review slices
 
-- [ ] P01 Publish schema impact, additive Core pricing storage and configuration
+- [x] P01 Publish schema impact, additive Core pricing storage and configuration
   repository/validation. Delegated direct: mapping >4 files, writer >2 non-trivial
   files. Reuse category codes, constraints/serialization for active ZIP uniqueness,
   canonical bidirectional zone pairs, tiers, audit and revision. No live DDL.
@@ -140,3 +140,17 @@ guarded PricingSchemaTest|PricingCatalogTest|CorePackageTest PASS 20/226,
 2.571s/44MB, scoped six-file lint/Pint and whitespace PASS. This first slice is the
 definition/impact/memory fixture/schema tests; configuration follows separately.
 Rollback source only, never drop shared data. All DDL tests use constant memory.
+
+### P01 configuration boundary
+
+Schema slice d541f947ab4356a9ef098e7e0075d970615a54a1: 338 additions. Parent also
+observed standalone guarded PricingSchemaTest PASS 5/41, 25.017s/34MB; runtime
+startup was slow but no failure occurred. Delegated catalogue now serializes all
+configuration writes through one revision lock and checks exact current admin,
+existing category identity, decimal tier bounds, positive integer cents, active ZIP
+ownership/activation and canonical bidirectional pairs. Atomic before/after audit
+and revision accompany each accepted mutation. Read DTOs whitelist published
+vehicle fields; unknown physical availability never promises automatic booking.
+Combined focused 20/226 and lint/Pint evidence above covers this second unit.
+Rollback catalogue/test only; preserve storage and prior manual domain. Next P07
+exposes authenticated forms; P05 uses frozen revision/configuration snapshots.

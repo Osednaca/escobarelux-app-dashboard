@@ -4,6 +4,7 @@ import Shell from "../../dashboard/Shell";
 import { PageHeader, Pill } from "../../dashboard/primitives";
 import type { Administrator } from "../../dashboard/live/identity";
 import PricingCatalogScreen from "../../dashboard/pricing/CatalogScreen";
+import PricingSimulator from "../../dashboard/pricing/Simulator";
 import {
   pricingSections,
   type PricingCatalog,
@@ -66,10 +67,10 @@ export default function Pricing({
             </p>
           </section>
         ) : current.section === "simulator" ? (
-          <section className="panel pricing-unavailable" role="status">
-            <h2>Simulador pendiente</h2>
-            <p>La configuración de tarifas ya está disponible. El simulador se incorpora en el siguiente bloque de esta actualización.</p>
-          </section>
+          <PricingSimulator
+            catalog={catalog}
+            vehicles={vehicles.length ? vehicles : (catalog.vehicles ?? [])}
+          />
         ) : (
           <PricingCatalogScreen
             key={current.section}

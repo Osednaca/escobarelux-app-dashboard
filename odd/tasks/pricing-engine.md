@@ -207,3 +207,17 @@ both slices exceed the advisory estimate without minification. Future PRs requir
 review-slice/exception decisions under the retained chain policy; none created here.
 Rollback only new catalogue page/components/shared nav/style delta. Browser and
 simulator checks remain pending; no live configuration writes by this unit.
+
+### P08b same-engine simulator
+
+Catalogue UI commit a2c77814af952590dad160af6be06ef9f791ad6c (1,374 authored lines
+including receipts). The delegated simulator uses verified address resolution,
+hourly minimums, independent return inputs and structured ephemeral calculation
+details from the same server engine. Edits/cancellation/programmatic changes guard
+against stale address and simulation responses. Final source PASS strict TS/Vite,
+2,478 modules/7.45s; 19 focused serialization/DST/error checks also passed before
+the verified-selection refinement. No production prices or sample domain data.
+The final page was restored byte-identical after the catalogue slice (SHA256
+EBF0346B2457A36E1FBD45DB881073E7C0CCB9C3FA86812AC781C5F2967736E3).
+Rollback only simulator/selector and its dispatcher delta. P08 remains open for
+assembled browser evidence; no redundant build of this unchanged source snapshot.

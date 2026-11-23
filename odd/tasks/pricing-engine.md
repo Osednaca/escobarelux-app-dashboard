@@ -54,10 +54,10 @@ this does not duplicate Dispatch trips or implement two driver assignments.
 - [x] P04 Compatible mobile pricing contract, fixtures and generated declarations.
   Delegated direct: OpenAPI/docs/fixtures/types. Existing /quotes and money retained;
   additive round-trip/return schedule and quote acceptance on manual request.
-- [ ] P05 Owned persistent quotes and mobile API. Delegated direct: service/DTO/
+- [x] P05 Owned persistent quotes and mobile API. Delegated direct: service/DTO/
   requests/controllers/tests. Resolve Google outside SQL locks, revalidate config,
   immutable snapshots, expiry/ownership, caps/rate limit/idempotency, safe failures.
-- [ ] P05b Bind human-readable booking addresses to verified Places. Delegated
+- [x] P05b Bind human-readable booking addresses to verified Places. Delegated
   direct security correction within original trusted-geography scope. Add a
   server-resolve selection step and deterministic address equality before pricing;
   prevent cheap Place IDs paired with distant text. Existing manual flow unchanged.
@@ -232,3 +232,21 @@ unchanged. Change log and mobile prompt explicitly name the extra selection step
 Node 22 contract checks PASS: 51 operations/97 schemas/181 fixtures, 39 negative
 cases, reproducible 3,827-line declarations and strict TS. No extra API provider,
 token field or new credential. HTTP implementation verification follows below.
+
+### P05b observed trusted-address implementation
+
+Contract refinement 666891dd60af45961039ab96538379bf32101a13 (267 changed lines,
+including generated declarations/evidence). Server-resolved selections bind every
+pickup/dropoff/return address before any Routes call, including optional hourly
+dropoff. Deterministic case/whitespace normalization accepts no fuzzy aliases.
+The explicit resolve selection step handles legitimate POI-label differences.
+Untrusted echoed coordinates normalize to null in stored request/public quote and
+acceptance fingerprint, preventing durable provider-coordinate storage. No raw
+Google geography enters commercial snapshots. Existing unpriced requests retain
+their previous validation and operation.
+Guarded P05b/P07/Core focused checks PASS 31 tests/573 assertions, 5.979s/54MB;
+all eight affected PHP lint/Pint and whitespace PASS. Six address-mismatch cases,
+auth/resolve/rate/provider failures and coordinate-erasure proofs passed. A broader
+old test still treats quote_id as unknown; its intentional P06 update remains with
+that unit, not a hidden application regression. Rollback resolver/binding delta
+only, disabling new quote rollout rather than reopening an unverified address path.

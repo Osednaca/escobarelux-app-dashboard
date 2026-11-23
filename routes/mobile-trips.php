@@ -2,6 +2,7 @@
 
 use App\Mobile\MobileCustomerMiddleware;
 use App\Mobile\PlacesAutocompleteController;
+use App\Mobile\Pricing\PlaceResolveController;
 use App\Mobile\Pricing\QuoteController;
 use App\Mobile\Trips\ManualTripController;
 use App\Mobile\Trips\TripApiController;
@@ -9,6 +10,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::middleware(MobileCustomerMiddleware::class)->group(function () {
     Route::get('places/autocomplete', PlacesAutocompleteController::class)->name('mobile.places.autocomplete');
+    Route::get('places/resolve', PlaceResolveController::class)->name('mobile.places.resolve');
     Route::get('vehicles', [TripApiController::class, 'vehicles'])->name('mobile.vehicles');
     Route::get('service-types', [QuoteController::class, 'services'])->name('mobile.service-types');
     Route::get('vehicle-categories', [QuoteController::class, 'categories'])->name('mobile.vehicle-categories');

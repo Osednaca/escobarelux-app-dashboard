@@ -45,11 +45,22 @@ final class QuoteService
             $geography = [];
             $legs = [];
             if ($payload['service_type'] === 'hourly') {
-                $geography[] = $this->maps->resolve($payload['pickup']);
+                $geography[] = $this->verifiedLocation($payload['pickup'], 'pickup');
+                if ($payload['dropoff'] !== null) {
+                    $this->verifiedLocation($payload['dropoff'], 'dropoff');
+                }
             } else {
                 $journeys = [['kind' => 'outbound', 'pickup' => $payload['pickup'], 'dropoff' => $payload['dropoff']]];
                 if ($payload['service_type'] === 'round_trip') {
                     $journeys[] = ['kind' => 'return', 'pickup' => $payload['return_leg']['pickup'], 'dropoff' => $payload['return_leg']['dropoff']];
+                }
+                // Bind every operational address before asking for any road route.
+                // Suggestions can be POI aliases; the client first resolves its
+                // selected Place ID and then submits that canonical address.
+                foreach ($journeys as $journey) {
+                    $prefix = $journey['kind'] === 'return' ? 'return_leg.' : '';
+                    $this->verifiedLocation($journey['pickup'], $prefix.'pickup');
+                    $this->verifiedLocation($journey['dropoff'], $prefix.'dropoff');
                 }
                 foreach ($journeys as $journey) {
                     $geo = $this->maps->leg($journey['pickup'], $journey['dropoff']);
@@ -104,18 +115,18 @@ final class QuoteService
             $ttl = max(60, min(3600, (int) config('pricing.quote_ttl_seconds', 900)));
             $expires = $created->addSeconds($ttl)->min($scheduled);
             $id = (string) Str::uuid();
+            $intent = self::intent($payload);
             $quote = ['id' => $id, 'status' => 'available', 'expires_at' => $expires->toIso8601ZuluString(),
                 'scheduled_at' => $scheduled->toIso8601ZuluString(), 'timezone' => 'America/Los_Angeles',
-                'service_type' => $payload['service_type'], 'pickup' => $payload['pickup'], 'dropoff' => $payload['dropoff'],
+                'service_type' => $payload['service_type'], 'pickup' => $intent['pickup'], 'dropoff' => $intent['dropoff'],
                 'stops' => [], 'vehicle' => $preview['vehicle'], 'pricing' => self::pricing($preview['total_minor']),
                 'coupon_code' => null, 'points_to_redeem' => 0, 'membership_id' => null,
                 'terms' => ['The accepted price is held; the request still requires administrator confirmation.',
                     'No payment or vehicle assignment is made by accepting this quote.'],
                 'created_at' => $created->toIso8601ZuluString(), 'service_hours' => $payload['service_hours'] ?? null];
-            if (isset($payload['return_leg'])) {
-                $quote['return_leg'] = $payload['return_leg'];
+            if (isset($intent['return_leg'])) {
+                $quote['return_leg'] = $intent['return_leg'];
             }
-            $intent = self::intent($payload);
             $db->table('pricing_quotes')->insert(['uuid' => $id, 'customer_id' => $customerId, 'user_id' => $userId,
                 'service_type' => $payload['service_type'], 'category' => $preview['vehicle']['category'],
                 'vehicle_option_id' => $payload['vehicle_option_id'], 'request' => json_encode($intent, JSON_THROW_ON_ERROR),
@@ -151,8 +162,17 @@ final class QuoteService
         $intent['stops'] = $payload['stops'] ?? [];
         $intent['service_hours'] = $payload['service_hours'] ?? null;
         $intent['flight_number'] = $payload['flight_number'] ?? null;
+        // A client echo of transient Google coordinates is still provider content.
+        // Booking stores the bound customer-selected address and Place ID only.
+        $location = static fn (?array $value): ?array => $value === null ? null : [
+            'address' => $value['address'], 'place_id' => $value['place_id'], 'latitude' => null, 'longitude' => null,
+        ];
+        $intent['pickup'] = $location($intent['pickup']);
+        $intent['dropoff'] = $location($intent['dropoff']);
         if (isset($intent['return_leg'])) {
             $intent['return_leg']['scheduled_at'] = CarbonImmutable::parse($intent['return_leg']['scheduled_at'])->utc()->toIso8601ZuluString();
+            $intent['return_leg']['pickup'] = $location($intent['return_leg']['pickup']);
+            $intent['return_leg']['dropoff'] = $location($intent['return_leg']['dropoff']);
         }
 
         return $intent;
@@ -172,6 +192,17 @@ final class QuoteService
         };
 
         return hash('sha256', json_encode($sort($intent), JSON_THROW_ON_ERROR));
+    }
+
+    private function verifiedLocation(array $location, string $field): array
+    {
+        $resolved = $this->maps->resolve($location);
+        $normalize = static fn (string $address): string => mb_strtolower(trim(preg_replace('/\s+/u', ' ', $address)), 'UTF-8');
+        if ($normalize($location['address']) !== $normalize($resolved['address'])) {
+            throw ValidationException::withMessages([$field.'.address' => 'Select the address again from the verified suggestions.']);
+        }
+
+        return $resolved;
     }
 
     private static function vehicle(object $row): array

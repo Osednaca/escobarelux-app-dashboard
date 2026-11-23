@@ -57,6 +57,10 @@ this does not duplicate Dispatch trips or implement two driver assignments.
 - [ ] P05 Owned persistent quotes and mobile API. Delegated direct: service/DTO/
   requests/controllers/tests. Resolve Google outside SQL locks, revalidate config,
   immutable snapshots, expiry/ownership, caps/rate limit/idempotency, safe failures.
+- [ ] P05b Bind human-readable booking addresses to verified Places. Delegated
+  direct security correction within original trusted-geography scope. Add a
+  server-resolve selection step and deterministic address equality before pricing;
+  prevent cheap Place IDs paired with distant text. Existing manual flow unchanged.
 - [ ] P06 Consume quote atomically into the existing canonical Trip. Delegated
   direct: shared domain/HTTP/tests. Pending confirmation, immutable accepted price,
   one-time consumption, retry safety and request consistency. Keep manual flow.
@@ -74,8 +78,8 @@ this does not duplicate Dispatch trips or implement two driver assignments.
 
 ## Progress
 
-Exploration complete; user decision resolved. No source changes yet. Next: P01–P04
-bounded implementation in parallel with explicit interfaces and serialized commits.
+Exploration complete; user decision resolved. P01–P04 implemented and committed.
+P05–P08 integration is underway with explicit interfaces and serialized commits.
 Rollback new host pricing features by work-unit commit; never drop shared data or
 undo existing Dispatch/mobile identity/manual booking behavior.
 
@@ -165,3 +169,24 @@ regenerates declarations. Node 22 checks PASS 50 operations/96 schemas/178
 fixtures, 38 negative cases, reproducible 3,764-line declarations and strict TS.
 No runtime/source changes in this refinement. Rollback optional-header examples/
 metadata only; requests without a key still create fresh owned quotes.
+
+### P05 persistent-quote foundation
+
+Retry contract commit b67e5a652fc772ce665c04288b639793264dd0a0 (91 authored lines).
+Delegated quote writer implements owned immutable quotes, safe optional-key replay
+before providers, per-customer limits, service/category validation, exact public
+DTOs, revision and capacity revalidation under short SQL locks, and explicit
+commercial snapshot allowlists. All provider mocks observe transaction depth zero.
+Guarded PricingQuoteApiTest|PricingCatalogTest|PricingSchemaTest|MobileTripsTest|
+ManualTripRequestTest PASS 42/547, 7.385s/50MB; lint ten PHP/Pint/whitespace PASS.
+The original schema fixture was briefly overwritten by the quote fixture; restored
+byte-for-byte and the new fixture renamed PricingQuoteSqlTestCase, then regression
+checks passed. A mock override failure was corrected in test setup, not application.
+No live schema/provider calls; new quote capability remains unavailable until rollout.
+Rollback this host quote/route/helper/config/test delta, preserving manual behavior.
+
+One scoped independent read-only assumption challenge found that verified Place IDs
+alone do not bind the customer-provided text Dispatch uses operationally. P05 stays
+open for P05b: resolve the selected place to canonical text, require matching text
+when quoting, and adapt the simulator/mobile handoff. This is original validation
+scope, not a new business rule. No native RDD or debate loop was started.

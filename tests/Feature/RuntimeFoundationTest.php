@@ -41,11 +41,11 @@ final class RuntimeFoundationTest extends TestCase
 
         $this->assertSame(0, $result);
         $host = array_values(array_filter($routes, fn ($route) => ! str_starts_with($route['uri'], 'api/v1/')));
-        $this->assertSame(['/', 'admin/campaigns/push', 'admin/campaigns/push/audience', 'admin/campaigns/push/customers', 'admin/login', 'admin/login', 'admin/logout', 'admin/trips/{trip}/calendar-sync', 'admin/trips/{trip}/confirm', 'admin/trips/{trip}/quote', 'admin/{section?}', 'preview/admin/{section?}', 'up'], array_column($host, 'uri'));
-        $this->assertCount(48, array_filter($routes, fn ($route) => str_starts_with($route['uri'], 'api/v1/')));
+        $this->assertSame(['/', 'admin/campaigns/push', 'admin/campaigns/push/audience', 'admin/campaigns/push/customers', 'admin/login', 'admin/login', 'admin/logout', 'admin/pricing/places', 'admin/pricing/places/resolve', 'admin/pricing/simulator', 'admin/pricing/{resource?}', 'admin/pricing/{resource}', 'admin/pricing/{resource}/{id}', 'admin/pricing/{resource}/{id}', 'admin/trips/{trip}/calendar-sync', 'admin/trips/{trip}/confirm', 'admin/trips/{trip}/quote', 'admin/{section?}', 'preview/admin/{section?}', 'up'], array_column($host, 'uri'));
+        $this->assertCount(51, array_filter($routes, fn ($route) => str_starts_with($route['uri'], 'api/v1/')));
         $this->assertSame('GET|HEAD', $host[0]['method']);
         $this->assertSame('GET|HEAD', $host[4]['method']);
-        $this->assertContains(RequireDashboardPreview::class, $host[11]['middleware']);
+        $this->assertContains(RequireDashboardPreview::class, $host[18]['middleware']);
         $this->assertSame(0, $this->app['db']->attempts);
     }
 

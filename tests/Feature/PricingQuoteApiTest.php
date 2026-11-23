@@ -95,7 +95,10 @@ final class PricingQuoteApiTest extends PricingQuoteSqlTestCase
             ->assertJsonPath('data.1.slug', 'airport')->assertDontSee('price_per_mile');
         $this->getJson('/api/v1/vehicle-categories', $headers)->assertOk()->assertJsonPath('data.0', [
             'id' => 'suv', 'name' => 'suv', 'available' => true, 'minimum_hours' => 3,
-        ])->assertDontSee('700');
+        ])->assertJsonMissingPath('data.0.price_per_mile_minor')
+            ->assertJsonMissingPath('data.0.price_per_hour_minor')->assertJsonMissingPath('data.0.minimum_trip_minor')
+            ->assertJsonMissingPath('data.0.rates')->assertJsonMissingPath('data.0.tiers')
+            ->assertJsonMissingPath('data.0.zone_rates')->assertJsonMissingPath('data.0.snapshot');
         $this->getJson('/api/v1/configuration')->assertOk()->assertJsonPath('data.capabilities.quotes', true)
             ->assertJsonPath('data.capabilities.payments', false)->assertJsonPath('data.capabilities.reservations', false)
             ->assertJsonPath('data.contract_version', '1.2.0');

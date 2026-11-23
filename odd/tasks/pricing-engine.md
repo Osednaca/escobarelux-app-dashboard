@@ -311,3 +311,30 @@ P09 first full runtime check exposed a stale test assertion of 48 instead of 51
 operations; coverage update must include all new routes. Browser found a real
 round-trip mobile overflow (514 vs 390), assigned a bounded responsive fix. These
 remain open in P09/P08, without claiming final assembled verification yet.
+
+### P09 runtime coverage correction
+
+Acceptance/Core commit f7a683d82965302b1afcf54d0c4d3c202c438aa3 (524 authored lines).
+Dispatch guard commit 7a8c05ab75192c7f6bcd192cbd2669f1f2c76792, two exact paths/
+188 additions on codex/pricing-accepted-price-guard from c328f3c. The new focused
+test required exact-path forced staging because Dispatch ignores new app/test
+paths globally; no exclusion setting or unrelated file was changed.
+First full backend: 441 tests/4,251 assertions, 45.711s/70MB, four failing test
+expectations. Two old web/CLI inventories and the API operation count were stale;
+the fourth searched the entire response for '700' and matched a random correlation
+UUID. Replace it with structural absence checks for internal pricing fields,
+retaining exact public DTO checks. Focused guards/quote/foundation PASS 49/441,
+7.408s/54MB; lint/Pint three files PASS. Coverage now installs pricing only in
+memory and covers all 51 operations/96 real HTTP responses; focused PASS 1/176.
+New catalogues return 200 in that fixture; resolver unavailable-without-key and
+positive mocked resolver behavior are separately proven. Final full rerun pending.
+
+Full Dispatch suite explicitly SKIPPED: its available full runner loads ambient
+environment and lacks pre-boot connector/HTTP isolation; the historical safe
+bootstrap is missing. Do not attribute old five failures to this current branch.
+The guarded focused 17/127 above passed with empty environment, verified memory
+SQLite and blocked transports. No broader suite was allowed to reach Core.
+The initial mobile geometry sample (514/390) has not reproduced without any source
+change; a settled rerun measured 390/390 with no overflow elements. Verify fonts
+ready/two frames at 390 and 360 before closure; do not invent a CSS fix or hide
+content. Source remains unchanged while the verifier finishes those measurements.

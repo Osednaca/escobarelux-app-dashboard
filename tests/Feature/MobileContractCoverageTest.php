@@ -34,6 +34,7 @@ final class MobileContractCoverageTest extends MobileSqlTestCase
             $table->timestamps();
         });
         (require base_path('packages/core/database/migrations/2026_10_23_000005_enable_manual_trip_requests.php'))->up();
+        (require base_path('packages/core/database/migrations/2026_11_23_000007_create_pricing_engine_tables.php'))->up();
         $this->sql->getSchemaBuilder()->create('trip_number_sequences', function (Blueprint $table) {
             $table->string('sequence_key')->primary();
             $table->unsignedBigInteger('last_number');
@@ -41,7 +42,7 @@ final class MobileContractCoverageTest extends MobileSqlTestCase
         });
         $this->sql->table('mobile_vehicle_options')->insert(['id' => 'contract-vehicle', 'name' => 'Synthetic SUV', 'category' => 'suv', 'published' => true, 'available' => false]);
         preg_match_all('/\| `(GET|POST|PATCH|DELETE) (\/[^`]+)` \| `([^`]+)`/', file_get_contents(base_path('docs/mobile-api.md')), $matches, PREG_SET_ORDER);
-        $this->assertCount(48, $matches);
+        $this->assertCount(51, $matches);
         $expected = $actual = $records = [];
         $normalize = fn ($path) => preg_replace('/\{[^}]+\}/', '{}', $path);
         foreach ($matches as [, $method, $path, $operation]) {
@@ -115,8 +116,13 @@ final class MobileContractCoverageTest extends MobileSqlTestCase
             unset($query['cursor']);
             $response = $this->json($method, '/api/v1'.$path.($query ? '?'.http_build_query($query) : ''), $body, $headers);
             $this->assertContains($response->status(), [200, 201, 204, 404, 422, 503], $operation.': '.$response->getContent());
-            if (in_array($operation, ['loginWithPassword', 'getAuthIdentity', 'getCustomerProfile', 'updateCustomerProfile', 'getConfiguration', 'listVehicleOptions', 'listTrips', 'getTrip', 'getTripStatus', 'listInboxMessages', 'getInboxMessage', 'markInboxMessageRead', 'listProducts', 'listPromotions', 'listMemberships', 'listPackages', 'listLoyaltyTransactions', 'listEligiblePopups'], true)) {
+            if (in_array($operation, ['loginWithPassword', 'getAuthIdentity', 'getCustomerProfile', 'updateCustomerProfile', 'getConfiguration', 'listVehicleOptions', 'listServiceTypes', 'listPricingVehicleCategories', 'listTrips', 'getTrip', 'getTripStatus', 'listInboxMessages', 'getInboxMessage', 'markInboxMessageRead', 'listProducts', 'listPromotions', 'listMemberships', 'listPackages', 'listLoyaltyTransactions', 'listEligiblePopups'], true)) {
                 $this->assertSame(200, $response->status(), $operation.': '.$response->getContent());
+            }
+            if ($operation === 'resolvePlace') {
+                // The isolated fixture has no Google key: prove the controlled
+                // unavailable response without invoking any provider transport.
+                $response->assertStatus(503)->assertJsonPath('error.code', 'pricing_unavailable');
             }
             $records[] = $this->record($operation, $response);
             if ($operation === 'requestManualTrip') {

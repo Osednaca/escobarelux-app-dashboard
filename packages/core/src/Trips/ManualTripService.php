@@ -3,6 +3,7 @@
 namespace EscobareLux\Core\Trips;
 
 use Carbon\CarbonImmutable;
+use EscobareLux\Core\Pricing\AcceptedQuotePrice;
 use Illuminate\Database\Connection;
 use Illuminate\Validation\ValidationException;
 
@@ -82,6 +83,9 @@ final class ManualTripService
                 throw ValidationException::withMessages(['amount_minor' => 'Supply a positive USD amount within the supported range.']);
             }
             $meta = json_decode($trip->metadata ?? '{}', true, flags: JSON_THROW_ON_ERROR);
+            if (AcceptedQuotePrice::marked($meta)) {
+                throw ValidationException::withMessages(['amount_minor' => 'The customer has already accepted this quote; a new acceptance is required to change its price.']);
+            }
             $meta['manual_reservation']['quoted_at'] = now('UTC')->toIso8601String();
             $meta['manual_reservation']['quoted_by'] = $adminId;
             $meta['manual_reservation']['quote_currency'] = $currency;
@@ -101,6 +105,9 @@ final class ManualTripService
             $this->admin($db, $adminId);
             $trip = $this->pending($db, $tripId, true);
             $meta = json_decode($trip->metadata ?? '{}', true, flags: JSON_THROW_ON_ERROR);
+            AcceptedQuotePrice::assertUnchanged($db, $tripId, $trip->metadata, ['metadata' => $trip->metadata,
+                'base_fare' => (string) $trip->base_fare, 'total_amount' => (string) $trip->total_amount,
+                'tip_amount' => (string) $trip->tip_amount]);
             if ($trip->total_amount === null || ! preg_match('/[1-9]/', (string) $trip->total_amount)
                 || ($meta['manual_reservation']['quote_currency'] ?? null) !== 'USD'
                 || ! isset($meta['manual_reservation']['quoted_at'])) {

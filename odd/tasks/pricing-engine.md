@@ -61,7 +61,7 @@ this does not duplicate Dispatch trips or implement two driver assignments.
   direct security correction within original trusted-geography scope. Add a
   server-resolve selection step and deterministic address equality before pricing;
   prevent cheap Place IDs paired with distant text. Existing manual flow unchanged.
-- [ ] P06 Consume quote atomically into the existing canonical Trip. Delegated
+- [x] P06 Consume quote atomically into the existing canonical Trip. Delegated
   direct: shared domain/HTTP/tests. Pending confirmation, immutable accepted price,
   one-time consumption, retry safety and request consistency. Keep manual flow.
 - [x] P07 Administrative pricing CRUD and simulator backend. Delegated direct:
@@ -283,3 +283,31 @@ Focused admin/manual/read/HTTP tests PASS 30/423, 5.561s/50MB; lint/Pint PASS tw
 PHP; strict TS/Vite PASS 2,478 modules/7.28s; whitespace PASS. Four-path source
 unit is 242 authored lines. Rollback admin projection/view/test delta only; the
 server-side immutable-price guard remains the authority. P06 domain closure next.
+
+### P06 observed canonical acceptance and shared price guard
+
+Admin review context commit d25a3d80e88cd15f331e19a6788ae9bdfe9282e1 (258 authored
+lines). Delegated domain writer consumes an owned, unexpired, unused stored quote
+under the existing idempotent transaction. Exact normalized intent, stored amount
+and snapshots create one canonical pending_confirmation Trip; rollback includes
+Trip, sequence and quote consumption. No Google, charge, assignment or Calendar
+call occurs during acceptance. Rate updates never change the accepted offer.
+Existing manual requests remain pending_quote; unknown-field tests now recognize
+quote_id intentionally while retaining price/side-effect tampering assertions.
+Shared Core guard prevents repricing, marker stripping and confirmation after
+tampering. Its legacy path performs no quote SQL. Dispatch integration validates
+raw proposed values before Eloquent decimal casts/dirty comparison via saving;
+finite legacy float values are string-validated then converted to integer cents,
+never rounded in float. Fractional cents/nonfinite/scientific values fail closed.
+Backend final focused acceptance/manual/admin/Calendar/Core checks PASS 31/547,
+7.727s/54MB; Dispatch focused accepted-price/manual guards PASS 17/127,
+4.850s/62MB. PHP lint/Pint/whitespace PASS. Both hosts' offline Core mirrors match
+source guard/manual files; no locks/dependencies changed. Preexisting Dispatch
+autoload/duplicate-class Composer warnings remain, not silently fixed. No live DDL,
+provider or credentials. Rollback new acceptance paths/model hook, preserving stored
+quote/Trip evidence and never reopening prices on already accepted reservations.
+
+P09 first full runtime check exposed a stale test assertion of 48 instead of 51
+operations; coverage update must include all new routes. Browser found a real
+round-trip mobile overflow (514 vs 390), assigned a bounded responsive fix. These
+remain open in P09/P08, without claiming final assembled verification yet.

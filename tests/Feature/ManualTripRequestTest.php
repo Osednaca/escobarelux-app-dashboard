@@ -118,7 +118,7 @@ final class ManualTripRequestTest extends MobileSqlTestCase
 
     public function test_invalid_inputs_have_no_trip_number_or_idempotency_side_effects(): void
     {
-        foreach ([['customer_id' => '999'], ['quote_id' => 'x'], ['payment_preparation_id' => 'p'], ['scheduled_at' => '2000-01-01T00:00:00Z'], ['vehicle_option_id' => 'missing'], ['passenger_count' => '2'], ['service_hours' => 2], ['pickup' => ['address' => 'Synthetic', 'latitude' => 10, 'longitude' => null, 'place_id' => null]]] as $change) {
+        foreach ([['customer_id' => '999'], ['amount_minor' => 1], ['payment_preparation_id' => 'p'], ['scheduled_at' => '2000-01-01T00:00:00Z'], ['vehicle_option_id' => 'missing'], ['passenger_count' => '2'], ['service_hours' => 2], ['pickup' => ['address' => 'Synthetic', 'latitude' => 10, 'longitude' => null, 'place_id' => null]]] as $change) {
             $this->submit(array_replace($this->payload(), $change))->assertUnprocessable();
         }
         $this->assertSame(1, $this->sql->table('trips')->count());

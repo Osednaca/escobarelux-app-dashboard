@@ -5,6 +5,8 @@ namespace App\Mobile\Trips;
 use App\Mobile\MobileApiException;
 use App\Mobile\MobileIdempotency;
 use App\Mobile\MobileResponse;
+use App\Pricing\Quotes\AcceptedQuoteService;
+use App\Pricing\Quotes\PricingReadiness;
 use EscobareLux\Core\Trips\ManualTripService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
@@ -12,15 +14,23 @@ use Illuminate\Support\Facades\Schema;
 
 final class ManualTripController
 {
-    public function __invoke(ManualTripRequest $request, ManualTripService $service): JsonResponse
+    public function __invoke(ManualTripRequest $request, ManualTripService $service, AcceptedQuoteService $accepted): JsonResponse
     {
         if (! self::ready()) {
             throw new MobileApiException('integration_unavailable', 'Requests are temporarily unavailable.', 503, true);
         }
 
-        return MobileIdempotency::run($request, 'manual-trip-request', function () use ($request, $service) {
-            $trip = $service->request(DB::connection(config('core.connection')), (int) $request->user()->customerId(),
-                (int) $request->user()->id, $request->validated());
+        if ($request->filled('quote_id') && ! PricingReadiness::installed()) {
+            throw new MobileApiException('integration_unavailable', 'Quote acceptance is temporarily unavailable.', 503, true);
+        }
+
+        return MobileIdempotency::run($request, 'manual-trip-request', function () use ($request, $service, $accepted) {
+            $db = DB::connection(config('core.connection'));
+            $customerId = (int) $request->user()->customerId();
+            $userId = (int) $request->user()->id;
+            $payload = $request->validated();
+            $trip = isset($payload['quote_id']) ? $accepted->accept($db, $customerId, $userId, $payload)
+                : $service->request($db, $customerId, $userId, $payload);
 
             return MobileResponse::data(TripDto::fromRow($trip), 201);
         });

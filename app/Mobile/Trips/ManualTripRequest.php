@@ -15,7 +15,7 @@ final class ManualTripRequest extends FormRequest
     public function rules(): array
     {
         $rules = [
-            'service_type' => 'required|in:point_to_point,hourly,airport',
+            'service_type' => 'required|in:point_to_point,hourly,airport,round_trip',
             'scheduled_at' => ['required', 'date', 'regex:/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z$/D'],
             'timezone' => 'required|in:America/Los_Angeles',
             'vehicle_option_id' => 'required|string|min:1|max:128',
@@ -29,8 +29,19 @@ final class ManualTripRequest extends FormRequest
             'dropoff' => 'present|nullable|required_unless:service_type,hourly|array:address,latitude,longitude,place_id',
             'stops' => 'sometimes|array|max:20',
             'stops.*' => 'array:address,latitude,longitude,place_id',
+            'quote_id' => 'required_if:service_type,round_trip|string|min:1|max:128',
+            'return_leg' => 'required_if:service_type,round_trip|prohibited_unless:service_type,round_trip|array:pickup,dropoff,scheduled_at',
         ];
-        foreach (['pickup', 'dropoff', 'stops.*'] as $path) {
+        $locations = ['pickup', 'dropoff', 'stops.*'];
+        if ($this->input('service_type') === 'round_trip') {
+            $rules['return_leg.scheduled_at'] = ['required', 'date', 'after:scheduled_at', 'regex:/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z$/D'];
+            foreach (['pickup', 'dropoff'] as $field) {
+                $path = 'return_leg.'.$field;
+                $rules[$path] = 'required|array:address,latitude,longitude,place_id';
+                $locations[] = $path;
+            }
+        }
+        foreach ($locations as $path) {
             if ($path === 'dropoff' && $this->input('dropoff') === null) {
                 continue;
             }
@@ -56,6 +67,10 @@ final class ManualTripRequest extends FormRequest
                 }
             }
             $locations = [$this->input('pickup'), $this->input('dropoff')];
+            if (is_array($this->input('return_leg'))) {
+                $locations[] = $this->input('return_leg.pickup');
+                $locations[] = $this->input('return_leg.dropoff');
+            }
             foreach (is_array($this->input('stops')) ? $this->input('stops') : [] as $stop) {
                 $locations[] = $stop;
             }

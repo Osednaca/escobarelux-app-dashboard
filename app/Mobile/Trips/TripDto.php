@@ -40,6 +40,8 @@ final class TripDto
         }
         $status = self::status($row);
         $manual = self::manual($row);
+        $meta = json_decode($row->metadata ?? '{}', true);
+        $accepted = is_array($meta['pricing_quote'] ?? null) ? $meta['pricing_quote'] : null;
         $stops = json_decode($row->stops ?? '[]', true);
         $locations = [];
         foreach (is_array($stops) ? $stops : [] as $stop) {
@@ -81,7 +83,7 @@ final class TripDto
                 'refunded' => 'refunded', default => 'unknown',
             },
             // Legacy totals cannot establish tax/discount components of a quote.
-            'pricing' => null,
+            'pricing' => $accepted['pricing'] ?? null,
             'moovs_reservation_id' => $row->moovs_reservation_id ?? null,
             'assigned_driver' => ($row->assignment_status ?? null) === 'accepted' && ! empty($row->assigned_driver_name)
                 ? ['name' => $row->assigned_driver_name, 'phone' => $row->assigned_driver_phone ?: null, 'photo_url' => null]
@@ -90,6 +92,7 @@ final class TripDto
             'can_request_cancellation' => false,
             'created_at' => CoreReadValues::utc($row->created_at),
             'service_hours' => $manual['service_hours'] ?? null,
+            ...($accepted === null ? [] : ['quote_id' => $accepted['id'], 'return_leg' => $accepted['return_leg'] ?? null]),
         ];
     }
 

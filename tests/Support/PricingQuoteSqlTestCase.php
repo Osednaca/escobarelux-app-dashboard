@@ -70,7 +70,7 @@ abstract class PricingQuoteSqlTestCase extends MobileSqlTestCase
 
     protected function quotePayload(): array
     {
-        $place = fn ($id) => ['address' => 'Customer submitted '.$id, 'place_id' => $id, 'latitude' => null, 'longitude' => null];
+        $place = fn ($id) => ['address' => 'Google enriched private address', 'place_id' => $id, 'latitude' => null, 'longitude' => null];
 
         return ['service_type' => 'point_to_point', 'scheduled_at' => '2099-01-01T09:00:00Z',
             'timezone' => 'America/Los_Angeles', 'pickup' => $place('origin'), 'dropoff' => $place('destination'),

@@ -813,6 +813,75 @@ paths:
           $ref: '#/components/responses/Error429'
         '503':
           $ref: '#/components/responses/Error503'
+  /places/resolve:
+    get:
+      operationId: resolvePlace
+      tags:
+      - Booking
+      summary: Resolve a selected place before requesting a quote
+      description: Authenticated transient Google Place Details resolution. Show this canonical address to the
+        customer before quoting. Live pricing verifies that the submitted address matches the resolved selected
+        Place ID. No server-side provider-content cache is created.
+      x-delivery-status: planned
+      x-mobile-screens:
+      - Booking
+      - QuoteReview
+      security:
+      - sanctum: []
+      x-request-example:
+        path: {}
+        query:
+          place_id: synthetic-selected-place
+          language: en
+        headers:
+          Authorization: Bearer synthetic_sanctum_token_do_not_use
+      parameters:
+      - name: place_id
+        in: query
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 255
+      - name: language
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - en
+          - es
+          default: en
+        description: UI locale; canonical address resolution is stable across locale for quote verification.
+      responses:
+        "200":
+          description: Resolved selected location; ephemeral provider enrichment.
+          headers:
+            X-Correlation-ID:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LocationResponse"
+              examples:
+                default:
+                  $ref: "#/components/examples/resolvePlace_success"
+        "401":
+          $ref: "#/components/responses/Error401"
+        "422":
+          description: A selected place ID and supported language are required.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              examples:
+                missing_place:
+                  $ref: "#/components/examples/resolvePlace_missing_place"
+        "429":
+          $ref: "#/components/responses/Error429"
+        "503":
+          $ref: "#/components/responses/Error503"
   /vehicles:
     get:
       operationId: listVehicleOptions
@@ -3436,6 +3505,23 @@ components:
       required:
         - data
         - meta
+    LocationResponse:
+      type: object
+      additionalProperties: false
+      properties:
+        data:
+          $ref: "#/components/schemas/Location"
+        meta:
+          type: object
+          additionalProperties: false
+          properties:
+            correlation_id:
+              type: string
+          required:
+          - correlation_id
+      required:
+      - data
+      - meta
     PricingBreakdown:
       type: object
       additionalProperties: false
@@ -10278,6 +10364,29 @@ components:
         meta:
           correlation_id: corr_demo_pricing
           retry_after_seconds: 30
+    resolvePlace_success:
+      summary: Synthetic selected-place resolution example.
+      value:
+        data:
+          address: Verified synthetic canonical address, Los Angeles, CA, USA
+          latitude: 34
+          longitude: -118.2
+          place_id: synthetic-selected-place
+        meta:
+          correlation_id: corr_demo_resolve
+    resolvePlace_missing_place:
+      summary: Synthetic selected-place resolution example.
+      value:
+        error:
+          code: validation_failed
+          message: Please check the supplied fields.
+          details:
+            place_id:
+            - Select a place from the address suggestions.
+          retryable: false
+        meta:
+          correlation_id: corr_demo_resolve
+          retry_after_seconds: null
   responses:
     Error400:
       description: malformed_request

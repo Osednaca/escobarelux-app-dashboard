@@ -5091,6 +5091,64 @@
           "Idempotency-Key": "00000000-0000-4000-8000-000000000013"
         }
       }
+    },
+    {
+      "operation_id": "resolvePlace",
+      "direction": "request",
+      "status_code": null,
+      "schema_name": "RequestContext",
+      "variant": "default",
+      "value": {
+        "path": {},
+        "query": {
+          "place_id": "synthetic-selected-place",
+          "language": "en"
+        },
+        "headers": {
+          "Authorization": "Bearer synthetic_sanctum_token_do_not_use"
+        }
+      }
+    },
+    {
+      "operation_id": "resolvePlace",
+      "direction": "response",
+      "status_code": 200,
+      "schema_name": "LocationResponse",
+      "variant": "default",
+      "value": {
+        "data": {
+          "address": "Verified synthetic canonical address, Los Angeles, CA, USA",
+          "latitude": 34,
+          "longitude": -118.2,
+          "place_id": "synthetic-selected-place"
+        },
+        "meta": {
+          "correlation_id": "corr_demo_resolve"
+        }
+      }
+    },
+    {
+      "operation_id": "resolvePlace",
+      "direction": "response",
+      "status_code": 422,
+      "schema_name": "ApiError",
+      "variant": "missing_place",
+      "value": {
+        "error": {
+          "code": "validation_failed",
+          "message": "Please check the supplied fields.",
+          "details": {
+            "place_id": [
+              "Select a place from the address suggestions."
+            ]
+          },
+          "retryable": false
+        },
+        "meta": {
+          "correlation_id": "corr_demo_resolve",
+          "retry_after_seconds": null
+        }
+      }
     }
   ]
 }

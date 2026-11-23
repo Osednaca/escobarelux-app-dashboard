@@ -284,6 +284,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/places/resolve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Resolve a selected place before requesting a quote
+         * @description Authenticated transient Google Place Details resolution. Show this canonical address to the customer before quoting. Live pricing verifies that the submitted address matches the resolved selected Place ID. No server-side provider-content cache is created.
+         */
+        get: operations["resolvePlace"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/vehicles": {
         parameters: {
             query?: never;
@@ -1068,6 +1088,12 @@ export interface components {
         };
         PricingVehicleCategoryListResponse: {
             data: components["schemas"]["PricingVehicleCategory"][];
+            meta: {
+                correlation_id: string;
+            };
+        };
+        LocationResponse: {
+            data: components["schemas"]["Location"];
             meta: {
                 correlation_id: string;
             };
@@ -2579,6 +2605,43 @@ export interface operations {
             };
             401: components["responses"]["Error401"];
             422: components["responses"]["Error422"];
+            429: components["responses"]["Error429"];
+            503: components["responses"]["Error503"];
+        };
+    };
+    resolvePlace: {
+        parameters: {
+            query: {
+                place_id: string;
+                /** @description UI locale; canonical address resolution is stable across locale for quote verification. */
+                language?: "en" | "es";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Resolved selected location; ephemeral provider enrichment. */
+            200: {
+                headers: {
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LocationResponse"];
+                };
+            };
+            401: components["responses"]["Error401"];
+            /** @description A selected place ID and supported language are required. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
             429: components["responses"]["Error429"];
             503: components["responses"]["Error503"];
         };

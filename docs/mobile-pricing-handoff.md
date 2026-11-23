@@ -50,10 +50,16 @@ introduce a widget/WebView, fake confirmation, sample fare, or a new pricing for
 3. Adapt `BookingScreens.tsx`, `bookingModel.ts`, `BookingSelectors.tsx` and
    `AddressField.tsx`. Preserve selected Google Place IDs from
    `services/places.ts`; currently AddressField discards them and the booking model
-   always sends null. Keep address plus Place ID in the draft, and clear the ID when
-   its text changes. Do not send ZIP codes, distances, rules or amounts as authority.
-   Preserve server Location shape: `address`, `latitude`, `longitude`, `place_id`,
-   using null for unknown paired coordinates. Google keys stay exclusively backend.
+   always sends null. After selecting an autocomplete suggestion, call authenticated
+   `GET /api/v1/places/resolve` (`resolvePlace`) with query `place_id` and optional
+   `language=en|es` (default en). Show its canonical resolved address to the customer
+   and retain the returned `{address, latitude, longitude, place_id}` as the draft
+   Location. POI suggestion labels can differ from canonical addresses; the backend
+   rejects address/ID mismatches with 422, so never reuse only the suggestion text.
+   Clear the selected ID, resolved Location and quote when text changes. Guard
+   resolution against out-of-order/account-change results. Do not send ZIP codes,
+   distances, rules or amounts as authority, or add a permanent provider-content
+   cache. Google keys stay exclusively backend.
 4. Render service-specific fields without rebuilding the app. Hourly requires whole
    `service_hours` within the existing 1–24 range and the category's configured
    minimum; show that minimum and disable shorter choices. Backend validation remains
@@ -70,6 +76,12 @@ introduce a widget/WebView, fake confirmation, sample fare, or a new pricing for
    request intent for acceptance. Only empty stops and no discounts/entitlements are
    supported by this pricing phase; do not silently drop nonempty unsupported inputs
    or apply coupons/points/memberships locally. Follow actual backend validation.
+   Quote creation supports an optional Idempotency-Key for exact-input retries;
+   retain it when retrying that selection. A changed input needs a new quote intent.
+   This key is separate from the required acceptance key. Inspect the transport's
+   quote timeout: four distinct Place Details calls plus two Routes calls can take
+   about 36 seconds. Use a bounded quote timeout around 45–60 seconds, with proper
+   cancellation/out-of-order handling; do not add unbounded automatic POST retries.
 6. Fix `VehicleSelectionScreen.choose()`: it currently routes directly to manual
    review whenever `manual_reservation_requests=true`, even if `quotes=true`. Prefer
    the new quote path when quotes are ready, then use its quote-aware administrator

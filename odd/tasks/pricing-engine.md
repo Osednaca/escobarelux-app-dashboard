@@ -221,3 +221,14 @@ The final page was restored byte-identical after the catalogue slice (SHA256
 EBF0346B2457A36E1FBD45DB881073E7C0CCB9C3FA86812AC781C5F2967736E3).
 Rollback only simulator/selector and its dispatcher delta. P08 remains open for
 assembled browser evidence; no redundant build of this unchanged source snapshot.
+
+### P05b verified-selection contract
+
+Simulator UI commit 345c3718f79d72b6f122e00887f6d3f4f612d682 (802 authored lines
+including evidence). The 1.2 contract now adds authenticated GET /places/resolve,
+using the existing Location response shape. Selection resolves canonical text,
+then quoting binds text/Place ID before routing; manual free-text requests remain
+unchanged. Change log and mobile prompt explicitly name the extra selection step.
+Node 22 contract checks PASS: 51 operations/97 schemas/181 fixtures, 39 negative
+cases, reproducible 3,827-line declarations and strict TS. No extra API provider,
+token field or new credential. HTTP implementation verification follows below.

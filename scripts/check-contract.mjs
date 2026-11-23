@@ -32,6 +32,7 @@ if (result.errors.length) {
 console.log(`Contract validation PASS: ${JSON.stringify(result.stats)}`);
 
 const mutations = [
+  ['selected place missing query ID', /required query place_id missing/, (_, f) => { delete f.fixtures.find(item => item.operation_id === 'resolvePlace' && item.direction === 'request').value.query.place_id; }],
   ['invalid optional quote retry key', /fewer than 16|shorter than 16/, (_, f) => { f.fixtures.find(item => item.operation_id === 'createQuote' && item.variant === 'idempotent_retry').context.headers['Idempotency-Key'] = 'short'; }],
   ['round trip missing return leg', /return_leg|return pickup/, (_, f) => { delete f.fixtures.find(item => item.operation_id === 'createQuote' && item.direction === 'request' && item.variant === 'round_trip').value.return_leg; }],
   ['return pickup before outbound', /return pickup after outbound/, (_, f) => { f.fixtures.find(item => item.operation_id === 'createQuote' && item.direction === 'request' && item.variant === 'round_trip').value.return_leg.scheduled_at = '2026-10-09T17:00:00Z'; }],

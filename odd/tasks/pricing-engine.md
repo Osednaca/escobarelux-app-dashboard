@@ -48,7 +48,7 @@ this does not duplicate Dispatch trips or implement two driver assignments.
 - [ ] P02 Deterministic integer pricing engine and adversarial tests. Delegated
   direct: engine/value objects/tests. Zone > tier > standard > minimum; hourly
   minimum rejection; independent round-trip legs; precise metre/mile rounding.
-- [ ] P03 Verified Google Places/Routes adapter. Delegated direct: named external
+- [x] P03 Verified Google Places/Routes adapter. Delegated direct: named external
   uncertainty on real API fields, errors and retention terms, then bounded writer.
   Reuse existing integration/config, no secrets/provider traffic; mocked tests.
 - [ ] P04 Compatible mobile pricing contract, fixtures and generated declarations.
@@ -78,3 +78,17 @@ Exploration complete; user decision resolved. No source changes yet. Next: P01â€
 bounded implementation in parallel with explicit interfaces and serialized commits.
 Rollback new host pricing features by work-unit commit; never drop shared data or
 undo existing Dispatch/mobile identity/manual booking behavior.
+
+### P03 observed boundary
+
+Tracking commit: 07f1ad055004b2a3eb4eb210de8e7b02dd9452f9. Delegated writer verified
+official Places New/Routes fields and content-retention restrictions before the
+adapter. Reuses existing key/config and autocomplete response, fixed HTTPS origins,
+timeouts, safe failures and request-only duplicate suppression. No real provider,
+credentials or database access. Google-enriched content is ephemeral; persisted
+quotes must retain commercial decisions/customer-submitted intent, not raw routes.
+Guarded PricingGoogleMapsTest|PlacesAutocompleteTest PASS 28 tests/111 assertions,
+4.667s/44MB; scoped Pint and PHP lint PASS four PHP files. One initial numeric
+fixture type mismatch was corrected in the test. Rollback only these adapter,
+autocomplete extraction, test and guide paths; existing autocomplete stays working.
+No native RDD; TDD OFF; Engram mirror pending. Next P05 integrates owned quotes.

@@ -1,5 +1,5 @@
 {
-  "contract_version": "1.1.0",
+  "contract_version": "1.2.0",
   "synthetic": true,
   "base_path": "/api/v1",
   "default_timezone": "America/Los_Angeles",
@@ -646,7 +646,10 @@
       "variant": "default",
       "value": {
         "path": {},
-        "query": {"input": "Los Angeles", "language": "en"},
+        "query": {
+          "input": "Los Angeles",
+          "language": "en"
+        },
         "headers": {}
       }
     },
@@ -657,8 +660,15 @@
       "schema_name": "PlacesAutocompleteResponse",
       "variant": "default",
       "value": {
-        "data": [{"place_id": "synthetic-place", "address": "Los Angeles, CA, USA"}],
-        "meta": {"correlation_id": "corr_demo_01"}
+        "data": [
+          {
+            "place_id": "synthetic-place",
+            "address": "Los Angeles, CA, USA"
+          }
+        ],
+        "meta": {
+          "correlation_id": "corr_demo_01"
+        }
       }
     },
     {
@@ -675,7 +685,9 @@
       "context": {
         "path": {},
         "query": {},
-        "headers": {"Authorization": "Bearer synthetic_sanctum_token_do_not_use"}
+        "headers": {
+          "Authorization": "Bearer synthetic_sanctum_token_do_not_use"
+        }
       }
     },
     {
@@ -689,7 +701,9 @@
           "reply": "Of course. Tell me your flight number and pickup time and I will guide you.",
           "conversation_id": "00000000-0000-4000-8000-0000000000a1"
         },
-        "meta": {"correlation_id": "corr_demo_01"}
+        "meta": {
+          "correlation_id": "corr_demo_01"
+        }
       }
     },
     {
@@ -4564,6 +4578,463 @@
         },
         "meta": {
           "correlation_id": "corr_demo_01"
+        }
+      }
+    },
+    {
+      "operation_id": "listServiceTypes",
+      "direction": "request",
+      "status_code": null,
+      "schema_name": "RequestContext",
+      "variant": "default",
+      "value": {
+        "path": {},
+        "query": {},
+        "headers": {
+          "Authorization": "Bearer synthetic_sanctum_token_do_not_use"
+        }
+      }
+    },
+    {
+      "operation_id": "listServiceTypes",
+      "direction": "response",
+      "status_code": 200,
+      "schema_name": "ServiceTypeListResponse",
+      "variant": "default",
+      "value": {
+        "data": [
+          {
+            "id": "point_to_point",
+            "slug": "point_to_point",
+            "name": "Point to Point",
+            "description": null,
+            "sort_order": 0
+          },
+          {
+            "id": "airport",
+            "slug": "airport",
+            "name": "Airport Pickup / Drop-off",
+            "description": null,
+            "sort_order": 1
+          },
+          {
+            "id": "hourly",
+            "slug": "hourly",
+            "name": "Hourly / As Directed",
+            "description": null,
+            "sort_order": 2
+          },
+          {
+            "id": "round_trip",
+            "slug": "round_trip",
+            "name": "Round Trip",
+            "description": null,
+            "sort_order": 3
+          }
+        ],
+        "meta": {
+          "correlation_id": "corr_demo_pricing"
+        }
+      }
+    },
+    {
+      "operation_id": "listServiceTypes",
+      "direction": "response",
+      "status_code": 200,
+      "schema_name": "ServiceTypeListResponse",
+      "variant": "empty",
+      "value": {
+        "data": [],
+        "meta": {
+          "correlation_id": "corr_demo_pricing"
+        }
+      }
+    },
+    {
+      "operation_id": "listPricingVehicleCategories",
+      "direction": "request",
+      "status_code": null,
+      "schema_name": "RequestContext",
+      "variant": "default",
+      "value": {
+        "path": {},
+        "query": {},
+        "headers": {
+          "Authorization": "Bearer synthetic_sanctum_token_do_not_use"
+        }
+      }
+    },
+    {
+      "operation_id": "listPricingVehicleCategories",
+      "direction": "response",
+      "status_code": 200,
+      "schema_name": "PricingVehicleCategoryListResponse",
+      "variant": "default",
+      "value": {
+        "data": [
+          {
+            "id": "suv",
+            "name": "SUV",
+            "available": true,
+            "minimum_hours": 3
+          }
+        ],
+        "meta": {
+          "correlation_id": "corr_demo_pricing"
+        }
+      }
+    },
+    {
+      "operation_id": "listPricingVehicleCategories",
+      "direction": "response",
+      "status_code": 200,
+      "schema_name": "PricingVehicleCategoryListResponse",
+      "variant": "empty",
+      "value": {
+        "data": [],
+        "meta": {
+          "correlation_id": "corr_demo_pricing"
+        }
+      }
+    },
+    {
+      "operation_id": "createQuote",
+      "direction": "request",
+      "status_code": null,
+      "schema_name": "QuoteRequest",
+      "variant": "round_trip",
+      "value": {
+        "service_type": "round_trip",
+        "scheduled_at": "2026-10-10T17:00:00Z",
+        "timezone": "America/Los_Angeles",
+        "pickup": {
+          "address": "100 Example Avenue, Los Angeles, CA",
+          "latitude": 34.0522,
+          "longitude": -118.2437,
+          "place_id": "synthetic-origin-place"
+        },
+        "dropoff": {
+          "address": "Los Angeles International Airport, CA",
+          "latitude": 33.9416,
+          "longitude": -118.4085,
+          "place_id": "synthetic-destination-place"
+        },
+        "stops": [],
+        "vehicle_option_id": "vehicle_demo_suv",
+        "passenger_count": 2,
+        "carry_on_luggage": 1,
+        "checked_luggage": 1,
+        "flight_number": null,
+        "points_to_redeem": 0,
+        "return_leg": {
+          "pickup": {
+            "address": "Los Angeles International Airport, CA",
+            "latitude": 33.9416,
+            "longitude": -118.4085,
+            "place_id": "synthetic-destination-place"
+          },
+          "dropoff": {
+            "address": "100 Example Avenue, Los Angeles, CA",
+            "latitude": 34.0522,
+            "longitude": -118.2437,
+            "place_id": "synthetic-origin-place"
+          },
+          "scheduled_at": "2026-10-11T17:00:00Z"
+        }
+      },
+      "context": {
+        "path": {},
+        "query": {},
+        "headers": {
+          "Authorization": "Bearer synthetic_sanctum_token_do_not_use"
+        }
+      }
+    },
+    {
+      "operation_id": "createQuote",
+      "direction": "response",
+      "status_code": 201,
+      "schema_name": "QuoteResponse",
+      "variant": "round_trip",
+      "value": {
+        "data": {
+          "id": "quote_demo_round",
+          "status": "available",
+          "expires_at": "2026-10-02T03:15:00Z",
+          "scheduled_at": "2026-10-10T17:00:00Z",
+          "timezone": "America/Los_Angeles",
+          "service_type": "round_trip",
+          "pickup": {
+            "address": "100 Example Avenue, Los Angeles, CA",
+            "latitude": 34.0522,
+            "longitude": -118.2437,
+            "place_id": "synthetic-origin-place"
+          },
+          "dropoff": {
+            "address": "Los Angeles International Airport, CA",
+            "latitude": 33.9416,
+            "longitude": -118.4085,
+            "place_id": "synthetic-destination-place"
+          },
+          "stops": [],
+          "vehicle": {
+            "id": "vehicle_demo_suv",
+            "name": "Executive SUV",
+            "category": "suv",
+            "description": "Synthetic catalog option for mock UI.",
+            "image_url": null,
+            "passenger_capacity": null,
+            "carry_on_capacity": null,
+            "checked_luggage_capacity": null,
+            "available": true
+          },
+          "pricing": {
+            "subtotal": 29400,
+            "discounts": 0,
+            "points_discount": 0,
+            "membership_discount": 0,
+            "fees": 0,
+            "taxes": 0,
+            "tip": 0,
+            "total": 29400,
+            "currency": "USD"
+          },
+          "coupon_code": null,
+          "points_to_redeem": 0,
+          "membership_id": null,
+          "terms": [
+            "Synthetic fixed price; administrator confirmation is still required."
+          ],
+          "created_at": "2026-10-02T03:00:00Z",
+          "service_hours": null,
+          "return_leg": {
+            "pickup": {
+              "address": "Los Angeles International Airport, CA",
+              "latitude": 33.9416,
+              "longitude": -118.4085,
+              "place_id": "synthetic-destination-place"
+            },
+            "dropoff": {
+              "address": "100 Example Avenue, Los Angeles, CA",
+              "latitude": 34.0522,
+              "longitude": -118.2437,
+              "place_id": "synthetic-origin-place"
+            },
+            "scheduled_at": "2026-10-11T17:00:00Z"
+          }
+        },
+        "meta": {
+          "correlation_id": "corr_demo_01"
+        }
+      }
+    },
+    {
+      "operation_id": "requestManualTrip",
+      "direction": "request",
+      "status_code": null,
+      "schema_name": "ManualTripRequest",
+      "variant": "accepted_pricing_quote",
+      "value": {
+        "service_type": "round_trip",
+        "scheduled_at": "2026-10-10T17:00:00Z",
+        "timezone": "America/Los_Angeles",
+        "pickup": {
+          "address": "100 Example Avenue, Los Angeles, CA",
+          "latitude": 34.0522,
+          "longitude": -118.2437,
+          "place_id": "synthetic-origin-place"
+        },
+        "dropoff": {
+          "address": "Los Angeles International Airport, CA",
+          "latitude": 33.9416,
+          "longitude": -118.4085,
+          "place_id": "synthetic-destination-place"
+        },
+        "stops": [],
+        "vehicle_option_id": "vehicle_demo_suv",
+        "passenger_count": 2,
+        "carry_on_luggage": 1,
+        "checked_luggage": 1,
+        "flight_number": null,
+        "return_leg": {
+          "pickup": {
+            "address": "Los Angeles International Airport, CA",
+            "latitude": 33.9416,
+            "longitude": -118.4085,
+            "place_id": "synthetic-destination-place"
+          },
+          "dropoff": {
+            "address": "100 Example Avenue, Los Angeles, CA",
+            "latitude": 34.0522,
+            "longitude": -118.2437,
+            "place_id": "synthetic-origin-place"
+          },
+          "scheduled_at": "2026-10-11T17:00:00Z"
+        },
+        "quote_id": "quote_demo_round"
+      },
+      "context": {
+        "path": {},
+        "query": {},
+        "headers": {
+          "Authorization": "Bearer synthetic_sanctum_token_do_not_use",
+          "Idempotency-Key": "00000000-0000-4000-8000-000000000012"
+        }
+      }
+    },
+    {
+      "operation_id": "requestManualTrip",
+      "direction": "response",
+      "status_code": 201,
+      "schema_name": "TripResponse",
+      "variant": "accepted_pricing_quote",
+      "value": {
+        "data": {
+          "id": "trip_demo_manual_01",
+          "reference": "MOB-1501",
+          "source": "mobile_app",
+          "customer_id": "cus_demo_01",
+          "client_name": "Alex Example",
+          "client_phone": null,
+          "client_email": "alex@example.test",
+          "scheduled_at": "2026-10-10T17:00:00Z",
+          "ended_at": null,
+          "timezone": "America/Los_Angeles",
+          "service_type": "round_trip",
+          "pickup": {
+            "address": "100 Example Avenue, Los Angeles, CA",
+            "latitude": 34.0522,
+            "longitude": -118.2437,
+            "place_id": "synthetic-origin-place"
+          },
+          "dropoff": {
+            "address": "Los Angeles International Airport, CA",
+            "latitude": 33.9416,
+            "longitude": -118.4085,
+            "place_id": "synthetic-destination-place"
+          },
+          "stops": [],
+          "passenger_count": 2,
+          "carry_on_luggage": 1,
+          "checked_luggage": 1,
+          "flight_number": null,
+          "notes": null,
+          "status": {
+            "code": "pending_confirmation",
+            "label": "Pending confirmation",
+            "updated_at": "2026-10-02T04:00:00Z"
+          },
+          "reservation_state": "pending_confirmation",
+          "payment_status": "not_required",
+          "pricing": {
+            "subtotal": 29400,
+            "discounts": 0,
+            "points_discount": 0,
+            "membership_discount": 0,
+            "fees": 0,
+            "taxes": 0,
+            "tip": 0,
+            "total": 29400,
+            "currency": "USD"
+          },
+          "moovs_reservation_id": null,
+          "assigned_driver": null,
+          "assigned_vehicle": null,
+          "can_request_cancellation": false,
+          "created_at": "2026-10-02T03:00:00Z",
+          "service_hours": null,
+          "reservation_method": "manual_request",
+          "quoted_total": {
+            "amount_minor": 29400,
+            "currency": "USD"
+          },
+          "requested_vehicle": {
+            "id": "vehicle_demo_suv",
+            "name": "Executive SUV",
+            "category": "suv",
+            "description": "Synthetic catalog option for mock UI.",
+            "image_url": null,
+            "passenger_capacity": null,
+            "carry_on_capacity": null,
+            "checked_luggage_capacity": null,
+            "available": false
+          },
+          "quote_id": "quote_demo_round",
+          "return_leg": {
+            "pickup": {
+              "address": "Los Angeles International Airport, CA",
+              "latitude": 33.9416,
+              "longitude": -118.4085,
+              "place_id": "synthetic-destination-place"
+            },
+            "dropoff": {
+              "address": "100 Example Avenue, Los Angeles, CA",
+              "latitude": 34.0522,
+              "longitude": -118.2437,
+              "place_id": "synthetic-origin-place"
+            },
+            "scheduled_at": "2026-10-11T17:00:00Z"
+          }
+        },
+        "meta": {
+          "correlation_id": "corr_demo_01"
+        }
+      }
+    },
+    {
+      "operation_id": "requestManualTrip",
+      "direction": "response",
+      "status_code": 409,
+      "schema_name": "ApiError",
+      "variant": "quote_unavailable",
+      "value": {
+        "error": {
+          "code": "quote_unavailable",
+          "message": "This pricing request cannot be completed.",
+          "details": {},
+          "retryable": false
+        },
+        "meta": {
+          "correlation_id": "corr_demo_pricing",
+          "retry_after_seconds": null
+        }
+      }
+    },
+    {
+      "operation_id": "requestManualTrip",
+      "direction": "response",
+      "status_code": 409,
+      "schema_name": "ApiError",
+      "variant": "quote_already_used",
+      "value": {
+        "error": {
+          "code": "quote_already_used",
+          "message": "This pricing request cannot be completed.",
+          "details": {},
+          "retryable": false
+        },
+        "meta": {
+          "correlation_id": "corr_demo_pricing",
+          "retry_after_seconds": null
+        }
+      }
+    },
+    {
+      "operation_id": "requestManualTrip",
+      "direction": "response",
+      "status_code": 503,
+      "schema_name": "ApiError",
+      "variant": "pricing_unavailable",
+      "value": {
+        "error": {
+          "code": "pricing_unavailable",
+          "message": "This pricing request cannot be completed.",
+          "details": {},
+          "retryable": true
+        },
+        "meta": {
+          "correlation_id": "corr_demo_pricing",
+          "retry_after_seconds": 30
         }
       }
     }

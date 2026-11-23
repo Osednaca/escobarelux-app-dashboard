@@ -2,7 +2,7 @@ openapi: 3.1.0
 jsonSchemaDialect: https://json-schema.org/draft/2020-12/schema
 info:
   title: ESCOBARE LUX Customer API
-  version: 1.1.0
+  version: 1.2.0
   description: Contract-first v1 for the separate Laravel customer API and admin application sharing the existing
     Dispatch Core database through a Core package. All operations are planned; synthetic examples enable parallel
     React Native implementation. No live Moovs capabilities are asserted. See docs/mobile-api.md for recovery,
@@ -875,15 +875,96 @@ paths:
           minimum: 1
           maximum: 100
           default: 20
+  /service-types:
+    get:
+      operationId: listServiceTypes
+      tags:
+        - Booking
+      summary: listServiceTypes
+      description: Active configured pricing catalog. Empty means no published configuration; never use invented
+        production values. Requires customer authentication.
+      x-delivery-status: planned
+      x-mobile-screens:
+        - Booking
+      security:
+        - sanctum: []
+      x-request-example:
+        path: {}
+        query: {}
+        headers:
+          Authorization: Bearer synthetic_sanctum_token_do_not_use
+      responses:
+        "200":
+          description: Active configured entries.
+          headers:
+            X-Correlation-ID:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ServiceTypeListResponse"
+              examples:
+                default:
+                  $ref: "#/components/examples/listServiceTypes_success"
+                empty:
+                  $ref: "#/components/examples/listServiceTypes_empty"
+        "401":
+          $ref: "#/components/responses/Error401"
+        "429":
+          $ref: "#/components/responses/Error429"
+        "503":
+          $ref: "#/components/responses/Error503"
+  /vehicle-categories:
+    get:
+      operationId: listPricingVehicleCategories
+      tags:
+        - Booking
+      summary: listPricingVehicleCategories
+      description: Active configured pricing catalog. Empty means no published configuration; never use invented
+        production values. Requires customer authentication.
+      x-delivery-status: planned
+      x-mobile-screens:
+        - VehicleSelection
+      security:
+        - sanctum: []
+      x-request-example:
+        path: {}
+        query: {}
+        headers:
+          Authorization: Bearer synthetic_sanctum_token_do_not_use
+      responses:
+        "200":
+          description: Active configured entries.
+          headers:
+            X-Correlation-ID:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PricingVehicleCategoryListResponse"
+              examples:
+                default:
+                  $ref: "#/components/examples/listPricingVehicleCategories_success"
+                empty:
+                  $ref: "#/components/examples/listPricingVehicleCategories_empty"
+        "401":
+          $ref: "#/components/responses/Error401"
+        "429":
+          $ref: "#/components/responses/Error429"
+        "503":
+          $ref: "#/components/responses/Error503"
   /quotes:
     post:
       operationId: createQuote
       tags:
       - Booking
       summary: createQuote
-      description: Server validates trip details and customer-specific benefits and returns immutable pricing.
-        Quotes are account-scoped. Moovs quote capabilities remain unverified; unavailable quoting returns
-        503 rather than fabricated pricing.
+      description: Returns an owned immutable quote from configured server pricing and Google-verified road
+        geography. A quote is not a reservation; consume it through POST /trips/requests for administrator
+        confirmation. No Moovs or payment dependency. Missing configuration/provider capability returns a
+        controlled error.
       x-delivery-status: planned
       x-mobile-screens:
       - Booking
@@ -896,7 +977,7 @@ paths:
         headers:
           Authorization: Bearer synthetic_sanctum_token_do_not_use
       responses:
-        '201':
+        "201":
           description: Success.
           headers:
             X-Correlation-ID:
@@ -906,37 +987,41 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/QuoteResponse'
+                $ref: "#/components/schemas/QuoteResponse"
               examples:
                 default:
-                  $ref: '#/components/examples/createQuote_success'
+                  $ref: "#/components/examples/createQuote_success"
                 hourly:
-                  $ref: '#/components/examples/createQuote_hourly'
-        '400':
-          $ref: '#/components/responses/Error400'
-        '422':
-          $ref: '#/components/responses/Error422'
-        '429':
-          $ref: '#/components/responses/Error429'
-        '503':
-          $ref: '#/components/responses/Error503'
-        '401':
-          $ref: '#/components/responses/Error401'
-        '403':
-          $ref: '#/components/responses/Error403'
-        '404':
-          $ref: '#/components/responses/Error404'
+                  $ref: "#/components/examples/createQuote_hourly"
+                round_trip:
+                  $ref: "#/components/examples/createQuote_round_trip"
+        "400":
+          $ref: "#/components/responses/Error400"
+        "401":
+          $ref: "#/components/responses/Error401"
+        "403":
+          $ref: "#/components/responses/Error403"
+        "404":
+          $ref: "#/components/responses/Error404"
+        "422":
+          $ref: "#/components/responses/Error422"
+        "429":
+          $ref: "#/components/responses/Error429"
+        "503":
+          $ref: "#/components/responses/Error503"
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/QuoteRequest'
+              $ref: "#/components/schemas/QuoteRequest"
             examples:
               default:
-                $ref: '#/components/examples/createQuote_request'
+                $ref: "#/components/examples/createQuote_request"
               hourly:
-                $ref: '#/components/examples/createQuote_hourly_request'
+                $ref: "#/components/examples/createQuote_hourly_request"
+              round_trip:
+                $ref: "#/components/examples/createQuote_round_trip_request"
   /quotes/{quote_id}:
     get:
       operationId: getQuote
@@ -1194,21 +1279,21 @@ paths:
     post:
       operationId: requestManualTrip
       tags:
-        - Trips
-      summary: Request a trip for administrator quotation
-      description: Persists one owned canonical Trip in pending_quote without payment, allocation, automatic pricing
-        or provider reservation. Requires manual_reservation_requests capability. Same account-scoped
-        Idempotency-Key and payload replays original 201 response; different payload returns 409. Request
-        success is not confirmation.
+      - Trips
+      summary: Request a canonical trip pending administrator confirmation
+      description: Without quote_id preserves the original unpriced pending_quote request. With quote_id consumes an
+        owned unexpired unused quote into one pending_confirmation canonical Trip, preserving its price. All
+        supplied booking fields must equal the quote intent. Requires Idempotency-Key; retry same key/body after
+        an unknown result. No charge, allocation or confirmation occurs.
       x-delivery-status: planned
       x-mobile-screens:
-        - Booking
-        - VehicleSelection
-        - BookingReview
-        - BookingConfirmation
-        - TripDetails
+      - Booking
+      - VehicleSelection
+      - BookingReview
+      - BookingConfirmation
+      - TripDetails
       security:
-        - sanctum: []
+      - sanctum: []
       x-request-example:
         path: {}
         query: {}
@@ -1217,7 +1302,8 @@ paths:
           Idempotency-Key: 00000000-0000-4000-8000-000000000001
       responses:
         "201":
-          description: Canonical request created pending administrator quotation; not confirmed.
+          description: "One canonical Trip: pending_quote for legacy requests or pending_confirmation with accepted
+            quote. Never automatic confirmation."
           headers:
             X-Correlation-ID:
               schema:
@@ -1230,6 +1316,8 @@ paths:
               examples:
                 default:
                   $ref: "#/components/examples/requestManualTrip_success"
+                accepted_pricing_quote:
+                  $ref: "#/components/examples/requestManualTrip_accepted_quote"
         "400":
           $ref: "#/components/responses/Error400"
         "401":
@@ -1253,6 +1341,8 @@ paths:
                   $ref: "#/components/examples/error_409"
                 idempotency_in_progress:
                   $ref: "#/components/examples/idempotency_in_progress"
+        "410":
+          $ref: "#/components/responses/Error410"
         "422":
           $ref: "#/components/responses/Error422"
         "429":
@@ -1260,15 +1350,15 @@ paths:
         "503":
           $ref: "#/components/responses/Error503"
       parameters:
-        - name: Idempotency-Key
-          in: header
-          required: true
-          schema:
-            type: string
-            minLength: 16
-            maxLength: 128
-          description: Generate a fresh UUID per user intent and retain it for retries. Same key and payload replay the
-            original status/body.
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 16
+          maxLength: 128
+        description: Generate a fresh UUID per user intent and retain it for retries. Same key and payload replay the
+          original status/body.
       requestBody:
         required: true
         content:
@@ -1278,6 +1368,8 @@ paths:
             examples:
               default:
                 $ref: "#/components/examples/requestManualTrip_request"
+              accepted_pricing_quote:
+                $ref: "#/components/examples/requestManualTrip_accepted_quote_request"
   /trips:
     post:
       operationId: createTrip
@@ -3220,6 +3312,117 @@ components:
         retry_after_seconds: 60
         masked_destination: +1 *** *** 0123
         nonce: null
+    ReturnLeg:
+      type: object
+      additionalProperties: false
+      properties:
+        pickup:
+          $ref: "#/components/schemas/Location"
+        dropoff:
+          $ref: "#/components/schemas/Location"
+        scheduled_at:
+          type: string
+          format: date-time
+          pattern: Z$
+          description: RFC3339 UTC timestamp; return pickup must follow outbound pickup.
+      required:
+        - pickup
+        - dropoff
+        - scheduled_at
+      description: A separately routed return leg. Its distance and price are never inferred by doubling outbound.
+    ServiceType:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+        slug:
+          type: string
+          enum:
+            - point_to_point
+            - airport
+            - hourly
+            - round_trip
+        name:
+          type: string
+        description:
+          type:
+            - string
+            - "null"
+        sort_order:
+          type: integer
+          minimum: 0
+      required:
+        - id
+        - slug
+        - name
+        - description
+        - sort_order
+      description: Active configurable services, ordered by sort_order then slug. id equals public slug; airport
+        keeps its published spelling.
+    PricingVehicleCategory:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          minLength: 1
+          maxLength: 128
+        name:
+          type: string
+        available:
+          type: boolean
+        minimum_hours:
+          type:
+            - integer
+            - "null"
+          minimum: 1
+          maximum: 24
+      required:
+        - id
+        - name
+        - available
+        - minimum_hours
+      description: Existing category code, never a vehicle ID. available means category pricing configuration is
+        usable, not driver or vehicle allocation. No internal rates.
+    ServiceTypeListResponse:
+      type: object
+      additionalProperties: false
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/ServiceType"
+        meta:
+          type: object
+          additionalProperties: false
+          properties:
+            correlation_id:
+              type: string
+          required:
+            - correlation_id
+      required:
+        - data
+        - meta
+    PricingVehicleCategoryListResponse:
+      type: object
+      additionalProperties: false
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/PricingVehicleCategory"
+        meta:
+          type: object
+          additionalProperties: false
+          properties:
+            correlation_id:
+              type: string
+          required:
+            - correlation_id
+      required:
+        - data
+        - meta
     PricingBreakdown:
       type: object
       additionalProperties: false
@@ -3479,23 +3682,24 @@ components:
       properties:
         requested_vehicle:
           anyOf:
-            - $ref: "#/components/schemas/VehicleOption"
-            - type: "null"
+          - $ref: "#/components/schemas/VehicleOption"
+          - type: "null"
           description: Catalog preference snapshot, not allocation or availability guarantee. Absent or null on older trips.
         quoted_total:
           anyOf:
-            - $ref: "#/components/schemas/ManualQuotedTotal"
-            - type: "null"
+          - $ref: "#/components/schemas/ManualQuotedTotal"
+          - type: "null"
           description: Administrator supplied total; null until quotation.
         reservation_method:
           type:
-            - string
-            - "null"
+          - string
+          - "null"
           enum:
-            - automatic
-            - manual_request
-            - null
-          description: Explicit backend provenance; null or absent on legacy trips. Never infer manual confirmation from source.
+          - automatic
+          - manual_request
+          - null
+          description: Explicit backend provenance; null or absent on legacy trips. Never infer manual confirmation from
+            source.
         id:
           type: string
           minLength: 1
@@ -3516,28 +3720,28 @@ components:
         customer_id:
           type:
           - string
-          - 'null'
+          - "null"
         client_name:
           type: string
         client_phone:
           type:
           - string
-          - 'null'
+          - "null"
         client_email:
           type:
           - string
-          - 'null'
+          - "null"
         scheduled_at:
           type:
           - string
-          - 'null'
+          - "null"
           format: date-time
           pattern: Z$
           description: RFC3339 UTC timestamp; null when unknown or historically ambiguous.
         ended_at:
           type:
           - string
-          - 'null'
+          - "null"
           format: date-time
           pattern: Z$
           description: RFC3339 UTC timestamp; null when unknown or historically ambiguous.
@@ -3550,42 +3754,43 @@ components:
           - point_to_point
           - hourly
           - airport
+          - round_trip
           description: Known values are documented; clients must render unknown future values safely.
         pickup:
-          $ref: '#/components/schemas/Location'
+          $ref: "#/components/schemas/Location"
         dropoff:
           anyOf:
-          - $ref: '#/components/schemas/Location'
-          - type: 'null'
+          - $ref: "#/components/schemas/Location"
+          - type: "null"
         stops:
           type: array
           items:
-            $ref: '#/components/schemas/Location'
+            $ref: "#/components/schemas/Location"
         passenger_count:
           type:
           - integer
-          - 'null'
+          - "null"
           minimum: 1
         carry_on_luggage:
           type:
           - integer
-          - 'null'
+          - "null"
           minimum: 0
         checked_luggage:
           type:
           - integer
-          - 'null'
+          - "null"
           minimum: 0
         flight_number:
           type:
           - string
-          - 'null'
+          - "null"
         notes:
           type:
           - string
-          - 'null'
+          - "null"
         status:
-          $ref: '#/components/schemas/TripStatus'
+          $ref: "#/components/schemas/TripStatus"
         reservation_state:
           type: string
           x-known-values:
@@ -3610,20 +3815,20 @@ components:
           description: Known values are documented; clients must render unknown future values safely.
         pricing:
           anyOf:
-          - $ref: '#/components/schemas/PricingBreakdown'
-          - type: 'null'
+          - $ref: "#/components/schemas/PricingBreakdown"
+          - type: "null"
         moovs_reservation_id:
           type:
           - string
-          - 'null'
+          - "null"
         assigned_driver:
           anyOf:
-          - $ref: '#/components/schemas/AssignedDriver'
-          - type: 'null'
+          - $ref: "#/components/schemas/AssignedDriver"
+          - type: "null"
         assigned_vehicle:
           anyOf:
-          - $ref: '#/components/schemas/AssignedVehicle'
-          - type: 'null'
+          - $ref: "#/components/schemas/AssignedVehicle"
+          - type: "null"
         can_request_cancellation:
           type: boolean
         created_at:
@@ -3634,11 +3839,22 @@ components:
         service_hours:
           type:
           - integer
-          - 'null'
+          - "null"
           minimum: 1
           maximum: 24
-          description: Confirmed hourly service duration in whole hours; null for other services or unknown
-            historical trip duration.
+          description: Confirmed hourly service duration in whole hours; null for other services or unknown historical
+            trip duration.
+        quote_id:
+          type:
+          - string
+          - "null"
+          minLength: 1
+          maxLength: 128
+          description: Accepted pricing quote ID; null/absent for legacy manually priced trips.
+        return_leg:
+          anyOf:
+          - $ref: "#/components/schemas/ReturnLeg"
+          - type: "null"
       required:
       - id
       - reference
@@ -3677,7 +3893,7 @@ components:
         client_name: Alex Example
         client_phone: null
         client_email: alex@example.test
-        scheduled_at: '2026-10-10T17:00:00Z'
+        scheduled_at: 2026-10-10T17:00:00Z
         ended_at: null
         timezone: America/Los_Angeles
         service_type: airport
@@ -3700,7 +3916,7 @@ components:
         status:
           code: scheduled
           label: Scheduled
-          updated_at: '2026-10-02T03:00:00Z'
+          updated_at: 2026-10-02T03:00:00Z
         reservation_state: confirmed
         payment_status: paid
         pricing:
@@ -3717,7 +3933,7 @@ components:
         assigned_driver: null
         assigned_vehicle: null
         can_request_cancellation: true
-        created_at: '2026-10-02T03:00:00Z'
+        created_at: 2026-10-02T03:00:00Z
         service_hours: null
     Quote:
       type: object
@@ -3754,32 +3970,33 @@ components:
           - point_to_point
           - hourly
           - airport
+          - round_trip
           description: Known values are documented; clients must render unknown future values safely.
         pickup:
-          $ref: '#/components/schemas/Location'
+          $ref: "#/components/schemas/Location"
         dropoff:
           anyOf:
-          - $ref: '#/components/schemas/Location'
-          - type: 'null'
+          - $ref: "#/components/schemas/Location"
+          - type: "null"
         stops:
           type: array
           items:
-            $ref: '#/components/schemas/Location'
+            $ref: "#/components/schemas/Location"
         vehicle:
-          $ref: '#/components/schemas/VehicleOption'
+          $ref: "#/components/schemas/VehicleOption"
         pricing:
-          $ref: '#/components/schemas/PricingBreakdown'
+          $ref: "#/components/schemas/PricingBreakdown"
         coupon_code:
           type:
           - string
-          - 'null'
+          - "null"
         points_to_redeem:
           type: integer
           minimum: 0
         membership_id:
           type:
           - string
-          - 'null'
+          - "null"
         terms:
           type: array
           items:
@@ -3792,11 +4009,15 @@ components:
         service_hours:
           type:
           - integer
-          - 'null'
+          - "null"
           minimum: 1
           maximum: 24
-          description: Confirmed hourly service duration in whole hours; null for other services or unknown
-            historical trip duration.
+          description: Confirmed hourly service duration in whole hours; null for other services or unknown historical
+            trip duration.
+        return_leg:
+          anyOf:
+          - $ref: "#/components/schemas/ReturnLeg"
+          - type: "null"
       required:
       - id
       - status
@@ -3818,8 +4039,8 @@ components:
       examples:
       - id: quote_demo_01
         status: available
-        expires_at: '2026-10-02T03:15:00Z'
-        scheduled_at: '2026-10-10T17:00:00Z'
+        expires_at: 2026-10-02T03:15:00Z
+        scheduled_at: 2026-10-10T17:00:00Z
         timezone: America/Los_Angeles
         service_type: airport
         pickup:
@@ -3858,7 +4079,7 @@ components:
         membership_id: null
         terms:
         - Synthetic mock quote; not a live offer.
-        created_at: '2026-10-02T03:00:00Z'
+        created_at: 2026-10-02T03:00:00Z
         service_hours: null
       allOf:
       - if:
@@ -3874,7 +4095,10 @@ components:
         else:
           properties:
             service_hours:
-              type: 'null'
+              type: "null"
+      description: Immutable owned USD quote; pricing contains public commercial amounts only. Internal per-mile
+        rates, ZIP rules, leg calculations and snapshots are never exposed. Optional return_leg exists for round
+        trips; older responses may omit it.
     LoyaltyBalance:
       type: object
       additionalProperties: false
@@ -5187,6 +5411,7 @@ components:
           enum:
           - 1.0.0
           - 1.1.0
+          - 1.2.0
         timezone:
           type: string
           const: America/Los_Angeles
@@ -5220,6 +5445,7 @@ components:
               type: boolean
             quotes:
               type: boolean
+              description: Authoritative owned quotes are ready. Does not enable automatic reservations or payments.
             reservations:
               type: boolean
             payments:
@@ -5273,7 +5499,7 @@ components:
           - campaign_popups
           - support_whatsapp
         support:
-          $ref: '#/components/schemas/SupportConfiguration'
+          $ref: "#/components/schemas/SupportConfiguration"
         polling:
           type: object
           additionalProperties: false
@@ -5326,8 +5552,8 @@ components:
         support:
           phone: null
           templates:
-            en: 'Hello Escobare Lux, I need assistance. Reference: {trip_reference}'
-            es: 'Hola Escobare Lux, necesito ayuda. Referencia: {trip_reference}'
+            en: "Hello Escobare Lux, I need assistance. Reference: {trip_reference}"
+            es: "Hola Escobare Lux, necesito ayuda. Referencia: {trip_reference}"
         polling:
           default_retry_after_seconds: 3
           maximum_retry_after_seconds: 30
@@ -5653,9 +5879,10 @@ components:
         service_type:
           type: string
           enum:
-            - point_to_point
-            - hourly
-            - airport
+          - point_to_point
+          - hourly
+          - airport
+          - round_trip
         scheduled_at:
           type: string
           format: date-time
@@ -5668,8 +5895,8 @@ components:
           $ref: "#/components/schemas/Location"
         dropoff:
           anyOf:
-            - $ref: "#/components/schemas/Location"
-            - type: "null"
+          - $ref: "#/components/schemas/Location"
+          - type: "null"
         stops:
           type: array
           items:
@@ -5697,67 +5924,90 @@ components:
           maximum: 24
         flight_number:
           type:
-            - string
-            - "null"
+          - string
+          - "null"
           maxLength: 32
         notes:
           type:
-            - string
-            - "null"
+          - string
+          - "null"
           maxLength: 2000
+        quote_id:
+          type: string
+          minLength: 1
+          maxLength: 128
+          description: Opaque identifier. Never parse or coerce to a JavaScript number.
+        return_leg:
+          $ref: "#/components/schemas/ReturnLeg"
       required:
-        - service_type
-        - scheduled_at
-        - timezone
-        - pickup
-        - dropoff
-        - vehicle_option_id
-        - passenger_count
-        - carry_on_luggage
-        - checked_luggage
+      - service_type
+      - scheduled_at
+      - timezone
+      - pickup
+      - dropoff
+      - vehicle_option_id
+      - passenger_count
+      - carry_on_luggage
+      - checked_luggage
       examples:
-        - service_type: airport
-          scheduled_at: 2026-10-10T17:00:00Z
-          timezone: America/Los_Angeles
-          pickup:
-            address: 100 Example Avenue, Los Angeles, CA
-            latitude: 34.0522
-            longitude: -118.2437
-            place_id: null
-          dropoff:
-            address: Los Angeles International Airport, CA
-            latitude: 33.9416
-            longitude: -118.4085
-            place_id: null
-          stops: []
-          vehicle_option_id: vehicle_demo_suv
-          passenger_count: 2
-          carry_on_luggage: 1
-          checked_luggage: 1
-          flight_number: null
-          notes: null
+      - service_type: airport
+        scheduled_at: 2026-10-10T17:00:00Z
+        timezone: America/Los_Angeles
+        pickup:
+          address: 100 Example Avenue, Los Angeles, CA
+          latitude: 34.0522
+          longitude: -118.2437
+          place_id: null
+        dropoff:
+          address: Los Angeles International Airport, CA
+          latitude: 33.9416
+          longitude: -118.4085
+          place_id: null
+        stops: []
+        vehicle_option_id: vehicle_demo_suv
+        passenger_count: 2
+        carry_on_luggage: 1
+        checked_luggage: 1
+        flight_number: null
+        notes: null
       allOf:
-        - if:
-            properties:
-              service_type:
-                const: hourly
-          then:
+      - if:
+          properties:
+            service_type:
+              const: hourly
+        then:
+          required:
+          - service_hours
+        else:
+          not:
             required:
-              - service_hours
-          else:
-            not:
-              required:
-                - service_hours
-            properties:
-              dropoff:
-                $ref: "#/components/schemas/Location"
-      description: Creates an unpriced canonical Trip pending administrator quotation and confirmation. Vehicle
-        selection is a preference, not guaranteed availability or allocation. No payment or benefits redemption
-        occurs.
+            - service_hours
+          properties:
+            dropoff:
+              $ref: "#/components/schemas/Location"
+      - if:
+          properties:
+            service_type:
+              const: round_trip
+          required:
+          - service_type
+        then:
+          required:
+          - quote_id
+          - return_leg
+        else:
+          not:
+            required:
+            - return_leg
+      description: Without quote_id preserves the original unpriced pending_quote request. With quote_id consumes an
+        owned unexpired unused quote into one pending_confirmation canonical Trip, preserving its price. All
+        supplied booking fields must equal the quote intent. Requires Idempotency-Key; retry same key/body after
+        an unknown result. No charge, allocation or confirmation occurs.
     ManualQuotedTotal:
       type: object
       additionalProperties: false
-      description: Explicit administrator quote in currency minor units, never an invented pricing breakdown.
+      description: Accepted engine quote or explicit administrator quotation in currency minor units. Always backend
+        authoritative; no internal rules.
       properties:
         amount_minor:
           type: integer
@@ -5767,8 +6017,8 @@ components:
           type: string
           pattern: ^[A-Z]{3}$
       required:
-        - amount_minor
-        - currency
+      - amount_minor
+      - currency
     QuoteRequest:
       type: object
       additionalProperties: false
@@ -5779,6 +6029,7 @@ components:
           - point_to_point
           - hourly
           - airport
+          - round_trip
         scheduled_at:
           type: string
           format: date-time
@@ -5788,15 +6039,15 @@ components:
           type: string
           const: America/Los_Angeles
         pickup:
-          $ref: '#/components/schemas/Location'
+          $ref: "#/components/schemas/Location"
         dropoff:
           anyOf:
-          - $ref: '#/components/schemas/Location'
-          - type: 'null'
+          - $ref: "#/components/schemas/Location"
+          - type: "null"
         stops:
           type: array
           items:
-            $ref: '#/components/schemas/Location'
+            $ref: "#/components/schemas/Location"
         vehicle_option_id:
           type: string
           minLength: 1
@@ -5821,7 +6072,7 @@ components:
         flight_number:
           type:
           - string
-          - 'null'
+          - "null"
           maxLength: 32
         coupon_code:
           type: string
@@ -5839,6 +6090,8 @@ components:
           minLength: 1
           maxLength: 128
           description: Opaque identifier. Never parse or coerce to a JavaScript number.
+        return_leg:
+          $ref: "#/components/schemas/ReturnLeg"
       required:
       - service_type
       - scheduled_at
@@ -5851,7 +6104,7 @@ components:
       - checked_luggage
       examples:
       - service_type: airport
-        scheduled_at: '2026-10-10T17:00:00Z'
+        scheduled_at: 2026-10-10T17:00:00Z
         timezone: America/Los_Angeles
         pickup:
           address: 100 Example Avenue, Los Angeles, CA
@@ -5882,7 +6135,24 @@ components:
         else:
           properties:
             dropoff:
-              $ref: '#/components/schemas/Location'
+              $ref: "#/components/schemas/Location"
+      - if:
+          properties:
+            service_type:
+              const: round_trip
+          required:
+          - service_type
+        then:
+          required:
+          - return_leg
+        else:
+          not:
+            required:
+            - return_leg
+      description: Owned quote for one published vehicle option. Google verifies geography server-side. Empty stops
+        are supported; unsupported stops, coupon/points/entitlement requests fail 422, never silently ignored.
+        Whole-hour duration remains 1–24 and must satisfy category minimum. No client prices or distances
+        accepted.
     CouponValidateRequest:
       type: object
       additionalProperties: false
@@ -9700,6 +9970,301 @@ components:
         meta:
           correlation_id: corr_demo_01
           retry_after_seconds: 3
+    listServiceTypes_success:
+      summary: Synthetic pricing contract example; not a live offer.
+      value:
+        data:
+          - id: point_to_point
+            slug: point_to_point
+            name: Point to Point
+            description: null
+            sort_order: 0
+          - id: airport
+            slug: airport
+            name: Airport Pickup / Drop-off
+            description: null
+            sort_order: 1
+          - id: hourly
+            slug: hourly
+            name: Hourly / As Directed
+            description: null
+            sort_order: 2
+          - id: round_trip
+            slug: round_trip
+            name: Round Trip
+            description: null
+            sort_order: 3
+        meta:
+          correlation_id: corr_demo_pricing
+    listServiceTypes_empty:
+      summary: Synthetic pricing contract example; not a live offer.
+      value:
+        data: []
+        meta:
+          correlation_id: corr_demo_pricing
+    listPricingVehicleCategories_success:
+      summary: Synthetic pricing contract example; not a live offer.
+      value:
+        data:
+          - id: suv
+            name: SUV
+            available: true
+            minimum_hours: 3
+        meta:
+          correlation_id: corr_demo_pricing
+    listPricingVehicleCategories_empty:
+      summary: Synthetic pricing contract example; not a live offer.
+      value:
+        data: []
+        meta:
+          correlation_id: corr_demo_pricing
+    createQuote_round_trip_request:
+      summary: Synthetic pricing contract example; not a live offer.
+      value:
+        service_type: round_trip
+        scheduled_at: 2026-10-10T17:00:00Z
+        timezone: America/Los_Angeles
+        pickup:
+          address: 100 Example Avenue, Los Angeles, CA
+          latitude: 34.0522
+          longitude: -118.2437
+          place_id: synthetic-origin-place
+        dropoff:
+          address: Los Angeles International Airport, CA
+          latitude: 33.9416
+          longitude: -118.4085
+          place_id: synthetic-destination-place
+        stops: []
+        vehicle_option_id: vehicle_demo_suv
+        passenger_count: 2
+        carry_on_luggage: 1
+        checked_luggage: 1
+        flight_number: null
+        points_to_redeem: 0
+        return_leg:
+          pickup:
+            address: Los Angeles International Airport, CA
+            latitude: 33.9416
+            longitude: -118.4085
+            place_id: synthetic-destination-place
+          dropoff:
+            address: 100 Example Avenue, Los Angeles, CA
+            latitude: 34.0522
+            longitude: -118.2437
+            place_id: synthetic-origin-place
+          scheduled_at: 2026-10-11T17:00:00Z
+    createQuote_round_trip:
+      summary: Synthetic pricing contract example; not a live offer.
+      value:
+        data:
+          id: quote_demo_round
+          status: available
+          expires_at: 2026-10-02T03:15:00Z
+          scheduled_at: 2026-10-10T17:00:00Z
+          timezone: America/Los_Angeles
+          service_type: round_trip
+          pickup:
+            address: 100 Example Avenue, Los Angeles, CA
+            latitude: 34.0522
+            longitude: -118.2437
+            place_id: synthetic-origin-place
+          dropoff:
+            address: Los Angeles International Airport, CA
+            latitude: 33.9416
+            longitude: -118.4085
+            place_id: synthetic-destination-place
+          stops: []
+          vehicle:
+            id: vehicle_demo_suv
+            name: Executive SUV
+            category: suv
+            description: Synthetic catalog option for mock UI.
+            image_url: null
+            passenger_capacity: null
+            carry_on_capacity: null
+            checked_luggage_capacity: null
+            available: true
+          pricing:
+            subtotal: 29400
+            discounts: 0
+            points_discount: 0
+            membership_discount: 0
+            fees: 0
+            taxes: 0
+            tip: 0
+            total: 29400
+            currency: USD
+          coupon_code: null
+          points_to_redeem: 0
+          membership_id: null
+          terms:
+            - Synthetic fixed price; administrator confirmation is still required.
+          created_at: 2026-10-02T03:00:00Z
+          service_hours: null
+          return_leg:
+            pickup:
+              address: Los Angeles International Airport, CA
+              latitude: 33.9416
+              longitude: -118.4085
+              place_id: synthetic-destination-place
+            dropoff:
+              address: 100 Example Avenue, Los Angeles, CA
+              latitude: 34.0522
+              longitude: -118.2437
+              place_id: synthetic-origin-place
+            scheduled_at: 2026-10-11T17:00:00Z
+        meta:
+          correlation_id: corr_demo_01
+    requestManualTrip_accepted_quote_request:
+      summary: Synthetic pricing contract example; not a live offer.
+      value:
+        service_type: round_trip
+        scheduled_at: 2026-10-10T17:00:00Z
+        timezone: America/Los_Angeles
+        pickup:
+          address: 100 Example Avenue, Los Angeles, CA
+          latitude: 34.0522
+          longitude: -118.2437
+          place_id: synthetic-origin-place
+        dropoff:
+          address: Los Angeles International Airport, CA
+          latitude: 33.9416
+          longitude: -118.4085
+          place_id: synthetic-destination-place
+        stops: []
+        vehicle_option_id: vehicle_demo_suv
+        passenger_count: 2
+        carry_on_luggage: 1
+        checked_luggage: 1
+        flight_number: null
+        return_leg:
+          pickup:
+            address: Los Angeles International Airport, CA
+            latitude: 33.9416
+            longitude: -118.4085
+            place_id: synthetic-destination-place
+          dropoff:
+            address: 100 Example Avenue, Los Angeles, CA
+            latitude: 34.0522
+            longitude: -118.2437
+            place_id: synthetic-origin-place
+          scheduled_at: 2026-10-11T17:00:00Z
+        quote_id: quote_demo_round
+    requestManualTrip_accepted_quote:
+      summary: Synthetic pricing contract example; not a live offer.
+      value:
+        data:
+          id: trip_demo_manual_01
+          reference: MOB-1501
+          source: mobile_app
+          customer_id: cus_demo_01
+          client_name: Alex Example
+          client_phone: null
+          client_email: alex@example.test
+          scheduled_at: 2026-10-10T17:00:00Z
+          ended_at: null
+          timezone: America/Los_Angeles
+          service_type: round_trip
+          pickup:
+            address: 100 Example Avenue, Los Angeles, CA
+            latitude: 34.0522
+            longitude: -118.2437
+            place_id: synthetic-origin-place
+          dropoff:
+            address: Los Angeles International Airport, CA
+            latitude: 33.9416
+            longitude: -118.4085
+            place_id: synthetic-destination-place
+          stops: []
+          passenger_count: 2
+          carry_on_luggage: 1
+          checked_luggage: 1
+          flight_number: null
+          notes: null
+          status:
+            code: pending_confirmation
+            label: Pending confirmation
+            updated_at: 2026-10-02T04:00:00Z
+          reservation_state: pending_confirmation
+          payment_status: not_required
+          pricing:
+            subtotal: 29400
+            discounts: 0
+            points_discount: 0
+            membership_discount: 0
+            fees: 0
+            taxes: 0
+            tip: 0
+            total: 29400
+            currency: USD
+          moovs_reservation_id: null
+          assigned_driver: null
+          assigned_vehicle: null
+          can_request_cancellation: false
+          created_at: 2026-10-02T03:00:00Z
+          service_hours: null
+          reservation_method: manual_request
+          quoted_total:
+            amount_minor: 29400
+            currency: USD
+          requested_vehicle:
+            id: vehicle_demo_suv
+            name: Executive SUV
+            category: suv
+            description: Synthetic catalog option for mock UI.
+            image_url: null
+            passenger_capacity: null
+            carry_on_capacity: null
+            checked_luggage_capacity: null
+            available: false
+          quote_id: quote_demo_round
+          return_leg:
+            pickup:
+              address: Los Angeles International Airport, CA
+              latitude: 33.9416
+              longitude: -118.4085
+              place_id: synthetic-destination-place
+            dropoff:
+              address: 100 Example Avenue, Los Angeles, CA
+              latitude: 34.0522
+              longitude: -118.2437
+              place_id: synthetic-origin-place
+            scheduled_at: 2026-10-11T17:00:00Z
+        meta:
+          correlation_id: corr_demo_01
+    quote_unavailable:
+      summary: Synthetic pricing contract example; not a live offer.
+      value:
+        error:
+          code: quote_unavailable
+          message: This pricing request cannot be completed.
+          details: {}
+          retryable: false
+        meta:
+          correlation_id: corr_demo_pricing
+          retry_after_seconds: null
+    quote_already_used:
+      summary: Synthetic pricing contract example; not a live offer.
+      value:
+        error:
+          code: quote_already_used
+          message: This pricing request cannot be completed.
+          details: {}
+          retryable: false
+        meta:
+          correlation_id: corr_demo_pricing
+          retry_after_seconds: null
+    pricing_unavailable:
+      summary: Synthetic pricing contract example; not a live offer.
+      value:
+        error:
+          code: pricing_unavailable
+          message: This pricing request cannot be completed.
+          details: {}
+          retryable: true
+        meta:
+          correlation_id: corr_demo_pricing
+          retry_after_seconds: 30
   responses:
     Error400:
       description: malformed_request

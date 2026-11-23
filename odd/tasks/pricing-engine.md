@@ -51,7 +51,7 @@ this does not duplicate Dispatch trips or implement two driver assignments.
 - [x] P03 Verified Google Places/Routes adapter. Delegated direct: named external
   uncertainty on real API fields, errors and retention terms, then bounded writer.
   Reuse existing integration/config, no secrets/provider traffic; mocked tests.
-- [ ] P04 Compatible mobile pricing contract, fixtures and generated declarations.
+- [x] P04 Compatible mobile pricing contract, fixtures and generated declarations.
   Delegated direct: OpenAPI/docs/fixtures/types. Existing /quotes and money retained;
   additive round-trip/return schedule and quote acceptance on manual request.
 - [ ] P05 Owned persistent quotes and mobile API. Delegated direct: service/DTO/
@@ -106,3 +106,20 @@ ambiguous configuration, inactive/wrong-category rules, missing ZIP and overflow
 Source 576 additions; cohesive algorithm and adversarial tests kept together above
 the advisory estimate, without minification. Rollback only engine/value/error/test
 paths. Service/category activation is the caller's responsibility. P05 follows.
+
+### P04 observed boundary
+
+P02 commit e7a0304a0d8ab40043adcfa4130fc3169831ca76 (592 authored lines including
+evidence). Delegated contract writer retains /quotes, data/meta envelopes, USD
+integer cents, airport and opaque vehicle IDs. Version 1.2 adds return_leg,
+round_trip, owned quote acceptance in manual requests and two authenticated
+catalogues. Existing manual requests remain valid. Explicit change log names
+affected screens and the full mobile-agent prompt, including the existing mobile
+contract drift and manual-flow priority trap. HTTP/DB N/A for contract-only slice.
+Node 22 contract checks PASS: 50 operations/96 schemas/177 fixtures, 37 negative
+cases, reproducible 3,760-line declarations and strict TypeScript consumer checks.
+YAML sequence indentation cleanup preserved parsed semantic identity and reduced
+diff noise. Cohesive contract/fixtures/validators/types/docs exceed the advisory
+estimate; no broken schema-only intermediate commit or code compression. Actual
+endpoint conformance follows P05/P06. Rollback this 1.2 extension only, retaining
+1.1 runtime behavior; no mobile application edits or remote publication.

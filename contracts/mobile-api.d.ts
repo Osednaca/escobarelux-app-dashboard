@@ -304,6 +304,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/service-types": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * listServiceTypes
+         * @description Active configured pricing catalog. Empty means no published configuration; never use invented production values. Requires customer authentication.
+         */
+        get: operations["listServiceTypes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/vehicle-categories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * listPricingVehicleCategories
+         * @description Active configured pricing catalog. Empty means no published configuration; never use invented production values. Requires customer authentication.
+         */
+        get: operations["listPricingVehicleCategories"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/quotes": {
         parameters: {
             query?: never;
@@ -315,7 +355,7 @@ export interface paths {
         put?: never;
         /**
          * createQuote
-         * @description Server validates trip details and customer-specific benefits and returns immutable pricing. Quotes are account-scoped. Moovs quote capabilities remain unverified; unavailable quoting returns 503 rather than fabricated pricing.
+         * @description Returns an owned immutable quote from configured server pricing and Google-verified road geography. A quote is not a reservation; consume it through POST /trips/requests for administrator confirmation. No Moovs or payment dependency. Missing configuration/provider capability returns a controlled error.
          */
         post: operations["createQuote"];
         delete?: never;
@@ -414,8 +454,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Request a trip for administrator quotation
-         * @description Persists one owned canonical Trip in pending_quote without payment, allocation, automatic pricing or provider reservation. Requires manual_reservation_requests capability. Same account-scoped Idempotency-Key and payload replays original 201 response; different payload returns 409. Request success is not confirmation.
+         * Request a canonical trip pending administrator confirmation
+         * @description Without quote_id preserves the original unpriced pending_quote request. With quote_id consumes an owned unexpired unused quote into one pending_confirmation canonical Trip, preserving its price. All supplied booking fields must equal the quote intent. Requires Idempotency-Key; retry same key/body after an unknown result. No charge, allocation or confirmation occurs.
          */
         post: operations["requestManualTrip"];
         delete?: never;
@@ -994,6 +1034,44 @@ export interface components {
             masked_destination: string | null;
             nonce: string | null;
         };
+        /** @description A separately routed return leg. Its distance and price are never inferred by doubling outbound. */
+        ReturnLeg: {
+            pickup: components["schemas"]["Location"];
+            dropoff: components["schemas"]["Location"];
+            /**
+             * Format: date-time
+             * @description RFC3339 UTC timestamp; return pickup must follow outbound pickup.
+             */
+            scheduled_at: string;
+        };
+        /** @description Active configurable services, ordered by sort_order then slug. id equals public slug; airport keeps its published spelling. */
+        ServiceType: {
+            id: string;
+            /** @enum {string} */
+            slug: "point_to_point" | "airport" | "hourly" | "round_trip";
+            name: string;
+            description: string | null;
+            sort_order: number;
+        };
+        /** @description Existing category code, never a vehicle ID. available means category pricing configuration is usable, not driver or vehicle allocation. No internal rates. */
+        PricingVehicleCategory: {
+            id: string;
+            name: string;
+            available: boolean;
+            minimum_hours: number | null;
+        };
+        ServiceTypeListResponse: {
+            data: components["schemas"]["ServiceType"][];
+            meta: {
+                correlation_id: string;
+            };
+        };
+        PricingVehicleCategoryListResponse: {
+            data: components["schemas"]["PricingVehicleCategory"][];
+            meta: {
+                correlation_id: string;
+            };
+        };
         /** @description Server-authoritative immutable quote amounts. total = subtotal - discounts - points_discount - membership_discount + fees + taxes + tip. discounts excludes the separately reported points and membership discounts. Total cannot be negative. All fixture prices are synthetic. */
         PricingBreakdown: {
             /** @description Integer currency minor units; USD cents. No binary floating-point money. */
@@ -1115,7 +1193,11 @@ export interface components {
             created_at: string;
             /** @description Confirmed hourly service duration in whole hours; null for other services or unknown historical trip duration. */
             service_hours: number | null;
+            /** @description Accepted pricing quote ID; null/absent for legacy manually priced trips. */
+            quote_id?: string | null;
+            return_leg?: components["schemas"]["ReturnLeg"] | null;
         };
+        /** @description Immutable owned USD quote; pricing contains public commercial amounts only. Internal per-mile rates, ZIP rules, leg calculations and snapshots are never exposed. Optional return_leg exists for round trips; older responses may omit it. */
         Quote: {
             /** @description Opaque identifier. Never parse or coerce to a JavaScript number. */
             id: string;
@@ -1151,6 +1233,7 @@ export interface components {
             created_at: string;
             /** @description Confirmed hourly service duration in whole hours; null for other services or unknown historical trip duration. */
             service_hours: number | null;
+            return_leg?: components["schemas"]["ReturnLeg"] | null;
         } & unknown;
         LoyaltyBalance: {
             available_points: number;
@@ -1508,7 +1591,7 @@ export interface components {
         };
         Configuration: {
             /** @enum {string} */
-            contract_version: "1.0.0" | "1.1.0";
+            contract_version: "1.0.0" | "1.1.0" | "1.2.0";
             /** @constant */
             timezone: "America/Los_Angeles";
             supported_languages: ("en" | "es")[];
@@ -1523,6 +1606,7 @@ export interface components {
                 phone_auth: boolean;
                 google_sign_in: boolean;
                 apple_sign_in: boolean;
+                /** @description Authoritative owned quotes are ready. Does not enable automatic reservations or payments. */
                 quotes: boolean;
                 reservations: boolean;
                 payments: boolean;
@@ -1638,10 +1722,10 @@ export interface components {
             challenge_id: string;
             code: string;
         };
-        /** @description Creates an unpriced canonical Trip pending administrator quotation and confirmation. Vehicle selection is a preference, not guaranteed availability or allocation. No payment or benefits redemption occurs. */
+        /** @description Without quote_id preserves the original unpriced pending_quote request. With quote_id consumes an owned unexpired unused quote into one pending_confirmation canonical Trip, preserving its price. All supplied booking fields must equal the quote intent. Requires Idempotency-Key; retry same key/body after an unknown result. No charge, allocation or confirmation occurs. */
         ManualTripRequest: {
             /** @enum {string} */
-            service_type: "point_to_point" | "hourly" | "airport";
+            service_type: "point_to_point" | "hourly" | "airport" | "round_trip";
             /**
              * Format: date-time
              * @description RFC3339 UTC timestamp with Z suffix.
@@ -1660,15 +1744,19 @@ export interface components {
             service_hours?: number;
             flight_number?: string | null;
             notes?: string | null;
-        } & unknown;
-        /** @description Explicit administrator quote in currency minor units, never an invented pricing breakdown. */
+            /** @description Opaque identifier. Never parse or coerce to a JavaScript number. */
+            quote_id?: string;
+            return_leg?: components["schemas"]["ReturnLeg"];
+        } & (unknown & unknown);
+        /** @description Accepted engine quote or explicit administrator quotation in currency minor units. Always backend authoritative; no internal rules. */
         ManualQuotedTotal: {
             amount_minor: number;
             currency: string;
         };
+        /** @description Owned quote for one published vehicle option. Google verifies geography server-side. Empty stops are supported; unsupported stops, coupon/points/entitlement requests fail 422, never silently ignored. Whole-hour duration remains 1–24 and must satisfy category minimum. No client prices or distances accepted. */
         QuoteRequest: {
             /** @enum {string} */
-            service_type: "point_to_point" | "hourly" | "airport";
+            service_type: "point_to_point" | "hourly" | "airport" | "round_trip";
             /**
              * Format: date-time
              * @description RFC3339 UTC timestamp with Z suffix.
@@ -1692,7 +1780,8 @@ export interface components {
             membership_id?: string;
             /** @description Opaque identifier. Never parse or coerce to a JavaScript number. */
             package_id?: string;
-        } & unknown;
+            return_leg?: components["schemas"]["ReturnLeg"];
+        } & (unknown & unknown);
         CouponValidateRequest: {
             code: string;
             /** @description Opaque identifier. Never parse or coerce to a JavaScript number. */
@@ -2527,6 +2616,54 @@ export interface operations {
             503: components["responses"]["Error503"];
         };
     };
+    listServiceTypes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Active configured entries. */
+            200: {
+                headers: {
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ServiceTypeListResponse"];
+                };
+            };
+            401: components["responses"]["Error401"];
+            429: components["responses"]["Error429"];
+            503: components["responses"]["Error503"];
+        };
+    };
+    listPricingVehicleCategories: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Active configured entries. */
+            200: {
+                headers: {
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PricingVehicleCategoryListResponse"];
+                };
+            };
+            401: components["responses"]["Error401"];
+            429: components["responses"]["Error429"];
+            503: components["responses"]["Error503"];
+        };
+    };
     createQuote: {
         parameters: {
             query?: never;
@@ -2711,7 +2848,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Canonical request created pending administrator quotation; not confirmed. */
+            /** @description One canonical Trip: pending_quote for legacy requests or pending_confirmation with accepted quote. Never automatic confirmation. */
             201: {
                 headers: {
                     /** @description Request correlation identifier. */
@@ -2736,6 +2873,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiError"];
                 };
             };
+            410: components["responses"]["Error410"];
             422: components["responses"]["Error422"];
             429: components["responses"]["Error429"];
             503: components["responses"]["Error503"];

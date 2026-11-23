@@ -32,6 +32,11 @@ if (result.errors.length) {
 console.log(`Contract validation PASS: ${JSON.stringify(result.stats)}`);
 
 const mutations = [
+  ['round trip missing return leg', /return_leg|return pickup/, (_, f) => { delete f.fixtures.find(item => item.operation_id === 'createQuote' && item.direction === 'request' && item.variant === 'round_trip').value.return_leg; }],
+  ['return pickup before outbound', /return pickup after outbound/, (_, f) => { f.fixtures.find(item => item.operation_id === 'createQuote' && item.direction === 'request' && item.variant === 'round_trip').value.return_leg.scheduled_at = '2026-10-09T17:00:00Z'; }],
+  ['round trip without accepted quote', /quote_id/, (_, f) => { delete f.fixtures.find(item => item.operation_id === 'requestManualTrip' && item.direction === 'request' && item.variant === 'accepted_pricing_quote').value.quote_id; }],
+  ['accepted quote price mismatch', /matching immutable public pricing/, (_, f) => { f.fixtures.find(item => item.operation_id === 'requestManualTrip' && item.direction === 'response' && item.variant === 'accepted_pricing_quote').value.data.quoted_total.amount_minor++; }],
+  ['internal rate exposed in quote', /additional properties/, (_, f) => { f.fixtures.find(item => item.operation_id === 'createQuote' && item.direction === 'response' && item.variant === 'round_trip').value.data.price_per_mile = 700; }],
   ['manual request missing idempotency', /Idempotency-Key missing/, (d) => { d.paths['/trips/requests'].post.parameters = []; }],
   ['manual request forged price', /additional properties/, (_, f) => { f.fixtures.find(item => item.operation_id === 'requestManualTrip' && item.direction === 'request').value.total = 1; }],
   ['manual confirmation without quote', /requires administrator quotation/, (_, f) => { f.fixtures.find(item => item.variant === 'manual_confirmed').value.data.quoted_total = null; }],

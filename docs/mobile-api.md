@@ -1,10 +1,40 @@
-# ESCOBARE LUX mobile API contract v1.1.0
+# ESCOBARE LUX mobile API contract v1.2.0
 
-The React Native team can build against this contract now. The separately deployed Laravel customer API and customer administration dashboard will share a Core package with Dispatch and use the existing Core MySQL database. **Every endpoint in this release is planned, and every example is synthetic.** No backend endpoint, provider capability, production fare, capacity or membership product is claimed to exist yet.
+The separate Laravel customer API and administration dashboard share the existing Core database with Dispatch. OpenAPI publishes the stable wire contract; its historical `planned` annotations and synthetic examples do not establish deployed readiness. See [runtime readiness](mobile-api-runtime.md), real configuration flags and [pricing configuration](PRICING_ENGINE.md) before enabling a feature. Never use fixture fares in production.
+
+## Own pricing and administrator review (1.2)
+
+This is the current pricing flow; the provider/payment saga later in this guide remains a future, disabled workflow. Moovs is not a dependency of the own pricing engine. The mobile implementation prompt is [mobile-pricing-handoff.md](mobile-pricing-handoff.md).
+
+Authenticated catalogs use ordinary `data/meta` envelopes:
+
+- `GET /service-types`, operation `listServiceTypes`, returns active configured `{id, slug, name, description, sort_order}` entries. Public slugs remain `point_to_point`, `airport`, `hourly`, with additive `round_trip`. Do not rename the established `airport` value.
+- `GET /vehicle-categories`, operation `listPricingVehicleCategories`, returns `{id, name, available, minimum_hours}`. IDs are existing category codes, not numeric vehicle keys. `available` describes usable pricing configuration, never allocated vehicles/drivers. Internal rates are not public. Empty catalogs mean not configured.
+
+`POST /quotes` still accepts the published `QuoteRequest`, returns HTTP 201 `QuoteResponse`, and requires a linked authenticated customer. `vehicle_option_id` is required and stays opaque. There are no guest quotes and no second quote endpoint. Google verifies road geography server-side; do not submit client-computed distances, ZIPs or prices. Unknown paired coordinates remain null; preserve selected Place IDs. Customer-submitted address/Place ID intent is retained for replay, while provider-derived coordinates, formatted enrichment, ZIPs, route distance and duration are transient rather than permanent Google-content snapshots. The public Quote never promised route metrics.
+
+For round trip, keep all outbound fields and add `return_leg: {pickup, dropoff, scheduled_at}`. Each location retains the existing Location fields and the return pickup must be after outbound pickup, using UTC Z instants and America/Los_Angeles display semantics. Each leg is routed and priced separately. Quote and Trip read DTOs add optional nullable `return_leg`; older records and older fixtures may omit it. Whole-hour `service_hours` remains 1–24, additionally satisfying the configured category minimum. No zone or mileage pricing applies to hourly service.
+
+Prices remain integer USD cents in `quote.pricing.total`; the new mobile review displays the final total only. Public commercial breakdown fields remain for compatibility; no per-mile/hour rates, zone/tier identifiers, ZIP rules, margins or rule snapshots are returned. This phase supports no new discounts, points or entitlement redemption, nonempty stops, taxes or automatic airport fees. Unsupported requests fail validation instead of silently changing their meaning. Catalog/Maps/configuration failure never produces an invented zero fare. `GET /quotes/{quote_id}` is owned; foreign/missing IDs return 404, and expired representations cannot be consumed.
+
+To accept, call existing `POST /trips/requests` with `quote_id` and the unchanged booking fields from the original quote request, plus the existing Idempotency-Key. The server verifies owner, expiry, one-time consumption and exact service/schedules/route/vehicle/passenger/luggage/stops/flight intent. Notes remain non-price instructions. HTTP 201 is one canonical Trip in `pending_confirmation`, with `reservation_method=manual_request`, accepted `quote_id`, fixed `pricing` and matching `quoted_total`; no driver allocation, charge or automatic confirmation occurred. The accepted price remains fixed after tariff changes and quote expiry. An administrator explicitly confirms later and cannot silently reprice an accepted engine quote.
+
+Omitting `quote_id` preserves the original manual path below: `pending_quote`, null pricing/quoted_total until an administrator quotes. Round-trip manual requests require an engine quote. Automatic `POST /trips` retains its 202 operation contract and stays unavailable, as do Stripe preparations/payments. `capabilities.quotes=true` alone must never enable them.
+
+| Result | Mobile action |
+| --- | --- |
+| 410 `quote_expired` | Request and visibly accept a new quote. |
+| 409 `quote_already_used` | Recover the original idempotent intent; do not create a second request. |
+| 409 `quote_unavailable` | Refresh current configuration/selection; do not reuse the quote. |
+| 404 `not_found` | Treat unknown and foreign IDs identically. |
+| 422 `validation_failed` | Show field errors, including minimum hours and changed intent. |
+| 503 `pricing_unavailable` / `integration_unavailable` | Show unavailable/retry support; no speculative fare or booking. |
+
+Keep the same acceptance key/body through lost-response retries. Changing the quote means a new visibly accepted intent, not a silent retry. Mobile must invalidate stale/out-of-order quotes on input or account changes. Its current VehicleSelection prioritizes the manual capability before quotes; update that branch so pricing can actually be requested while retaining the old unpriced fallback. Configuration readers must support 1.2.0 alongside 1.0.0/1.1.0; strict older clients need an updated APK before a 1.2.0 configuration rollout. Consult the changelog and resynchronize metadata/provenance as well as declarations.
 
 ## Start here
 
-1. Use [`../openapi.yaml`](../openapi.yaml) as the machine-readable source of truth: OpenAPI 3.1.0, contract version `1.1.0`, relative API base `/api/v1`.
+1. Use [`../openapi.yaml`](../openapi.yaml) as the machine-readable source of truth: OpenAPI 3.1.0, contract version `1.2.0`, relative API base `/api/v1`.
 2. Load [`fixtures/mobile-api.json`](fixtures/mobile-api.json) into your mock transport. Select fixtures by `operation_id`, `direction` and `variant`.
 3. Build loading, empty, error and pending flows before treating a reservation or purchase as confirmed. `getReservationOperation` has `processing`, `recovery_pending`, `confirmed`, `failed` and future-status fixtures.
 4. Use the operation/screen map below to implement screens independently. The `x-delivery-status` and `x-mobile-screens` annotations repeat this map in OpenAPI.
@@ -16,11 +46,11 @@ Freeze the mock clock at manifest `fixture_clock` (`2026-10-02T03:00:00Z`) when 
 
 Never send fixture `client_secret` or any synthetic token to the real Stripe, Google, Apple or Firebase SDK. Mock payment SDK authorization and subsequent readiness polling together. `mock_enabled` configuration exists only inside the mock transport; production capability flags come from the real API and verified provider setup.
 
-## Manual requests pending administrator quotation (1.1)
+## Legacy unpriced manual requests (1.1, preserved)
 
 `POST /trips/requests` / `requestManualTrip` accepts `ManualTripRequest` only when `capabilities.manual_reservation_requests` is true. It requires authentication and Idempotency-Key. Body fields reuse the trip-detail subset of QuoteRequest: service_type, scheduled_at (UTC Z), timezone, pickup, dropoff, vehicle_option_id, passenger_count, carry_on_luggage, checked_luggage; optional stops, flight_number, notes (nullable, maximum 2000), and service_hours (required for hourly; forbidden for other services). Coupon, points, package, membership, customer, driver, source and payment identifiers are not accepted.
 
-HTTP 201 is a persisted canonical Trip request, never a confirmation. Initial reservation_state and status.code are pending_quote, pricing/quoted_total/assigned_driver/assigned_vehicle are null, payment_status is not_required, and reservation_method is manual_request. requested_vehicle is the catalog preference snapshot with existing nullable metadata; its available flag does not become a dispatch guarantee. This Trip is visible through normal owned list/detail operations and to administrators.
+Without quote_id, HTTP 201 is a persisted canonical Trip request, never a confirmation. Initial reservation_state and status.code are pending_quote, pricing/quoted_total/assigned_driver/assigned_vehicle are null, payment_status is not_required, and reservation_method is manual_request. requested_vehicle is the catalog preference snapshot with existing nullable metadata; its available flag does not become a dispatch guarantee. This Trip is visible through normal owned list/detail operations and to administrators.
 
 An administrator supplies a positive quoted_total {amount_minor,currency}, moving to pending_confirmation, and explicitly confirms afterward. These transitions remain backend-authoritative. The quoted total is a direct operator amount; pricing remains null until a real breakdown exists. Do not invent taxes, fees, discounts or a zero fare. Manual confirmation does not assert Moovs or Stripe success. Automatic POST /trips retains its existing quote/payment/provider saga and capability flags.
 
@@ -195,6 +225,8 @@ Every operation below is **planned**. Each has a `default` request and success f
 | `GET /configuration` | `getConfiguration` | AppBootstrap, Support | `default` / 200 |
 | `GET /places/autocomplete` | `autocompletePlaces` | Booking | `default` / 200 |
 | `GET /vehicles` | `listVehicleOptions` | VehicleSelection | `default` / 200 |
+| `GET /service-types` | `listServiceTypes` | Booking | `default`, `empty` / 200 |
+| `GET /vehicle-categories` | `listPricingVehicleCategories` | VehicleSelection | `default`, `empty` / 200 |
 | `POST /quotes` | `createQuote` | Booking, QuoteReview | `default` / 201 |
 | `GET /quotes/{quote_id}` | `getQuote` | QuoteReview | `default` / 200 |
 | `POST /coupons/validate` | `validateCoupon` | QuoteReview | `default` / 200 |

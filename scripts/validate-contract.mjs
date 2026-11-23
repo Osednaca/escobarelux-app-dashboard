@@ -91,13 +91,18 @@ export function validateContract(doc, manifest) {
           requireThat(['paid', 'not_required', 'refunded', 'partially_refunded'].includes(node.payment_status), `${location}: confirmed mobile reservation cannot have pending/failed payment.`);
         }
         if (['pending_quote', 'pending_confirmation'].includes(node.reservation_state)) {
-          requireThat(node.reservation_method === 'manual_request' && node.status?.code === node.reservation_state && node.pricing === null && node.payment_status === 'not_required' && node.assigned_driver === null && node.assigned_vehicle === null, `${location}: manual pending request cannot claim confirmation, payment, allocation or calculated pricing.`);
+          const acceptedQuote = typeof node.quote_id === 'string' && node.quote_id.length > 0;
+          requireThat(node.reservation_method === 'manual_request' && node.status?.code === node.reservation_state && node.payment_status === 'not_required' && node.assigned_driver === null && node.assigned_vehicle === null, `${location}: manual pending request cannot claim confirmation, payment or allocation.`);
+          requireThat(acceptedQuote ? node.reservation_state === 'pending_confirmation' && node.pricing?.total === node.quoted_total?.amount_minor && node.pricing?.total > 0 : node.pricing === null, `${location}: accepted quote requires matching immutable public pricing; unquoted requests cannot claim calculated pricing.`);
           requireThat(node.reservation_state !== 'pending_quote' || node.quoted_total === null, `${location}: pending quote must remain unpriced.`);
           requireThat(node.reservation_state !== 'pending_confirmation' || node.quoted_total?.amount_minor > 0, `${location}: pending confirmation requires administrator quotation.`);
         }
         if (['processing', 'recovery_pending', 'failed'].includes(node.reservation_state)) {
           requireThat(!['in_progress', 'completed'].includes(node.status?.code), `${location}: unresolved/failed reservation cannot be operationally completed.`);
         }
+      }
+      if (node.service_type === 'round_trip') {
+        requireThat(node.return_leg != null && Date.parse(node.return_leg.scheduled_at) > Date.parse(node.scheduled_at), `${location}: round trip requires a return pickup after outbound pickup.`);
       }
       if (Object.hasOwn(node, 'trip') && Object.hasOwn(node, 'failure') && Object.hasOwn(node, 'retry_after_seconds')) {
         if (node.status === 'confirmed') {

@@ -19,3 +19,19 @@ type RegistrationResult = operations['registerAccount']['responses'][201]['conte
 type TripDetails = operations['getTrip']['responses'][200]['content']['application/json'];
 void [tripLink, homeLink, missingResource, unexpectedResource, unsafeNavigation, opaqueTripId, numericTripId];
 export type { CreateTripBody, RegistrationResult, TripDetails };
+
+// Pricing catalog IDs keep existing category codes and opaque vehicle IDs separate.
+type ServiceCatalog = operations['listServiceTypes']['responses'][200]['content']['application/json'];
+type CategoryCatalog = operations['listPricingVehicleCategories']['responses'][200]['content']['application/json'];
+const category: components['schemas']['PricingVehicleCategory'] = {
+  id: 'suv', name: 'SUV', available: true, minimum_hours: 3,
+};
+// @ts-expect-error Categories and vehicle IDs are never coerced to database integers.
+const numericCategory: components['schemas']['PricingVehicleCategory']['id'] = 2;
+const returnLeg: components['schemas']['ReturnLeg'] = {
+  pickup: { address: 'Synthetic pickup', latitude: null, longitude: null, place_id: 'synthetic-place' },
+  dropoff: { address: 'Synthetic destination', latitude: null, longitude: null, place_id: null },
+  scheduled_at: '2026-12-02T17:00:00Z',
+};
+void [category, numericCategory, returnLeg];
+export type { ServiceCatalog, CategoryCatalog };

@@ -2,6 +2,22 @@
 
 This log controls the published mobile contract. OpenAPI is the machine-readable source; the mobile guide explains domain behavior. Keep the guide, schema, fixture manifest and generated types synchronized.
 
+## 1.2.0 — 2026-11-23
+
+Adds own backend pricing without Moovs, preserving `POST /quotes` (201), `GET /quotes/{quote_id}`, `data/meta`, opaque vehicle IDs and integer USD cents. New authenticated `GET /service-types` / `listServiceTypes` and `GET /vehicle-categories` / `listPricingVehicleCategories` return active configuration metadata without internal rates. Hourly duration retains 1–24 whole hours and adds category minimum validation. The established public `airport` spelling is preserved.
+
+Expands closed request service enums with `round_trip`: existing outbound fields plus required `return_leg {pickup, dropoff, scheduled_at}`. Return pickup follows outbound pickup and each leg is independently routed/priced. Optional nullable Quote/Trip `return_leg` preserves older read representations. This is opt-in request expansion, not a rename of previous values; strict clients must regenerate their schemas before sending it.
+
+Adds optional `quote_id` on existing `ManualTripRequest` and optional nullable `Trip.quote_id`. Quote acceptance uses the original booking intent and Idempotency-Key; 201 returns one pending_confirmation canonical Trip with fixed public pricing and matching quoted_total. It remains `manual_request`, awaiting explicit administrator confirmation, without charge or allocation. Round trips require a quote. Unquoted legacy requests still return pending_quote with null pricing. Accepted quotes cannot be reused or silently repriced after configuration changes; expiry is checked on consumption, not used to invalidate an already accepted Trip.
+
+New errors: `quote_already_used` (409), `quote_unavailable` (409), `pricing_unavailable` (503), and existing `quote_expired` (410), validation/ownership/idempotency errors. Quote readiness never enables automatic POST /trips or payments. Historical provider/payment saga examples remain disabled design fixtures; this release does not weaken their safety invariants.
+
+Affected screens: Booking, VehicleSelection, BookingReview/QuoteReview, BookingConfirmation, TripDetails, UpcomingTrips and Home. AddressField/bookingModel must retain selected Place IDs, invalidate stale quotes and use the final USD total only. VehicleSelection's existing manual-first branch must opt into quotes when ready. Preserve old unpriced manual fallback and idempotent recovery. See [the complete mobile prompt](mobile-pricing-handoff.md).
+
+Compatibility/rollout: old required fields, existing service spellings and response units remain. Configuration schema now accepts 1.2.0; older APKs with strict 1.0.0/1.1.0 allowlists must be updated before returning 1.2.0 to them. Update declarations, metadata, fixtures and SHA provenance together. Existing mobile copies already differ from current backend despite their shared 1.1.0 label; verify actual content hashes. Examples remain synthetic. Google-derived route/ZIP/address enrichment is transient, not a persistent pricing snapshot; only commercial rule/money snapshots and customer intent are retained.
+
+Verification: contract lint/schema/examples/negative mutations, reproducible declarations and strict TypeScript consumer checks accompany this work unit. Actual runtime, MySQL/Maps credentials, configuration and mobile tests are separate rollout evidence, not inferred from OpenAPI annotations. Rollback removes the additive pricing contract and dependent callers together, preserving canonical data and prior manual requests.
+
 ## Unreleased 1.1.x additive operations
 
 Adds `POST /assistant/messages` (`sendAssistantMessage`, tag Assistant) with `AssistantMessageRequest` `{message, conversation_id, locale}` and `AssistantMessageResponse` `{data: {reply, conversation_id}}`, plus optional `Configuration.capabilities.ai_assistant`. Errors: 401, 422 `validation_failed`, 429 `rate_limited`, 503 `integration_unavailable`. Affected screens: Assistant and Home. `GET /places/autocomplete` (`autocompletePlaces`) was likewise an additive operation in this line.

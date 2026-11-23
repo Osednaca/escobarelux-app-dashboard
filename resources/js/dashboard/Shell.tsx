@@ -46,7 +46,9 @@ export default function Shell({
     navRef.current?.querySelector<HTMLElement>("button, a")?.focus();
     return () => menuRef.current?.focus();
   }, [mobile, mobileOpen]);
-  const [expanded, setExpanded] = useState<string[]>(["Fidelidad", "Campañas"]);
+  const [expanded, setExpanded] = useState<string[]>([
+    "Fidelidad", "Campañas", ...(section.startsWith("pricing/") ? ["Pricing"] : []),
+  ]);
   const toggle = (label: string) =>
     setExpanded((current) =>
       current.includes(label)
@@ -117,8 +119,8 @@ export default function Shell({
           <span className="workspace-line" />
         </div>
         <nav>
-          {navigation.map((item, index) => (
-            <div key={item.label} className={index === 9 ? "nav-divider" : ""}>
+          {navigation.filter((item) => mode === "live" || !item.liveOnly).map((item) => (
+            <div key={item.label} className={item.section === "reports" ? "nav-divider" : ""}>
               {item.children ? (
                 <>
                   <button

@@ -190,3 +190,20 @@ alone do not bind the customer-provided text Dispatch uses operationally. P05 st
 open for P05b: resolve the selected place to canonical text, require matching text
 when quoting, and adapt the simulator/mobile handoff. This is original validation
 scope, not a new business rule. No native RDD or debate loop was started.
+
+### P08a catalogue interface
+
+P05 foundation commit 626545530d3980fffa420484d2f542f24ba09fbe (879 authored lines).
+Delegated frontend writer provides five native administrative tariff forms, USD
+string-to-cent serialization, ZIP paste/filtering, deactivation, errors, disabled
+uninstalled state and live-only Pricing navigation in the existing design. This
+slice deliberately excludes the simulator import; its route shows honest pending
+copy until P08b. PHP routes connect in P07. No preview/sample data enters this UI.
+Exact indexed frontend tree 73582c8b99fe1aee84368112727d8ba866acbe0f PASS strict
+TypeScript/Vite, 2,476 modules/2.50s; snapshot excludes .env and untracked simulator
+files and does not replace running assets. Seven source paths: 1,357 authored lines.
+One honest catalogue/simulator slicing pass keeps readable forms/accessibility;
+both slices exceed the advisory estimate without minification. Future PRs require
+review-slice/exception decisions under the retained chain policy; none created here.
+Rollback only new catalogue page/components/shared nav/style delta. Browser and
+simulator checks remain pending; no live configuration writes by this unit.

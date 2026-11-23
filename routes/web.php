@@ -2,12 +2,14 @@
 
 use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\AdminManualTripController;
+use App\Http\Controllers\AdminPricingController;
 use App\Http\Controllers\AdminPushCampaignController;
 use App\Http\Controllers\AdminSessionController;
 use App\Http\Controllers\DashboardPreviewController;
 use App\Http\Middleware\HandleAdminInertiaRequests;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\RequireDashboardPreview;
+use App\Http\Requests\AdminPricingRequest;
 use Illuminate\Support\Facades\Route;
 
 // Synthetic local preview: no authentication, persistent session or business API.
@@ -34,6 +36,16 @@ Route::middleware(HandleAdminInertiaRequests::class)->group(function () {
         Route::post('/admin/campaigns/push', [AdminPushCampaignController::class, 'send'])->name('dashboard.push.send');
         Route::post('/admin/campaigns/push/audience', [AdminPushCampaignController::class, 'preview'])->name('dashboard.push.audience');
         Route::get('/admin/campaigns/push/customers', [AdminPushCampaignController::class, 'customers'])->name('dashboard.push.customers');
+        Route::get('/admin/pricing/places/resolve', [AdminPricingController::class, 'resolvePlace'])->name('dashboard.pricing.places.resolve');
+        Route::get('/admin/pricing/places', [AdminPricingController::class, 'places'])->name('dashboard.pricing.places');
+        Route::post('/admin/pricing/simulator', [AdminPricingController::class, 'simulate'])->name('dashboard.pricing.simulator');
+        Route::get('/admin/pricing/{resource?}', [AdminPricingController::class, 'index'])->name('dashboard.pricing');
+        Route::post('/admin/pricing/{resource}', [AdminPricingController::class, 'store'])
+            ->whereIn('resource', array_keys(AdminPricingRequest::RESOURCES))->name('dashboard.pricing.store');
+        Route::put('/admin/pricing/{resource}/{id}', [AdminPricingController::class, 'update'])
+            ->whereIn('resource', array_keys(AdminPricingRequest::RESOURCES))->whereNumber('id')->name('dashboard.pricing.update');
+        Route::delete('/admin/pricing/{resource}/{id}', [AdminPricingController::class, 'destroy'])
+            ->whereIn('resource', array_keys(AdminPricingRequest::RESOURCES))->whereNumber('id')->name('dashboard.pricing.destroy');
         Route::get('/admin/{section?}', AdminDashboardController::class)->name('dashboard.home');
     });
 });

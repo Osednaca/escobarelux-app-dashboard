@@ -64,7 +64,7 @@ this does not duplicate Dispatch trips or implement two driver assignments.
 - [ ] P06 Consume quote atomically into the existing canonical Trip. Delegated
   direct: shared domain/HTTP/tests. Pending confirmation, immutable accepted price,
   one-time consumption, retry safety and request consistency. Keep manual flow.
-- [ ] P07 Administrative pricing CRUD and simulator backend. Delegated direct:
+- [x] P07 Administrative pricing CRUD and simulator backend. Delegated direct:
   protected controllers/FormRequests/services/tests, existing exact-admin session,
   audit and transactional validation. No prices hardcoded or provider calls in locks.
 - [ ] P08 Native admin Pricing screens. Delegated direct: multiple React pages/
@@ -250,3 +250,20 @@ auth/resolve/rate/provider failures and coordinate-erasure proofs passed. A broa
 old test still treats quote_id as unknown; its intentional P06 update remains with
 that unit, not a hidden application regression. Rollback resolver/binding delta
 only, disabling new quote rollout rather than reopening an unverified address path.
+
+### P07 observed administration HTTP boundary
+
+Trusted-address implementation e428794e961c1992a931b0e2e12ad03063dd0686 (269 authored
+lines). Existing exact-admin session/CSRF gates protect all six Pricing sections,
+JSON create/update/deactivate, autocomplete, canonical resolve and same-engine
+simulator. Missing schema renders unavailable and disables forms. No simulator
+quote/Trip/payment is persisted; transient calculation detail stays administrator-only.
+Current role is rechecked and every mutation goes through revision/audit validation.
+Initial focused admin/Core/session/manual tests PASS 24/462, 10.033s/52MB; final
+resolver/binding/admin/Core selection PASS 31/573 above. Scoped PHP lint/Pint,
+whitespace and guide readback passed. Fixture-ID/version-header/method-expectation
+diagnostics were corrected in tests, preserving security assertions. CorePackage
+route inventory explicitly adds the new routes, without weakening lazy boot checks.
+Rollback new pricing routes/controller/request/tests/guide and related route-list
+delta; existing admin/manual/Dispatch functionality stays separate. P09 browser
+and final assembled checks remain pending; no live provider or schema execution.

@@ -1,0 +1,80 @@
+# Pricing engine — 2026-11-23
+
+## Authorized outcome and architecture
+
+Implement the attached pricing analysis in the existing customer Laravel API and
+separate admin dashboard, sharing Core. The user selected preservation of an
+accepted quote's price with the canonical Trip pending administrator confirmation.
+Do not automatically confirm, charge, assign drivers, or add Moovs operations.
+Deliver a precise prompt for the mobile agent; do not edit the mobile application.
+
+Exploration: current branch point ad17ac0 (calendar/push/assistant delivered), real
+Sanctum/customer identity, existing manual Trip requests and admin confirmation.
+POST /quotes is currently unavailable. Existing catalogue groups opaque vehicle
+option IDs by category string; no separate category model. Existing Google Places
+autocomplete has no road routing/details service. Existing contract uses airport,
+integer-cent money and data/meta envelopes. Preserve those public conventions.
+Round trips retain two immutable legs and return schedule in one canonical request;
+this does not duplicate Dispatch trips or implement two driver assignments.
+
+## Constraints and verification
+
+- No new database, bookings table, historical backfill, production prices, or
+  destructive/general migration execution. Inspect schema definitions/usages and
+  publish impact before the additive pricing migration. Core schema execution
+  follows the existing Dispatch-owned migration policy. No real provider calls,
+  secret inspection, remote execution, mobile/WhatsApp changes or unrelated work.
+- Preserve pre-existing .env.example (SHA256
+  A19498D2A432A6E29CE80A9AE08AA4A81EEE1A0EA21A3220D153EB51435DEEE0).
+- TDD OFF, explicit prior session setting; ordinary functional checks required.
+  RDD OFF/global, rechecked before implementation; no native review activation.
+- Exact backend runner: `C:/xampp/php/php.exe -d allow_url_fopen=0 -d disable_functions=curl_exec,curl_multi_exec,fsockopen,pfsockopen,stream_socket_client vendor/phpunit/phpunit/phpunit --configuration phpunit.xml --do-not-cache-result`.
+  Guarded memory-only SQL fixtures and mocked HTTP, never RefreshDatabase.
+  Node 22: contract:check, dashboard:typecheck, build. No guessed live credentials.
+- Engram tools unavailable: full mirror topic odd/pricing-engine/tasks pending,
+  non-blocking; this local document is authoritative until mirroring is available.
+- Delivery auto-chain with cached stacked-to-main dependency strategy: local
+  Conventional work-unit commits on codex/pricing-engine; no push/PR/merge.
+  Forecast 4,500–7,500 authored lines excluding generated contract/build artifacts.
+  Around 400 lines per task is advisory, not a hard cap or code-golf requirement.
+  Parent owns staging/commits/document updates; delegates own bounded source paths.
+
+## Tasks and review slices
+
+- [ ] P01 Publish schema impact, additive Core pricing storage and configuration
+  repository/validation. Delegated direct: mapping >4 files, writer >2 non-trivial
+  files. Reuse category codes, constraints/serialization for active ZIP uniqueness,
+  canonical bidirectional zone pairs, tiers, audit and revision. No live DDL.
+- [ ] P02 Deterministic integer pricing engine and adversarial tests. Delegated
+  direct: engine/value objects/tests. Zone > tier > standard > minimum; hourly
+  minimum rejection; independent round-trip legs; precise metre/mile rounding.
+- [ ] P03 Verified Google Places/Routes adapter. Delegated direct: named external
+  uncertainty on real API fields, errors and retention terms, then bounded writer.
+  Reuse existing integration/config, no secrets/provider traffic; mocked tests.
+- [ ] P04 Compatible mobile pricing contract, fixtures and generated declarations.
+  Delegated direct: OpenAPI/docs/fixtures/types. Existing /quotes and money retained;
+  additive round-trip/return schedule and quote acceptance on manual request.
+- [ ] P05 Owned persistent quotes and mobile API. Delegated direct: service/DTO/
+  requests/controllers/tests. Resolve Google outside SQL locks, revalidate config,
+  immutable snapshots, expiry/ownership, caps/rate limit/idempotency, safe failures.
+- [ ] P06 Consume quote atomically into the existing canonical Trip. Delegated
+  direct: shared domain/HTTP/tests. Pending confirmation, immutable accepted price,
+  one-time consumption, retry safety and request consistency. Keep manual flow.
+- [ ] P07 Administrative pricing CRUD and simulator backend. Delegated direct:
+  protected controllers/FormRequests/services/tests, existing exact-admin session,
+  audit and transactional validation. No prices hardcoded or provider calls in locks.
+- [ ] P08 Native admin Pricing screens. Delegated direct: multiple React pages/
+  navigation/styles. Service types, category rates, distance tiers, ZIP zones,
+  bidirectional rates and same-engine simulator, accessible validation/empty states.
+- [ ] P09 Full integration checks, deployment/config documentation and mobile
+  implementation prompt. Delegated direct verification/docs, parent readback.
+  Full guarded backend/contract/TS/build; focused browser if available; no live
+  schema/provider test claims. Document real tariffs/Google enablement and pending
+  deployment, exact API examples, affected screens and contract provenance.
+
+## Progress
+
+Exploration complete; user decision resolved. No source changes yet. Next: P01–P04
+bounded implementation in parallel with explicit interfaces and serialized commits.
+Rollback new host pricing features by work-unit commit; never drop shared data or
+undo existing Dispatch/mobile identity/manual booking behavior.

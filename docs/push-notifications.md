@@ -55,6 +55,18 @@ ejecutor de migraciones revisado de Core, como el resto de tablas móviles. Su
 `down()` se niega a borrar el historial. Mientras la tabla no exista, la página
 indica que el esquema está pendiente y no permite enviar.
 
+La instalación local en Core se completó el 23 de noviembre de 2026 mediante el
+ejecutor de Dispatch, aplicando solo ese archivo después de un respaldo privado.
+Se agregó `mobile_push_campaigns` (batch 27); las 46 tablas existentes conservaron
+filas, columnas, índices y claves foráneas. Push y App Inbox pasan la comprobación
+de esquema. El detalle de respaldo y verificación está en
+`odd/tasks/calendar-push-assistant.md`, tarea CPA07.
+
+En esa verificación había **0 dispositivos registrados**. Tener las tablas y un
+archivo de credenciales legible no prueba la entrega FCM: hace falta una build
+móvil configurada con Firebase, permiso de notificaciones y registro de token.
+No se realizó ningún envío real durante la instalación.
+
 ## Audiencias
 
 Se elige una audiencia y, encima, filtros opcionales:

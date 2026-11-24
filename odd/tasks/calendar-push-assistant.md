@@ -54,7 +54,7 @@ committing secrets. Pre-existing user `.env.example` DB hunk stays unstaged.
   trigger); mapping already delegated (3 explore workers).
 
 ## Tasks
-- [ ] CPA07 Apply the existing additive push migration to local Core, with a
+- [x] CPA07 Apply the existing additive push migration to local Core, with a
   fresh private backup and before/after preservation checks. Authorized
   2026-11-23: user requests installing push migrations, then activating App Inbox.
   Exact push migration: `2026_11_18_000006_create_mobile_push_campaigns.php`;
@@ -82,8 +82,11 @@ committing secrets. Pre-existing user `.env.example` DB hunk stays unstaged.
   connection again fails 2002. No completed baseline, credential file, HMAC or
   dump; no pretend/application/DDL/DML. Failed private operator attempt retained
   under local Temp `escobarelux-push-migration-20261124-3bd4dd820b2d4f15b16a1ee5ef2bc2d0`.
-  Wait for a stable instance or explicit recovery authorization. Do not retry
-  starts, repair files, skip preservation checks or run a general migrate.
+  User then reports "Ya volvio a levantar". Third attempt uses backup-first,
+  small reads and per-table SHOW CREATE (full columns/index/FKs) instead of
+  repeating global constraint metadata queries. This is not recovery authority.
+  Do not retry starts, repair files, skip preservation checks or run a general
+  migrate. A further connection loss stops this attempt before any DDL.
   Checks: all prior rows/schema/indexes/FKs/ledger preserved; only expected
   new schema and migration entry; readiness clears; original sources/config
   untouched. No full migrate, rollback, seed, Firebase calls or notification send.
@@ -91,6 +94,27 @@ committing secrets. Pre-existing user `.env.example` DB hunk stays unstaged.
   Cached config safe checks: Firebase project configured, credential file
   readable, MOBILE_PUSH_ENABLED=true. No key content read or provider call;
   these checks do not prove FCM permission or device delivery.
+  Final outcome: backup-first attempt succeeded. Private consistent backup:
+  `C:/Users/Oscar Navas/AppData/Local/Temp/escobarelux-push-migration-20261124-6d9ff969386e4494a09b03de32b8687e/escobarelux-drivers-before-push.sql`.
+  114205 bytes; SHA256
+  `01E2B58CAEE560CEBF36B0892D57F852AF5F8806144F7DD3BE526BAF70F1A40C`;
+  46 CREATEs, complete header/footer, no DROP TABLE or CREATE DATABASE; matching
+  MariaDB dump, private ACL user/SYSTEM, temporary credential file removed.
+  Parent independently verified backup and exact helper SHA before second GO.
+  Pretend passed (1 CREATE + 3 ALTER, no writes), baseline unchanged.
+  Exact installed migration applied once 2026-11-23 21:46:25 America/Bogota:
+  1 CREATE + 3 ALTER + one ledger INSERT, batch 27. Result 47 tables / 46 ledger
+  rows; only new table `mobile_push_campaigns`, empty with 15 expected columns,
+  indexes and nullable users FK ON DELETE SET NULL. No old fields changed.
+  Before/after HMAC: original 46 table schemas/rows/indexes/FKs, 45 old ledger
+  entries and 527 protected source files unchanged. Parent independently ran
+  private `operator.php verify`: PASS, no DDL/DML/provider calls. Actual source
+  readiness Push=true / Inbox=true; devices 0 / inbox 0 / trips 17. Effective
+  cached dashboard points to this same Core DB. No live messages sent.
+  Evidence: private before/after JSON, applied.json, postflight.json, readiness.json.
+  Runtime boundary: exact-file minimal Dispatch Migrator, no normal provider
+  boot/discovery; forward-only schema, never roll back/drop the audit table.
+  Native RDD disabled/unmanaged. Engram mirror still unavailable/pending.
 - [x] CPA08 Connect App Inbox backend to canonical Core and the stable mobile
   message contract: authenticated admin composition, server-side audience,
   persisted per-customer delivery and authorized mobile reading/read status.
@@ -141,6 +165,12 @@ committing secrets. Pre-existing user `.env.example` DB hunk stays unstaged.
   Runtime visual/browser and device smoke checks pending; no real publication
   or FCM call. Rollback UI boundary: new InboxMessages component, types and
   LiveDashboard branch plus docs/app-inbox.md; keep backend and persisted data.
+  UI commit `ccd9cb5cd8e64b106370971c7556c3600b5ad269`: 783 additions / 5 deletions;
+  composer, picker and history remain a coherent UI unit (681 readable JSX lines).
+  Running local authored count: 1462 across planning/preflight/backend/UI units.
+  Runtime follow-up observed stale customer `bootstrap/cache/routes-v7.php`
+  missing Inbox routes; invalidated only that generated file and verified absent.
+  Current frontend manifest exists; no shared Redis/config/Dispatch cache flush.
 - [x] CPA01 Google service-account token provider + Calendar client + confirm
   hook + admin calendar status/retry UI + tests + env/config. Route: delegated writer.
   Evidence: guarded PHPUnit 314 tests/3067 assertions OK (6 new), Pint --test
@@ -159,8 +189,9 @@ committing secrets. Pre-existing user `.env.example` DB hunk stays unstaged.
   Commits 49feeda (backend) + 5d973dc (UI). Active session = existing
   mobile_access_tokens row not expired; 5000-device sync cap; prune on
   404/UNREGISTERED; capability needs FCM configured + MOBILE_PUSH_ENABLED=true.
-  Pending: apply migration 2026_11_18_000006 to the real Core DB via reviewed
-  process; Firebase project/env; mobile firebaseEnabled + native config files.
+  Local migration rollout completed under CPA07. Server Firebase configuration
+  is present/enabled; native Firebase build/device registration and real FCM
+  delivery remain unverified (0 registered devices at CPA07 postflight).
   UI not browser-tested. No 429/5xx retry, no scheduled sends.
 - [x] CPA04 Assistant backend + additive contract (OpenAPI, fixtures, types,
   changelog, docs) + tests. Route: delegated writer. Rationale for no 1.2.0
@@ -194,14 +225,15 @@ committing secrets. Pre-existing user `.env.example` DB hunk stays unstaged.
 
 ## Progress
 CPA01-CPA06 implementation completed historically; current user confirms Calendar
-works. CPA07-CPA09 authorized 2026-11-23, in progress. CPA07 awaits a separate
-stable local MySQL: user-started instance also disconnected before backup.
-CPA08 backend and CPA09 interface are implemented with full checks passing.
-No recovery was attempted. Last observed preflight: 46 InnoDB tables, 45 migration
-entries/max batch 26; devices, sessions, Inbox and idempotency already exist.
-Only `mobile_push_campaigns` and its ledger entry are missing; migration NOT
-applied. Next: obtain stable MySQL, fresh backup, exact-file application and
-preservation verification, then live browser/device smoke without mass sends.
+works. CPA07-CPA09 authorized 2026-11-23 and now completed. Push migration applied
+and independently verified; Inbox backend and UI passed all applicable checks.
+No recovery was attempted. Current state: 47 tables, 46 migration entries / batch
+27; both module schema-readiness checks true. No business rows changed or sent.
+Next: reload the dashboard, register a Firebase-enabled mobile device and conduct
+an explicitly authorized end-device smoke test. Browser/device smoke and live
+FCM permission/delivery remain pending; 0 device tokens are registered. Full
+Dispatch suite not run (no safe isolated full runner); compatibility evidence
+is preserved original Core rows/schema and 527 untouched Dispatch/Core sources.
 Planning commit `dc4ab0021e37f782b31fb183ba3c9a15e2092312` (49 authored lines).
 Current branch `codex/pricing-engine`, start `26d30318053535530a2ff8ee5300d9137a540a4b`;
 Dispatch `codex/pricing-accepted-price-guard` at `7a8c05a`, keep sources unchanged.

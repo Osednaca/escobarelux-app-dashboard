@@ -84,7 +84,7 @@ this does not duplicate Dispatch trips or implement two driver assignments.
   only four services plus revision seeded, application readiness without providers.
   Tariff writes follow only after P10 preservation succeeds and P11's explicit
   general-range/zone-price authorization is recorded.
-- [ ] P11 Configure the explicitly accepted general SUV tier and ZIP-zone fare.
+- [x] P11 Configure the explicitly accepted general SUV tier and ZIP-zone fare.
   Route: delegated direct operator using the existing catalogue/domain service.
   User steering accepts adding the rule despite the explained LAX-only limitation
   and requests LAX–Disneyland $190. Set general 0–10 miles fixed 7,900 cents and
@@ -95,10 +95,10 @@ this does not duplicate Dispatch trips or implement two driver assignments.
 
 ## Progress
 
-All P01–P09 and the scoped P05b security correction are implemented and verified.
-Source delivery is complete. Operational rollout requires the reviewed additive
-migration, real operator-entered fares, enabled Google APIs and compatible mobile
-integration; none is replaced with synthetic production data or claimed deployed.
+All P01–P11 and the scoped P05b security correction are implemented and verified.
+The existing local Core now has the additive pricing schema and the user-authorized
+SUV fares. Other deployments, real Google routing/API readiness and compatible
+physical mobile integration are separate from the observed local database rollout.
 Rollback new host pricing features by work-unit commit; never drop shared data or
 undo existing Dispatch/mobile identity/manual booking behavior.
 
@@ -496,3 +496,36 @@ applied.json/postflight.json/after.json/readiness.json are private operator evid
 Private helper syntax/name diagnostics were corrected before any DDL; there was
 no partial database application, retry, rollback or restore. Source PHP is unchanged,
 so no redundant full test suite. P11 configuration starts only after this boundary.
+
+### P11 observed tariff activation and independent verification
+
+P10 closure commit 80bd782248194f839dde4143371b7aee0a69d12f; authorization/backup
+receipt a3ca63e84ed1915546be0d9daff49751effa0d34, initial P10 tracking
+717fdd640625d029f418e467d4dcda462cbce405. Applied the five catalogue saves in one
+outer transaction using the sole existing admin as the requested operator actor.
+No login/password/token, account or unrelated settings changed.
+
+Actual configuration: active suv/USD rate, minimum trip 0, no standard-mile/hourly
+rate; fixed general interval 0–10 miles at 7,900 cents; active LAX ZIP 90045 and
+Disneyland ZIP 92802; canonical bidirectional zone fare 19,000 cents. Exactly one
+rate/one tier/two zones/two ZIP memberships/one zone rate, audit count 5/revision 5.
+All four service definitions unchanged; quotes remain 0 and ledger stays 45/batch26.
+
+Private verification PASS: all 37 original table rows/schema and old ledger rows,
+all 46 table structures and 87 protected sources unchanged. Parent independently
+executed read-only operator.php verify-config at 2026-11-24T01:34:22Z. Actual
+catalogue through the pure engine yields $79 at 0/5/10 miles (including non-LAX),
+$190 for LAX–Disneyland at short/long distances and reverse, and $380 when both
+round-trip legs match. Just above ten miles without a zone match and Hourly return
+controlled unavailability rather than fabricated fares. Zone pricing takes priority.
+Ten catalogue SELECTs, zero provider calls or test Trips/quotes created. No source
+PHP/DTO/build/dependency change, so prior 441-test/type/build evidence is retained
+without unnecessary repetition. Private before-config.json/after-config.json and
+configuration-verification.json were read back; backup remains intact. Temporary
+backup/evidence should be retained in the operator's durable backup storage.
+
+P10/P11 are complete. Update the module guide's local-rollout facts and commit this
+documentation-only work unit. Existing .env.example remains unchanged; Engram full
+mirror pending/non-blocking, RDD OFF/global, no push/PR/merge. Next operator use is
+refreshing Pricing to see the real saved rules; live provider/mobile integration is
+not claimed by the data-only checks.

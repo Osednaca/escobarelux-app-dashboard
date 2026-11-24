@@ -199,8 +199,9 @@ zone rates, pricing revision/audit and owned quotes. It adds no existing Trip co
 and rewrites no users, Trips, snapshots, fees, statuses or sources. Quote legs are
 retained within quote snapshots; no separate bookings/quote-leg table is needed.
 
-**No live schema application is performed by this source feature.** Dispatch remains
-the sole Core migration executor. For a separately authorized operator rollout:
+The source feature originally shipped without applying live schema. The separately
+authorized local rollout below is now complete. Dispatch remains the sole Core
+migration executor; other environments still require the following preflight:
 
 1. Verify the explicit existing Core target and an existing migrations ledger.
    Abort if either is absent, any new table name collides, or an installed package
@@ -241,6 +242,38 @@ Do not run customer-app default migrations, `migrate:fresh`, reset, destructive
 rollback, production seeders or a history-wide migration command. `down()` rejects
 before SQL; rollback source/routes/readiness while preserving shared pricing/Trip
 evidence. Disabling new quoting does not invalidate an accepted fixed-price Trip.
+
+### Observed local activation — November 23, 2026
+
+The existing local Core was backed up and only the exact pricing definition was
+applied through the minimal Dispatch-side Migrator. Nine tables were added; the
+pricing migration is the sole new ledger entry, batch 26 (45 ledger rows total).
+All 37 original table rows/schema/indexes/FKs and prior ledger entries remained
+unchanged. The customer application's catalogue now recognizes the installed module.
+See [the ODD evidence](../odd/tasks/pricing-engine.md) for the private backup's
+location/hash, exact checks and commit boundaries. No general migration history ran.
+
+The user subsequently authorized these real **SUV** settings, saved atomically
+through the catalogue with five audit entries and revision 5:
+
+| Configuration | Amount and scope |
+| --- | --- |
+| General distance tier | 0–10 road miles inclusive, fixed $79; applies beyond LAX too. |
+| LAX ↔ Disneyland | $190 per leg, bidirectional ZIP-zone rate; takes priority over the distance tier. |
+
+The zones use ZIP [90045 for LAX](https://www.flylax.com/lax-frequently-asked-questions-faq)
+and [92802 for Disneyland](https://plandisney.disney.go.com/question/address-disney-land-please-618972/),
+representing postal areas rather than terminal/park geofences. Both matching
+round-trip legs total $380. No standard per-mile or hourly fare was invented;
+unsupported journeys return controlled unavailability. Minimum trip is zero so
+the configured fixed tier remains exactly $79.
+
+Independent read-only verification of the actual saved catalogue passed the pure
+engine at 0/5/10 miles, non-LAX five miles, both zone directions and both-leg return,
+plus unsupported distance/Hourly cases. Original business data, table structures,
+protected sources and migration ledger remained intact. No real Google route,
+reservation or payment was created by these activation checks. A compatible mobile
+build and enabled Google APIs still require their own integration verification.
 
 ## API and operational verification
 

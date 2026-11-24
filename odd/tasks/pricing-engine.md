@@ -82,7 +82,16 @@ this does not duplicate Dispatch trips or implement two driver assignments.
   Checks: exact loopback target, installed/source hash, private consistent backup,
   all original row/schema fingerprints, exactly nine new tables/one ledger entry,
   only four services plus revision seeded, application readiness without providers.
-  No tariff write until the requested LAX-only scope is resolved.
+  Tariff writes follow only after P10 preservation succeeds and P11's explicit
+  general-range/zone-price authorization is recorded.
+- [ ] P11 Configure the explicitly accepted general SUV tier and ZIP-zone fare.
+  Route: delegated direct operator using the existing catalogue/domain service.
+  User steering accepts adding the rule despite the explained LAX-only limitation
+  and requests LAX–Disneyland $190. Set general 0–10 miles fixed 7,900 cents and
+  bidirectional 90045↔92802 fixed 19,000 cents for the sole published suv category.
+  No invented fallback/hourly price; minimum zero preserves exact fixed fares.
+  Checks: atomic audited writes, unchanged old data, live catalogue readback and
+  pure-engine boundary/priority/reverse/unsupported cases, no real Maps booking.
 
 ## Progress
 
@@ -433,3 +442,39 @@ full mirror odd/pricing-engine/tasks pending/non-blocking. Existing feature bran
 stacked local work-unit delivery and pre-existing .env.example hash remain intact.
 Forecast 80–180 documentation lines plus private non-Git operator evidence; no new
 source migration or production fare is written in this task's current scope.
+
+### P11 accepted tariff steering — 2026-11-23
+
+User says to add the rule despite the explained general-range limitation and also
+add LAX–Disneyland $190. Proceed with the existing engine, not an unrequested
+scoped-tier extension: one general SUV interval including 0–10 road miles at $79,
+and one bidirectional ZIP-zone fare at $190 per leg. The agent explicitly restated
+this scope to the user. Outside these rules, per-mile/hourly pricing remains
+unconfigured; do not invent values or raise the fixed amount with a minimum.
+
+Use the existing catalogue service under one outer transaction, with its existing
+admin authorization/revision/audit and constraints. The sole existing admin is the
+authorized operator actor; no login, password or remember token is used/changed.
+Expected new configuration: one category rate, one tier, two zones/two memberships,
+one zone rate, five audit entries/revision 5. No service/status/customer/Trip change.
+
+Official venue sources verify the ZIP choices, rather than an invented road-radius
+approximation: https://www.flylax.com/lax-frequently-asked-questions-faq (90045) and
+https://plandisney.disney.go.com/question/address-disney-land-please-618972/ (92802).
+These are postal-area rules, not exact terminal/park geofences. Verify 0/5/10 miles
+at $79, just above 10 unavailable absent a zone match, LAX↔Disneyland at $190 in
+both directions, and round trip at $380 when both legs match. No live Google call,
+test reservation, charge, new source migration or unrelated configuration change.
+
+### P10 verified backup boundary
+
+Private consistent backup completed with matching MariaDB 10.4.32 client, exit 0:
+C:/Users/Oscar Navas/AppData/Local/Temp/escobarelux-pricing-migration-20261123-e4838707dc344946be615d2dc529513e/escobarelux-drivers-before-pricing.sql
+88,405 bytes; SHA256 9383de843108a2a66a488ba0f4f5d489da95cd86e96a63e6931bfb13d68a265a.
+Header/footer, 37 table definitions and all nonempty table inserts verified; no
+CREATE DATABASE or DROP TABLE. Temporary credential defaults removed. Directory
+ACL is exactly current user/SYSTEM. Private before.json and 32-byte HMAC key cover
+all original rows/schema/indexes/FKs/ledger and 87 protected source files.
+Read-only comparison before/after backup PASS; no DB drift or source changes.
+Parent independently verified physical size/hash/completion/no destructive SQL and
+source/Dispatch-installed definition hashes. No DDL or tariff write at this boundary.

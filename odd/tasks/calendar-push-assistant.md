@@ -115,6 +115,7 @@ committing secrets. Pre-existing user `.env.example` DB hunk stays unstaged.
   Runtime boundary: exact-file minimal Dispatch Migrator, no normal provider
   boot/discovery; forward-only schema, never roll back/drop the audit table.
   Native RDD disabled/unmanaged. Engram mirror still unavailable/pending.
+  Rollout receipt commit: `b1fc86e` (57 additions / 13 deletions).
 - [x] CPA08 Connect App Inbox backend to canonical Core and the stable mobile
   message contract: authenticated admin composition, server-side audience,
   persisted per-customer delivery and authorized mobile reading/read status.
@@ -167,7 +168,8 @@ committing secrets. Pre-existing user `.env.example` DB hunk stays unstaged.
   LiveDashboard branch plus docs/app-inbox.md; keep backend and persisted data.
   UI commit `ccd9cb5cd8e64b106370971c7556c3600b5ad269`: 783 additions / 5 deletions;
   composer, picker and history remain a coherent UI unit (681 readable JSX lines).
-  Running local authored count: 1462 across planning/preflight/backend/UI units.
+  Running local authored count: 1532 through the rollout receipt, before this
+  final reference update; all commits remain local on the same linear branch.
   Runtime follow-up observed stale customer `bootstrap/cache/routes-v7.php`
   missing Inbox routes; invalidated only that generated file and verified absent.
   Current frontend manifest exists; no shared Redis/config/Dispatch cache flush.

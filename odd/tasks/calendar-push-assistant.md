@@ -65,11 +65,20 @@ committing secrets. Pre-existing user `.env.example` DB hunk stays unstaged.
   Route: delegated mapping (4+ files) and bounded private operator; parent owns
   tracker/Git and independently checks backup before exact-file DDL.
   Initial preflight: connection refused (2002), no local MySQL process/listener.
-  Inspect/start the existing XAMPP instance without creating a database, then
-  repeat current preflight; never reuse Pricing's stale data baseline.
+  One normal startup of the existing XAMPP instance bound only to localhost
+  reached a socket, then crashed: Windows Application Error 1000 / WER 1001
+  prove PID 17968 APPCRASH, exception 80000003 (2026-11-23 21:24:56).
+  Log also reports InnoDB LSN mismatch; exclusive root cause not established.
+  No baseline/backup or DDL was completed. Recovery authorization requested
+  separately; keep the instance stopped, do not force recovery/delete logs.
+  After recovery repeat preflight; never reuse Pricing's stale data baseline.
   Checks: all prior rows/schema/indexes/FKs/ledger preserved; only expected
   new schema and migration entry; readiness clears; original sources/config
   untouched. No full migrate, rollback, seed, Firebase calls or notification send.
+  Existing guarded push/Core tests: PASS 10 tests / 197 assertions (this turn).
+  Cached config safe checks: Firebase project configured, credential file
+  readable, MOBILE_PUSH_ENABLED=true. No key content read or provider call;
+  these checks do not prove FCM permission or device delivery.
 - [ ] CPA08 Connect App Inbox backend to canonical Core and the stable mobile
   message contract: authenticated admin composition, server-side audience,
   persisted per-customer delivery and authorized mobile reading/read status.
@@ -77,6 +86,10 @@ committing secrets. Pre-existing user `.env.example` DB hunk stays unstaged.
   files). Reuse existing models/schema/DTOs; no generic messages table, WhatsApp,
   Dispatch changes, push delivery or provider calls. Exact scope/checks refined
   from repository mapping before source edits.
+  Mapping confirms existing `app_inbox_messages` and owned mobile list/detail/
+  read endpoints; no Inbox migration or DTO changes needed. Publish atomically
+  per Customer (including offline/accountless identities), with durable
+  dashboard form-body idempotency, real audience counts and delivery history.
 - [ ] CPA09 Replace the App Inbox admin placeholder with the real composer and
   delivery history; document and verify the integrated flow. Route: delegated
   writer (2+ non-trivial files), reusing existing luxury dashboard components.
@@ -136,8 +149,9 @@ committing secrets. Pre-existing user `.env.example` DB hunk stays unstaged.
 
 ## Progress
 CPA01-CPA06 implementation completed historically; current user confirms Calendar
-works. CPA07-CPA09 authorized 2026-11-23, in progress. Next: start/check the
-existing local database and finish App Inbox mapping before application/writes.
+works. CPA07-CPA09 authorized 2026-11-23, in progress. CPA07 awaits a separate
+MySQL recovery decision; CPA08-CPA09 continue safely against isolated tests.
+Planning commit `dc4ab0021e37f782b31fb183ba3c9a15e2092312` (49 authored lines).
 Current branch `codex/pricing-engine`, start `26d30318053535530a2ff8ee5300d9137a540a4b`;
 Dispatch `codex/pricing-accepted-price-guard` at `7a8c05a`, keep sources unchanged.
 TDD remains OFF (session inheritance above), guarded PHPUnit via

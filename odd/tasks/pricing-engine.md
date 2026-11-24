@@ -75,6 +75,14 @@ this does not duplicate Dispatch trips or implement two driver assignments.
   Full guarded backend/contract/TS/build; focused browser if available; no live
   schema/provider test claims. Document real tariffs/Google enablement and pending
   deployment, exact API examples, affected screens and contract provenance.
+- [ ] P10 Apply only the reviewed pricing migration to the existing local Core.
+  Route: delegated direct; migration/ledger/schema/configuration/backup inspection
+  spans more than four files, and live operator work needs recoverable evidence.
+  User explicitly authorized application on 2026-11-23 after source delivery.
+  Checks: exact loopback target, installed/source hash, private consistent backup,
+  all original row/schema fingerprints, exactly nine new tables/one ledger entry,
+  only four services plus revision seeded, application readiness without providers.
+  No tariff write until the requested LAX-only scope is resolved.
 
 ## Progress
 
@@ -387,3 +395,41 @@ delivery remains active beyond forecast, with readable cohesive slices and futur
 PR-size policy retained. Documentation closure identity is reported on completion.
 Next: apply the reviewed exact Core migration through Dispatch, configure real
 tariffs/Google APIs, then implement the mobile prompt and verify in its build.
+
+### P10 authorized local schema application — 2026-11-23
+
+Source closure ff4e2be72da7f73a0bfcd7208df9b8f1115d804a. User now explicitly requests
+the additive migration and a $79 offer within 10 miles of LAX. This authorizes
+the existing local Core connection at 127.0.0.1:3306 / escobarelux-drivers using
+selected existing Dispatch database configuration in memory. No remote destination,
+ambient session, new database, history-wide migration, unrelated DML, application
+provider boot, API-key inspection or external provider calls are authorized.
+
+Delegated read-only preflight PASS: MariaDB 10.4.32, all 37 existing tables InnoDB;
+existing ledger 44 rows / maximum batch 25. All nine new table names absent and
+pricing migration unlogged. Required users/customers/trips keys match. Counts
+users 3 / customers 1 / Trips 16 / settings 0 / published options 2, with one admin
+and one published category suv. Source and both installed migration definitions
+share SHA256 45B89966ACF41D75CA633F2070125299D9DE315FEE66B04A36349272E5974D09.
+Version-matching local MySQL client/dump tools are available. No live writes yet.
+
+Before DDL, preserve a consistent private backup and HMAC fingerprints outside
+Git. Apply only the exact installed file via minimal Dispatch-side Migrator,
+avoiding provider boot/default commands. MySQL DDL is nontransactional: on partial
+failure stop and preserve evidence; never drop/replay/rollback blindly. Expected
+postflight: original 37 tables/rows/old ledger unchanged, exactly nine additions,
+one new pricing ledger row in batch 26, four service rows and revision singleton.
+
+Read-only tariff mapping found an important limitation: current distance tiers
+apply globally per category; ZIP-pair zone prices have no distance cap. A general
+0–10/$79 tier would affect non-LAX routes, and nearby ZIPs cannot guarantee ten
+road miles. Do not create that misleading configuration. After completing the
+independent migration, resolve whether LAX pricing covers departures only or both
+directions and seek authorization for the scoped-tier extension if required.
+ZIP zones represent postal areas, not individual airport terminals.
+
+TDD OFF/session and RDD OFF/global rechecked. Engram discovery still unavailable;
+full mirror odd/pricing-engine/tasks pending/non-blocking. Existing feature branch,
+stacked local work-unit delivery and pre-existing .env.example hash remain intact.
+Forecast 80–180 documentation lines plus private non-Git operator evidence; no new
+source migration or production fare is written in this task's current scope.

@@ -92,6 +92,19 @@ this does not duplicate Dispatch trips or implement two driver assignments.
   No invented fallback/hourly price; minimum zero preserves exact fixed fares.
   Checks: atomic audited writes, unchanged old data, live catalogue readback and
   pure-engine boundary/priority/reverse/unsupported cases, no real Maps booking.
+- [ ] P12 Diagnose the real Google failure with the existing server key.
+  Route: delegated direct; mapping already inspected API/client/provider/logging
+  across more than four files. User explicitly authorizes Places/Routes diagnostic
+  requests with the configured Google key. Fixed Google origins only, public
+  locations, bounded calls/timeouts, no customer bearer or Core writes/reservations.
+  Capture safe stage/status/allowlisted reason only; never URLs, secrets, bodies,
+  Place IDs, coordinates or addresses in diagnostics.
+- [ ] P13 Add safe correlated provider failure logging and verify it.
+  Route: delegated direct writer; service/exception/diagnostic tests/docs span
+  multiple non-trivial files. Keep public DTO/error behavior and prices unchanged.
+  Tests prove warning context, correlation and secret/PII exclusion for provider,
+  transport and malformed response failures. Mocked guarded PHPUnit, lint/Pint;
+  full backend once stable if shared HTTP behavior warrants it. No mobile changes.
 
 ## Progress
 
@@ -529,3 +542,36 @@ documentation-only work unit. Existing .env.example remains unchanged; Engram fu
 mirror pending/non-blocking, RDD OFF/global, no push/PR/merge. Next operator use is
 refreshing Pricing to see the real saved rules; live provider/mobile integration is
 not claimed by the data-only checks.
+
+### P12/P13 authorized Google diagnosis and logging — 2026-11-23
+
+User reports LAX/Disneyland review unavailable and an empty Laravel log. Read-only
+mapping found the actual file is storage/logs/customer-platform.log; API reporting
+is suppressed and GoogleMapsService collapses HTTP/transport/shape failures without
+diagnostics. Current mobile maps pricing_unavailable and integration_unavailable
+to the exact screenshot wording; a missing-price 422 has different wording.
+Parent local public configuration GET returned 200, contract 1.2.0, quotes/manual
+requests enabled and payments disabled. This proves local readiness, not Google
+API enablement or that the installed APK reaches this exact origin.
+
+User explicitly answered yes to testing Places/Routes with the existing configured
+GOOGLE_API_KEY and adding safe failure logging. Authorization is limited to
+https://places.googleapis.com/v1/places:autocomplete, Places Details at the same
+origin, and https://routes.googleapis.com/directions/v2:computeRoutes. Credentials
+stay in memory/headers, never command arguments or output. Do not inspect/reuse
+customer tokens, browser sessions, remote shells, Google Cloud console sessions,
+other services, billing/key restrictions or settings. Changing Cloud settings is
+outside this authorization; report an actionable verified prerequisite if needed.
+
+Only public route selections reproduce the supplied ZIP-area scenario. No quote,
+Trip, payment, customer or tariff is created/changed. Named external uncertainty is
+the actual Google HTTP/status/reason; do not guess SERVICE_DISABLED before a probe.
+Safe diagnostic context: correlation_id, known operation/stage, error category,
+HTTP status and explicit allowlisted Google status/reason. Never provider messages,
+request/response bodies/headers/URLs, addresses/coordinates/ZIP/Place IDs or SQL.
+
+Continue codex/pricing-engine with cached linear work units, no push/PR/merge.
+TDD OFF/session, RDD OFF/global rechecked; Engram unavailable/pending/non-blocking.
+Preexisting .env.example remains protected at A19498D2A432A6E29CE80A9AE08AA4A81EEE1A0EA21A3220D153EB51435DEEE0.
+Forecast 300–600 authored lines in two logical boundaries (safe logging with tests,
+then verified live diagnosis/operator documentation), no speculative API redesign.

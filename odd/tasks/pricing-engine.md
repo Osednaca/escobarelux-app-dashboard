@@ -75,7 +75,7 @@ this does not duplicate Dispatch trips or implement two driver assignments.
   Full guarded backend/contract/TS/build; focused browser if available; no live
   schema/provider test claims. Document real tariffs/Google enablement and pending
   deployment, exact API examples, affected screens and contract provenance.
-- [ ] P10 Apply only the reviewed pricing migration to the existing local Core.
+- [x] P10 Apply only the reviewed pricing migration to the existing local Core.
   Route: delegated direct; migration/ledger/schema/configuration/backup inspection
   spans more than four files, and live operator work needs recoverable evidence.
   User explicitly authorized application on 2026-11-23 after source delivery.
@@ -478,3 +478,21 @@ all original rows/schema/indexes/FKs/ledger and 87 protected source files.
 Read-only comparison before/after backup PASS; no DB drift or source changes.
 Parent independently verified physical size/hash/completion/no destructive SQL and
 source/Dispatch-installed definition hashes. No DDL or tariff write at this boundary.
+
+### P10 observed application and independent postflight
+
+Applied exactly once through the Dispatch-installed definition using a minimal
+Container/ConnectionResolver/Migrator and a SQL allowlist. No Dispatch providers,
+default migration history, drop/down or external HTTP ran. Postflight PASS: all
+37 original table rows/schema/indexes/FKs, 44 old ledger rows and 87 protected source
+files unchanged. Exactly nine tables added (46 total), one new pricing ledger row
+in batch 26 (45 total), seven new FKs, four services and revision singleton 0.
+All configuration/quote/audit tables remain empty. Users 3 / customers 1 / Trips 16 /
+settings 0 unchanged. Actual PricingReadiness installed=true; read-only catalogue
+returns four services/two published options, 17 SELECTs/zero provider calls.
+Parent independently reran private operator.php verify and observed all of these
+results at 2026-11-24T01:30:11Z (2026-11-23 in Bogota). Backup remains intact;
+applied.json/postflight.json/after.json/readiness.json are private operator evidence.
+Private helper syntax/name diagnostics were corrected before any DDL; there was
+no partial database application, retry, rollback or restore. Source PHP is unchanged,
+so no redundant full test suite. P11 configuration starts only after this boundary.

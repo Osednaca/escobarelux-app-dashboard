@@ -72,6 +72,9 @@ committing secrets. Pre-existing user `.env.example` DB hunk stays unstaged.
   No baseline/backup or DDL was completed. Recovery authorization requested
   separately; keep the instance stopped, do not force recovery/delete logs.
   After recovery repeat preflight; never reuse Pricing's stale data baseline.
+  User subsequently reports "Ya esta encendido mysql". Resume verification of
+  that existing instance, then a fresh backup; no recovery/reset authorized or
+  attempted. Initial failed preflight checkpoint: `dfd9634` (22 authored lines).
   Checks: all prior rows/schema/indexes/FKs/ledger preserved; only expected
   new schema and migration entry; readiness clears; original sources/config
   untouched. No full migrate, rollback, seed, Firebase calls or notification send.
@@ -79,7 +82,7 @@ committing secrets. Pre-existing user `.env.example` DB hunk stays unstaged.
   Cached config safe checks: Firebase project configured, credential file
   readable, MOBILE_PUSH_ENABLED=true. No key content read or provider call;
   these checks do not prove FCM permission or device delivery.
-- [ ] CPA08 Connect App Inbox backend to canonical Core and the stable mobile
+- [x] CPA08 Connect App Inbox backend to canonical Core and the stable mobile
   message contract: authenticated admin composition, server-side audience,
   persisted per-customer delivery and authorized mobile reading/read status.
   Route: delegated exploration (4+ files), then bounded writer (2+ non-trivial
@@ -90,6 +93,25 @@ committing secrets. Pre-existing user `.env.example` DB hunk stays unstaged.
   read endpoints; no Inbox migration or DTO changes needed. Publish atomically
   per Customer (including offline/accountless identities), with durable
   dashboard form-body idempotency, real audience counts and delivery history.
+  Outcome: 5000-recipient atomic cap, 500 selected-customer cap, all/specific/
+  upcoming/inactive + language; preview/search are read-only. Stored payload is
+  exactly the existing nine-field DTO. Form intent uses a separate operation
+  namespace in existing `mobile_idempotency`, hashes normalized validated form
+  values and locks the receipt; same content replays, changes conflict.
+  Evidence: guarded focused 31 tests / 517 assertions PASS; scoped Pint and
+  php-l PASS (9 PHP files). Full suite first found three stale exact host-route
+  lists (472 tests / 4742 assertions, 3 failures); updated the three expected
+  Inbox routes without weakening assertions. Corrected focus 33/352 PASS,
+  Pint/php-l another 3 files PASS. Final full suite 472/4765 PASS, 33.495 s.
+  Contract check PASS: 51 operations, 97 schemas, 181 fixtures, 39 negative
+  mutations; generated types reproducible (3827 lines), strict TS PASS.
+  Runtime proof: isolated real admin publication through existing owned mobile
+  list/detail/read endpoints, first-read stability, expiry, replay/conflict,
+  multi-chunk failure rollback and original-row preservation; no HTTP calls.
+  Rollback boundary: remove only new Inbox endpoints/services/read mapping/tests,
+  keep existing schema and every stored message. No live publication attempted.
+  MariaDB concurrency race testing not run; replay/rollback tested in SQLite,
+  lock and unique-receipt structure retained. RDD disabled/unmanaged.
 - [ ] CPA09 Replace the App Inbox admin placeholder with the real composer and
   delivery history; document and verify the integrated flow. Route: delegated
   writer (2+ non-trivial files), reusing existing luxury dashboard components.
@@ -150,7 +172,11 @@ committing secrets. Pre-existing user `.env.example` DB hunk stays unstaged.
 ## Progress
 CPA01-CPA06 implementation completed historically; current user confirms Calendar
 works. CPA07-CPA09 authorized 2026-11-23, in progress. CPA07 awaits a separate
-MySQL recovery decision; CPA08-CPA09 continue safely against isolated tests.
+fresh local preflight after user reports MySQL is running; CPA08 backend passed
+full-suite closure, CPA09 final types/build passed and awaits its commit.
+No recovery was attempted. Current preflight: 46 InnoDB tables, 45 migration
+entries/max batch 26; devices, sessions, Inbox and idempotency already exist.
+Only `mobile_push_campaigns` and its ledger entry are missing; backup in progress.
 Planning commit `dc4ab0021e37f782b31fb183ba3c9a15e2092312` (49 authored lines).
 Current branch `codex/pricing-engine`, start `26d30318053535530a2ff8ee5300d9137a540a4b`;
 Dispatch `codex/pricing-accepted-price-guard` at `7a8c05a`, keep sources unchanged.
@@ -159,8 +185,10 @@ TDD remains OFF (session inheritance above), guarded PHPUnit via
 RDD rechecked OFF/global, disabled/unmanaged. Engram tools unavailable; mirror
 pending and non-blocking. Protect the user's unstaged `.env.example` edit
 (SHA256 `A19498D2A432A6E29CE80A9AE08AA4A81EEE1A0EA21A3220D153EB51435DEEE0`).
-Incremental forecast: ~700-1000 authored lines, excluding private operator and
+Incremental forecast revised to ~1400-1600 authored lines, excluding private operator and
 generated files. Delivery `auto-chain`, cached linear `stacked-to-main`;
 local commits only, no remote push/PR/merge. Slice CPA07 (rollout), CPA08
-(backend), CPA09 (UI + integration evidence), each depending on its predecessor.
+(backend), CPA09 (UI + integration evidence). CPA08 reuses the already-installed
+engagement schema and does not depend on the blocked push-table installation;
+its code commit can precede the CPA07 rollout receipt while remaining linear.
 Record actual commit boundaries and checks as each outcome is observed.

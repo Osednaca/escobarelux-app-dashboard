@@ -113,9 +113,11 @@ final class AdminDashboardHttpTest extends AdminReadSqlTestCase
             ->assertDontSee('secret-setting-must-not-leak');
         $this->get('/admin/integrations')->assertOk()
             ->assertJsonPath('props.data.items.0.status', 'documentation_pending');
-        foreach (['loyalty-ledger', 'products', 'campaigns-inbox', 'audit-logs'] as $section) {
+        foreach (['loyalty-ledger', 'products', 'audit-logs'] as $section) {
             $this->get('/admin/'.$section)->assertOk()->assertJsonPath('props.data.kind', 'unavailable');
         }
+        $this->get('/admin/campaigns-inbox')->assertOk()->assertJsonPath('props.data.kind', 'inbox_messages')
+            ->assertJsonPath('props.data.ready', false)->assertJsonPath('props.data.items', []);
         Http::assertNothingSent();
     }
 

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Domain\Admin\Read\AvailabilityReadService;
 use App\Domain\Admin\Read\CustomerReadService;
+use App\Domain\Admin\Read\InboxReadService;
 use App\Domain\Admin\Read\OverviewReadService;
 use App\Domain\Admin\Read\PushCampaignReadService;
 use App\Domain\Admin\Read\ReadFilters;
@@ -28,6 +29,7 @@ final class AdminDashboardController
         private readonly ReportsReadService $reports,
         private readonly AvailabilityReadService $availability,
         private readonly PushCampaignReadService $push,
+        private readonly InboxReadService $inbox,
     ) {}
 
     public function __invoke(Request $request, string $section = 'overview'): Response|HttpResponse
@@ -59,6 +61,7 @@ final class AdminDashboardController
             'integrations' => $this->availability->integrations(),
             'settings' => $this->availability->settings(),
             'campaigns-push' => $this->push->read(),
+            'campaigns-inbox' => $this->inbox->read($request->query()),
             default => $this->availability->unavailable($section),
         };
     }

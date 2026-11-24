@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AdminDashboardController;
+use App\Http\Controllers\AdminInboxController;
 use App\Http\Controllers\AdminManualTripController;
 use App\Http\Controllers\AdminPricingController;
 use App\Http\Controllers\AdminPushCampaignController;
@@ -36,6 +37,9 @@ Route::middleware(HandleAdminInertiaRequests::class)->group(function () {
         Route::post('/admin/campaigns/push', [AdminPushCampaignController::class, 'send'])->name('dashboard.push.send');
         Route::post('/admin/campaigns/push/audience', [AdminPushCampaignController::class, 'preview'])->name('dashboard.push.audience');
         Route::get('/admin/campaigns/push/customers', [AdminPushCampaignController::class, 'customers'])->name('dashboard.push.customers');
+        Route::post('/admin/campaigns/inbox', [AdminInboxController::class, 'publish'])->name('dashboard.inbox.publish');
+        Route::post('/admin/campaigns/inbox/audience', [AdminInboxController::class, 'preview'])->name('dashboard.inbox.audience');
+        Route::get('/admin/campaigns/inbox/customers', [AdminInboxController::class, 'customers'])->name('dashboard.inbox.customers');
         Route::get('/admin/pricing/places/resolve', [AdminPricingController::class, 'resolvePlace'])->name('dashboard.pricing.places.resolve');
         Route::get('/admin/pricing/places', [AdminPricingController::class, 'places'])->name('dashboard.pricing.places');
         Route::post('/admin/pricing/simulator', [AdminPricingController::class, 'simulate'])->name('dashboard.pricing.simulator');

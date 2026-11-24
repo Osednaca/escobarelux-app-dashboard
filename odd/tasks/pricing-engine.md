@@ -92,7 +92,7 @@ this does not duplicate Dispatch trips or implement two driver assignments.
   No invented fallback/hourly price; minimum zero preserves exact fixed fares.
   Checks: atomic audited writes, unchanged old data, live catalogue readback and
   pure-engine boundary/priority/reverse/unsupported cases, no real Maps booking.
-- [ ] P12 Diagnose the real Google failure with the existing server key.
+- [x] P12 Diagnose the real Google failure with the existing server key.
   Route: delegated direct; mapping already inspected API/client/provider/logging
   across more than four files. User explicitly authorizes Places/Routes diagnostic
   requests with the configured Google key. Fixed Google origins only, public
@@ -575,3 +575,29 @@ TDD OFF/session, RDD OFF/global rechecked; Engram unavailable/pending/non-blocki
 Preexisting .env.example remains protected at A19498D2A432A6E29CE80A9AE08AA4A81EEE1A0EA21A3220D153EB51435DEEE0.
 Forecast 300–600 authored lines in two logical boundaries (safe logging with tests,
 then verified live diagnosis/operator documentation), no speculative API redesign.
+
+### P12 observed live provider diagnosis
+
+Tracking authorization fdc89c3102fff983139b4abbf69e952916abe08c. Delegated operator
+made exactly five fixed-origin Google requests using the effective cached key in
+headers/memory: both public postal selections passed autocomplete and Details
+(HTTP 200), US validation and ZIP presence. The same source DRIVE Compute Routes
+request/field mask failed with HTTP 403, Google status PERMISSION_DENIED and actual
+ErrorInfo reason ACCESS_DENIED. Stopped at the first failure. No customer tokens,
+Core connection, quote, Trip, payment, helper/evidence file or persisted geography.
+Raw response/locations/key remained transient and were not printed or logged.
+
+The confirmed blocker is Routes authorization. Generic ACCESS_DENIED does not prove
+SERVICE_DISABLED, API-key restriction or billing specifically. Official operator
+prerequisites: https://developers.google.com/maps/documentation/routes/get-api-key
+and https://developers.google.com/maps/documentation/routes/handle-errors . Verify
+Routes enabled on the key's project, allowed in that key's API restrictions and
+project billing as applicable; preserve existing Places permissions. No console,
+key, billing or remote project setting was inspected/changed by this task.
+
+Additional local metadata checks PASS: actual cached logger single/warning uses
+storage/logs/customer-platform.log; cached route actions point to current quote/
+resolve controllers. Parent compared only boolean equality of cached/environment
+Google key sources: both present and matching, without exposing either. No stale
+key/route-cache fix was needed. P13 will add safe exact-once correlated warnings
+for this confirmed provider failure while preserving the public API contract.

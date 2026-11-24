@@ -99,7 +99,7 @@ this does not duplicate Dispatch trips or implement two driver assignments.
   locations, bounded calls/timeouts, no customer bearer or Core writes/reservations.
   Capture safe stage/status/allowlisted reason only; never URLs, secrets, bodies,
   Place IDs, coordinates or addresses in diagnostics.
-- [ ] P13 Add safe correlated provider failure logging and verify it.
+- [x] P13 Add safe correlated provider failure logging and verify it.
   Route: delegated direct writer; service/exception/diagnostic tests/docs span
   multiple non-trivial files. Keep public DTO/error behavior and prices unchanged.
   Tests prove warning context, correlation and secret/PII exclusion for provider,
@@ -601,3 +601,34 @@ resolve controllers. Parent compared only boolean equality of cached/environment
 Google key sources: both present and matching, without exposing either. No stale
 key/route-cache fix was needed. P13 will add safe exact-once correlated warnings
 for this confirmed provider failure while preserving the public API contract.
+
+### P13 observed safe logging and verification
+
+Live-diagnosis receipt ee2c880215be3714a18dd91e5355a3955e3809bf. Delegated writer
+adds google_maps.failure warning with exactly six bounded fields: correlation_id,
+operation, category, http_status, provider_status and provider_reason. The actual
+ACCESS_DENIED reason is allowlisted; unknown values become UNKNOWN. Only typed
+google.rpc.ErrorInfo and literal safe codes are accepted; arbitrary domains,
+messages, headers, bodies, IDs, addresses, keys and exception objects are excluded.
+Sensitive parameters and safe exception serialization remove raw arguments/previous
+HTTP causes. Each failure logs once, successes do not log, and a failed log sink
+cannot mask the safe public exception. Public DTO/status/retry/timeout and pricing
+behavior are unchanged; no Core/mobile/Dispatch/config/cache/dependency changes.
+
+Guarded focused GoogleMapsDiagnosticsTest|PricingGoogleMapsTest|PlacesAutocompleteTest
+PASS 50 tests/249 assertions, 3.899s/48MB; lint/Pint four PHP and whitespace PASS.
+Initial test-helper call() name conflicted with the Laravel TestCase method; renamed
+before executing tests. No product failure. Final full guarded backend PASS 463
+tests/4,579 assertions, 61.030s/72MB, zero failures/errors/skips. Contract/frontend
+artifacts did not change; no redundant Node/build/contract rerun. No further real
+Google calls beyond the five authorized P12 requests and no database operations.
+
+P12/P13 implementation is complete. Runtime failure remains externally blocked by
+Google's 403 until the project's Routes access is authorized; enabling APIs,
+changing key restrictions/billing or using a Cloud Console session was not part
+of the granted scope and was not performed. The operator guide names the exact
+log file and official enablement/key-restriction prerequisites, without asserting
+which setting caused generic ACCESS_DENIED. User may retry after correcting access.
+Engram mirror remains pending/non-blocking; TDD OFF/session, RDD OFF/global and
+cached linear local commits retained. Protect preexisting .env.example. No push,
+PR, merge, reservation, payment or Google Cloud settings change.

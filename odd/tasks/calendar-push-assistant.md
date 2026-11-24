@@ -75,6 +75,15 @@ committing secrets. Pre-existing user `.env.example` DB hunk stays unstaged.
   User subsequently reports "Ya esta encendido mysql". Resume verification of
   that existing instance, then a fresh backup; no recovery/reset authorized or
   attempted. Initial failed preflight checkpoint: `dfd9634` (22 authored lines).
+  Resumed read-only preflight observed 46 InnoDB tables, ledger 45/max batch 26,
+  target absent and all existing engagement dependencies present. Effective
+  cached dashboard configuration points to the same guarded local Core target.
+  User-started PID 13244/listener disappeared during the deeper read snapshot;
+  connection again fails 2002. No completed baseline, credential file, HMAC or
+  dump; no pretend/application/DDL/DML. Failed private operator attempt retained
+  under local Temp `escobarelux-push-migration-20261124-3bd4dd820b2d4f15b16a1ee5ef2bc2d0`.
+  Wait for a stable instance or explicit recovery authorization. Do not retry
+  starts, repair files, skip preservation checks or run a general migrate.
   Checks: all prior rows/schema/indexes/FKs/ledger preserved; only expected
   new schema and migration entry; readiness clears; original sources/config
   untouched. No full migrate, rollback, seed, Firebase calls or notification send.
@@ -112,12 +121,26 @@ committing secrets. Pre-existing user `.env.example` DB hunk stays unstaged.
   keep existing schema and every stored message. No live publication attempted.
   MariaDB concurrency race testing not run; replay/rollback tested in SQLite,
   lock and unique-receipt structure retained. RDD disabled/unmanaged.
-- [ ] CPA09 Replace the App Inbox admin placeholder with the real composer and
+  Commit `07b615ffca275579547a998efffbb2f273daed67`: 593 additions / 10 deletions,
+  cohesive backend plus behavior tests and recovery evidence; exceeds the
+  planning heuristic to keep transaction/ownership checks with their behavior.
+- [x] CPA09 Replace the App Inbox admin placeholder with the real composer and
   delivery history; document and verify the integrated flow. Route: delegated
   writer (2+ non-trivial files), reusing existing luxury dashboard components.
   Checks: authorization, ownership, segmentation, replay safety, mobile DTO
   compatibility, guarded PHPUnit, contract checks, dashboard types/build.
   No real customer messages will be sent as part of verification.
+  Outcome: real composer, customer picker, four segments + language, manual
+  audience calculation, optional HTTPS image/CTA/expiry, confirmation and
+  paginated delivery/read/expired history. No preview image is fetched. Uses
+  existing Los Angeles datetime conversion; ambiguous DST times rejected.
+  Intent UUID survives failed validation/network retries; rotates after success.
+  Node v22.22.3: final dashboard:typecheck PASS; Vite build PASS (2479 modules,
+  5.11 s). Existing components/styles reused, no dependencies added. Full
+  backend/contract results recorded under CPA08 also cover this integration.
+  Runtime visual/browser and device smoke checks pending; no real publication
+  or FCM call. Rollback UI boundary: new InboxMessages component, types and
+  LiveDashboard branch plus docs/app-inbox.md; keep backend and persisted data.
 - [x] CPA01 Google service-account token provider + Calendar client + confirm
   hook + admin calendar status/retry UI + tests + env/config. Route: delegated writer.
   Evidence: guarded PHPUnit 314 tests/3067 assertions OK (6 new), Pint --test
@@ -172,11 +195,13 @@ committing secrets. Pre-existing user `.env.example` DB hunk stays unstaged.
 ## Progress
 CPA01-CPA06 implementation completed historically; current user confirms Calendar
 works. CPA07-CPA09 authorized 2026-11-23, in progress. CPA07 awaits a separate
-fresh local preflight after user reports MySQL is running; CPA08 backend passed
-full-suite closure, CPA09 final types/build passed and awaits its commit.
-No recovery was attempted. Current preflight: 46 InnoDB tables, 45 migration
+stable local MySQL: user-started instance also disconnected before backup.
+CPA08 backend and CPA09 interface are implemented with full checks passing.
+No recovery was attempted. Last observed preflight: 46 InnoDB tables, 45 migration
 entries/max batch 26; devices, sessions, Inbox and idempotency already exist.
-Only `mobile_push_campaigns` and its ledger entry are missing; backup in progress.
+Only `mobile_push_campaigns` and its ledger entry are missing; migration NOT
+applied. Next: obtain stable MySQL, fresh backup, exact-file application and
+preservation verification, then live browser/device smoke without mass sends.
 Planning commit `dc4ab0021e37f782b31fb183ba3c9a15e2092312` (49 authored lines).
 Current branch `codex/pricing-engine`, start `26d30318053535530a2ff8ee5300d9137a540a4b`;
 Dispatch `codex/pricing-accepted-price-guard` at `7a8c05a`, keep sources unchanged.

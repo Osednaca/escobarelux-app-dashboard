@@ -190,9 +190,36 @@ export type PushCampaignsPage = {
   limits: { title: number; body: number; devices: number; customers: number };
 };
 
+export type InboxAudienceSpec = Omit<PushAudienceSpec, "platform">;
+
+export type InboxDelivery = {
+  id: string;
+  title: string;
+  body: string;
+  imageUrl: string | null;
+  ctaLabel: string | null;
+  destination: { screen: string; resourceId: string | null } | null;
+  customer: { id: string; name: string; hasAccount: boolean };
+  createdAt: string;
+  readAt: string | null;
+  expiresAt: string | null;
+  status: "unread" | "read" | "expired";
+};
+
+export type InboxMessagesPage = {
+  kind: "inbox_messages";
+  ready: boolean;
+  items: InboxDelivery[];
+  pagination: PageMeta;
+  destinations: { value: string; label: string; requiresResource: boolean }[];
+  languages: { value: "en" | "es"; label: string }[];
+  limits: { title: number; body: number; ctaLabel: number; recipients: number; customers: number };
+};
+
 export type LiveData =
   | CustomerPage
   | PushCampaignsPage
+  | InboxMessagesPage
   | TripPage
   | OverviewPage
   | ReportsPage

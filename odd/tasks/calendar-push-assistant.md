@@ -54,6 +54,35 @@ committing secrets. Pre-existing user `.env.example` DB hunk stays unstaged.
   trigger); mapping already delegated (3 explore workers).
 
 ## Tasks
+- [ ] CPA07 Apply the existing additive push migration to local Core, with a
+  fresh private backup and before/after preservation checks. Authorized
+  2026-11-23: user requests installing push migrations, then activating App Inbox.
+  Exact push migration: `2026_11_18_000006_create_mobile_push_campaigns.php`;
+  source and both installed copies match SHA256
+  `2DAA5E2315E4E8F1819D856D8E97494D9395CD0C8ED7DE391013104DDF23A059`.
+  Only new push table is `mobile_push_campaigns`; no seeds or sends. Target:
+  existing local `127.0.0.1:3306 / escobarelux-drivers`, Dispatch executor.
+  Route: delegated mapping (4+ files) and bounded private operator; parent owns
+  tracker/Git and independently checks backup before exact-file DDL.
+  Initial preflight: connection refused (2002), no local MySQL process/listener.
+  Inspect/start the existing XAMPP instance without creating a database, then
+  repeat current preflight; never reuse Pricing's stale data baseline.
+  Checks: all prior rows/schema/indexes/FKs/ledger preserved; only expected
+  new schema and migration entry; readiness clears; original sources/config
+  untouched. No full migrate, rollback, seed, Firebase calls or notification send.
+- [ ] CPA08 Connect App Inbox backend to canonical Core and the stable mobile
+  message contract: authenticated admin composition, server-side audience,
+  persisted per-customer delivery and authorized mobile reading/read status.
+  Route: delegated exploration (4+ files), then bounded writer (2+ non-trivial
+  files). Reuse existing models/schema/DTOs; no generic messages table, WhatsApp,
+  Dispatch changes, push delivery or provider calls. Exact scope/checks refined
+  from repository mapping before source edits.
+- [ ] CPA09 Replace the App Inbox admin placeholder with the real composer and
+  delivery history; document and verify the integrated flow. Route: delegated
+  writer (2+ non-trivial files), reusing existing luxury dashboard components.
+  Checks: authorization, ownership, segmentation, replay safety, mobile DTO
+  compatibility, guarded PHPUnit, contract checks, dashboard types/build.
+  No real customer messages will be sent as part of verification.
 - [x] CPA01 Google service-account token provider + Calendar client + confirm
   hook + admin calendar status/retry UI + tests + env/config. Route: delegated writer.
   Evidence: guarded PHPUnit 314 tests/3067 assertions OK (6 new), Pint --test
@@ -106,8 +135,18 @@ committing secrets. Pre-existing user `.env.example` DB hunk stays unstaged.
   Laravel to n8n; unavailable state is honest when n8n is unconfigured.
 
 ## Progress
-All tasks done. Commits bcb3b92, 49feeda, 5d973dc, 5106790 + docs commit.
-Next (user): provide Google service account/calendar ID, Firebase project
-files, n8n webhook URL; apply migration 2026_11_18_000006 to the real Core DB;
-rebuild APK (npm run android:preview) with firebaseEnabled once Firebase exists.
-No push/PR.
+CPA01-CPA06 implementation completed historically; current user confirms Calendar
+works. CPA07-CPA09 authorized 2026-11-23, in progress. Next: start/check the
+existing local database and finish App Inbox mapping before application/writes.
+Current branch `codex/pricing-engine`, start `26d30318053535530a2ff8ee5300d9137a540a4b`;
+Dispatch `codex/pricing-accepted-price-guard` at `7a8c05a`, keep sources unchanged.
+TDD remains OFF (session inheritance above), guarded PHPUnit via
+`C:/xampp/php/php.exe -d allow_url_fopen=0 -d disable_functions=curl_exec,curl_multi_exec,fsockopen,pfsockopen,stream_socket_client vendor/phpunit/phpunit/phpunit --configuration phpunit.xml --do-not-cache-result`.
+RDD rechecked OFF/global, disabled/unmanaged. Engram tools unavailable; mirror
+pending and non-blocking. Protect the user's unstaged `.env.example` edit
+(SHA256 `A19498D2A432A6E29CE80A9AE08AA4A81EEE1A0EA21A3220D153EB51435DEEE0`).
+Incremental forecast: ~700-1000 authored lines, excluding private operator and
+generated files. Delivery `auto-chain`, cached linear `stacked-to-main`;
+local commits only, no remote push/PR/merge. Slice CPA07 (rollout), CPA08
+(backend), CPA09 (UI + integration evidence), each depending on its predecessor.
+Record actual commit boundaries and checks as each outcome is observed.

@@ -19,6 +19,7 @@ $app = Application::configure(basePath: dirname(__DIR__))
         apiPrefix: 'api/v1',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->trustProxies(at: ['127.0.0.1', '::1'], headers: Request::HEADER_X_FORWARDED_PROTO);
         $middleware->web(replace: [ValidateCsrfToken::class => DashboardCsrfToken::class]);
         $middleware->redirectGuestsTo(fn () => route('dashboard.login'));
         $middleware->redirectUsersTo(fn () => route('dashboard.home'));

@@ -708,6 +708,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/black-card": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read the customer's latest Black Card allocation
+         * @description Returns a null card for customers without an allocation. Balances reflect manually recorded completed trips.
+         */
+        get: operations["getBlackCard"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/memberships": {
         parameters: {
             query?: never;
@@ -1376,6 +1396,24 @@ export interface components {
             active: boolean;
             prices: components["schemas"]["ProductPrice"][];
             entitlements: components["schemas"]["Entitlement"][];
+        };
+        BlackCard: {
+            member_number: string;
+            /** Format: date */
+            member_since: string;
+            /** @enum {string} */
+            status: "active" | "exhausted" | "cancelled";
+            plan_name: string;
+            trips_total: number;
+            trips_used: number;
+            /** @description Units still usable; a cancelled or exhausted card has zero available. */
+            trips_remaining: number;
+        };
+        BlackCardResponse: {
+            data: components["schemas"]["BlackCard"] | null;
+            meta: {
+                correlation_id: string;
+            };
         };
         Membership: {
             /** @description Opaque identifier. Never parse or coerce to a JavaScript number. */
@@ -3359,6 +3397,31 @@ export interface operations {
             403: components["responses"]["Error403"];
             404: components["responses"]["Error404"];
             422: components["responses"]["Error422"];
+            429: components["responses"]["Error429"];
+            503: components["responses"]["Error503"];
+        };
+    };
+    getBlackCard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Latest allocation, or null. */
+            200: {
+                headers: {
+                    /** @description Request correlation identifier. */
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BlackCardResponse"];
+                };
+            };
+            401: components["responses"]["Error401"];
             429: components["responses"]["Error429"];
             503: components["responses"]["Error503"];
         };

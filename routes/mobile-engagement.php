@@ -1,10 +1,12 @@
 <?php
 
+use App\Mobile\BlackCardController;
 use App\Mobile\Engagement\EngagementController;
 use App\Mobile\MobileCustomerMiddleware;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(MobileCustomerMiddleware::class)->group(function () {
+    Route::get('black-card', BlackCardController::class);
     Route::get('loyalty/balance', [EngagementController::class, 'balance']);
     Route::get('loyalty/transactions', [EngagementController::class, 'transactions']);
     Route::get('referrals', [EngagementController::class, 'referrals']);

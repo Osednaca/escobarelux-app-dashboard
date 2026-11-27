@@ -250,6 +250,7 @@ Every operation below is **planned**. Each has a `default` request and success f
 | `GET /referrals` | `getReferralSummary` | Referrals | `default` / 200 |
 | `GET /promotions` | `listPromotions` | Home, Promotions | `default` / 200 |
 | `GET /products` | `listProducts` | MembershipCatalog, PackageCatalog | `default` / 200 |
+| `GET /black-card` | `getBlackCard` | Home, Membership | `default`, `nonmember` / 200 |
 | `GET /memberships` | `listMemberships` | Memberships | `default` / 200 |
 | `GET /memberships/{membership_id}` | `getMembership` | MembershipDetails | `default` / 200 |
 | `GET /packages` | `listPackages` | Packages | `default` / 200 |

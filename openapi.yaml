@@ -2274,6 +2274,43 @@ paths:
           minimum: 1
           maximum: 100
           default: 20
+  /black-card:
+    get:
+      operationId: getBlackCard
+      tags: [Products]
+      summary: Read the customer's latest Black Card allocation
+      description: Returns a null card for customers without an allocation. Balances reflect manually recorded completed trips.
+      x-delivery-status: planned
+      x-mobile-screens: [Home, Membership]
+      security:
+      - sanctum: []
+      x-request-example:
+        path: {}
+        query: {}
+        headers:
+          Authorization: Bearer synthetic_sanctum_token_do_not_use
+      responses:
+        '200':
+          description: Latest allocation, or null.
+          headers:
+            X-Correlation-ID:
+              schema: {type: string}
+              description: Request correlation identifier.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BlackCardResponse'
+              examples:
+                default:
+                  $ref: '#/components/examples/getBlackCard_success'
+                nonmember:
+                  $ref: '#/components/examples/getBlackCard_nonmember'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '503':
+          $ref: '#/components/responses/Error503'
   /memberships:
     get:
       operationId: listMemberships
@@ -4700,6 +4737,37 @@ components:
           unit: trip
           total: 5
           remaining: 5
+    BlackCard:
+      type: object
+      additionalProperties: false
+      required: [member_number, member_since, status, plan_name, trips_total, trips_used, trips_remaining]
+      properties:
+        member_number: {type: string, minLength: 1}
+        member_since: {type: string, format: date}
+        status: {type: string, enum: [active, exhausted, cancelled]}
+        plan_name: {type: string, minLength: 1, maxLength: 100}
+        trips_total: {type: integer, minimum: 1, maximum: 65535}
+        trips_used: {type: integer, minimum: 0, maximum: 65535}
+        trips_remaining:
+          type: integer
+          minimum: 0
+          maximum: 65535
+          description: Units still usable; a cancelled or exhausted card has zero available.
+    BlackCardResponse:
+      type: object
+      additionalProperties: false
+      required: [data, meta]
+      properties:
+        data:
+          oneOf:
+          - $ref: '#/components/schemas/BlackCard'
+          - type: 'null'
+        meta:
+          type: object
+          additionalProperties: false
+          required: [correlation_id]
+          properties:
+            correlation_id: {type: string}
     Membership:
       type: object
       additionalProperties: false
@@ -8885,6 +8953,23 @@ components:
           has_more: false
           limit: 20
           snapshot_at: '2026-10-02T03:00:00Z'
+    getBlackCard_success:
+      summary: Synthetic active card
+      value:
+        data:
+          member_number: EL-SYNTHETIC001
+          member_since: '2026-10-01'
+          status: active
+          plan_name: Black Card Membership
+          trips_total: 20
+          trips_used: 3
+          trips_remaining: 17
+        meta: {correlation_id: corr_demo_01}
+    getBlackCard_nonmember:
+      summary: Customer without an assignment
+      value:
+        data: null
+        meta: {correlation_id: corr_demo_01}
     getMembership_success:
       summary: getMembership success
       value:

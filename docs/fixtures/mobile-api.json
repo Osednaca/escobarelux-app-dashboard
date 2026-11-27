@@ -7,6 +7,41 @@
   "description": "Fixtures are mock-only. Freeze the mock clock at fixture_clock for relative expiration behavior. Select by operation_id, direction and variant; response value is the complete JSON body. HTTP 204 value null means no body. direction=dto is a standalone component, not an endpoint response. request context is transport metadata. IDs, provider secrets, contact data and amounts are synthetic.",
   "fixtures": [
     {
+      "operation_id": "getBlackCard",
+      "direction": "request",
+      "status_code": null,
+      "schema_name": "RequestContext",
+      "variant": "default",
+      "value": {"path": {}, "query": {}, "headers": {"Authorization": "Bearer synthetic_sanctum_token_do_not_use"}}
+    },
+    {
+      "operation_id": "getBlackCard",
+      "direction": "response",
+      "status_code": 200,
+      "schema_name": "BlackCardResponse",
+      "variant": "default",
+      "value": {
+        "data": {
+          "member_number": "EL-SYNTHETIC001",
+          "member_since": "2026-10-01",
+          "status": "active",
+          "plan_name": "Black Card Membership",
+          "trips_total": 20,
+          "trips_used": 3,
+          "trips_remaining": 17
+        },
+        "meta": {"correlation_id": "corr_demo_01"}
+      }
+    },
+    {
+      "operation_id": "getBlackCard",
+      "direction": "response",
+      "status_code": 200,
+      "schema_name": "BlackCardResponse",
+      "variant": "nonmember",
+      "value": {"data": null, "meta": {"correlation_id": "corr_demo_01"}}
+    },
+    {
       "operation_id": "registerAccount",
       "direction": "request",
       "status_code": null,

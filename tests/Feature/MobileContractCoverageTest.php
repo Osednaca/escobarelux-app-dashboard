@@ -42,7 +42,8 @@ final class MobileContractCoverageTest extends MobileSqlTestCase
         });
         $this->sql->table('mobile_vehicle_options')->insert(['id' => 'contract-vehicle', 'name' => 'Synthetic SUV', 'category' => 'suv', 'published' => true, 'available' => false]);
         preg_match_all('/\| `(GET|POST|PATCH|DELETE) (\/[^`]+)` \| `([^`]+)`/', file_get_contents(base_path('docs/mobile-api.md')), $matches, PREG_SET_ORDER);
-        $this->assertCount(51, $matches);
+        (require base_path('packages/core/database/migrations/2026_11_27_000008_create_black_card_tables.php'))->up();
+        $this->assertCount(52, $matches);
         $expected = $actual = $records = [];
         $normalize = fn ($path) => preg_replace('/\{[^}]+\}/', '{}', $path);
         foreach ($matches as [, $method, $path, $operation]) {

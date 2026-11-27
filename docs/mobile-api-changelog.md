@@ -2,6 +2,10 @@
 
 This log controls the published mobile contract. OpenAPI is the machine-readable source; the mobile guide explains domain behavior. Keep the guide, schema, fixture manifest and generated types synchronized.
 
+### Additive Black Card lookup (2026-11-27)
+
+Authenticated `GET /black-card` returns the customer's latest fixed-trip Black Card assignment or a successful null for nonmembers. It adds no required fields to existing operations or configuration versions. See [allocation and rollout details](black-card-membership.md).
+
 ## 1.2.0 — 2026-11-23
 
 Adds own backend pricing without Moovs, preserving `POST /quotes` (201), `GET /quotes/{quote_id}`, `data/meta`, opaque vehicle IDs and integer USD cents. New authenticated `GET /service-types` / `listServiceTypes` and `GET /vehicle-categories` / `listPricingVehicleCategories` return active configuration metadata without internal rates. Hourly duration retains 1–24 whole hours and adds category minimum validation. The established public `airport` spelling is preserved.

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AdminBlackCardController;
 use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\AdminInboxController;
 use App\Http\Controllers\AdminManualTripController;
@@ -31,6 +32,12 @@ Route::middleware(HandleAdminInertiaRequests::class)->group(function () {
     Route::middleware(['auth:dashboard', 'can:access-dashboard'])->group(function () {
         Route::get('/', fn () => redirect()->route('dashboard.home'))->name('dashboard.entry');
         Route::post('/admin/logout', [AdminSessionController::class, 'destroy'])->name('dashboard.logout');
+        Route::get('/admin/products', [AdminBlackCardController::class, 'index'])->name('dashboard.black-card');
+        Route::post('/admin/products/plans', [AdminBlackCardController::class, 'savePlan']);
+        Route::put('/admin/products/plans/{plan}', [AdminBlackCardController::class, 'savePlan'])->whereNumber('plan');
+        Route::post('/admin/products/assignments', [AdminBlackCardController::class, 'assign']);
+        Route::post('/admin/products/assignments/{assignment}/usage', [AdminBlackCardController::class, 'consume'])->whereNumber('assignment');
+        Route::post('/admin/products/assignments/{assignment}/cancel', [AdminBlackCardController::class, 'cancel'])->whereNumber('assignment');
         Route::post('/admin/trips/{trip}/quote', [AdminManualTripController::class, 'quote'])->whereNumber('trip')->name('dashboard.trips.quote');
         Route::post('/admin/trips/{trip}/confirm', [AdminManualTripController::class, 'confirm'])->whereNumber('trip')->name('dashboard.trips.confirm');
         Route::post('/admin/trips/{trip}/calendar-sync', [AdminManualTripController::class, 'calendarSync'])->whereNumber('trip')->name('dashboard.trips.calendar');

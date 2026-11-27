@@ -196,6 +196,7 @@ function TripDetails({
         <strong>{trip.dropoffAddress ?? "Sin destino registrado"}</strong>
       </div>
       <div className="trip-meta">
+        <span>ID del viaje: {trip.id}</span>
         <span>
           {serviceDate(trip.serviceDate)} ·{" "}
           {trip.pickupTime?.slice(0, 5) ?? "Sin hora registrada"} · Los Angeles
